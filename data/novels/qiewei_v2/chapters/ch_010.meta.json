@@ -1,7 +1,7 @@
 {
   "chapter_number": 10,
   "title": "火器监的第一夜",
-  "word_count": 3568,
+  "word_count": 2972,
   "status": "completed",
   "target_tension": 5,
   "key_points": [
@@ -13,8 +13,23 @@
   ],
   "cliffhanger": "高欢：'在下高欢，见过李监正。大将军命我来协助李监正研制火器。'",
   "shuangdian_nodes": [
-    {"position": 800, "type": "reveal", "description": "元玉奴展示账册和铜牌，证实自己有独立资源", "intensity": 6},
-    {"position": 1800, "type": "mystery", "description": "元玉奴揭露母亲与尔朱荣的救命之恩", "intensity": 7},
-    {"position": 2800, "type": "danger", "description": "高欢深夜登场，成为火器监副监", "intensity": 6}
+    {
+      "position": 800,
+      "type": "reveal",
+      "description": "元玉奴展示账册和铜牌，证实自己有独立资源",
+      "intensity": 6
+    },
+    {
+      "position": 1800,
+      "type": "mystery",
+      "description": "元玉奴揭露母亲与尔朱荣的救命之恩",
+      "intensity": 7
+    },
+    {
+      "position": 2800,
+      "type": "danger",
+      "description": "高欢深夜登场，成为火器监副监",
+      "intensity": 6
+    }
   ]
 }

@@ -1,0 +1,84 @@
+{
+  "chapter_number": 44,
+  "chapter_title": "黑印书",
+  "target_word_count": 3200,
+  "target_tension": 8,
+  "chapter_outline": "李曜白天安顿工匠，夜里带程平赴西市枯井之约，见到一个试图卖命求活的账房。账房供出另一半图样曾经经手胡商康巨，最近邺城里还有人暗中大量收硝石、硫磺和熟铁。话还没说完，账房便被暗处射来的弩箭灭口。次日程平回报，邺城能出的关键材料已被人一夜扫空。",
+  "opening": {
+    "style": "mystery",
+    "hook": "那封黑蛇印密书在案上压了一整日，像一根细针，一直扎在李曜眼角。",
+    "first_sentence_hint": "先写白天的不安，再切夜赴约。"
+  },
+  "narrative_rhythm": {
+    "position": "follow_the_new_line",
+    "recent_tensions": "43章密书落下，44章必须兑现",
+    "reasoning": "这一章不是打斗章，要靠赴约、套话、灭口和次日卡料把压迫感立起来。"
+  },
+  "scene_plan": [
+    {
+      "scene": 1,
+      "purpose": "白天安顿人手，李曜衡量去不去赴约",
+      "length": "0-900字",
+      "focus": "危险感先垫出来"
+    },
+    {
+      "scene": 2,
+      "purpose": "夜到西市枯井，见账房",
+      "length": "900-1900字",
+      "focus": "套出康巨和买料线"
+    },
+    {
+      "scene": 3,
+      "purpose": "账房被灭口，李曜意识到对手就在近处",
+      "length": "1900-2500字",
+      "focus": "信息差与寒意"
+    },
+    {
+      "scene": 4,
+      "purpose": "次日发现邺城关键材料已被扫空",
+      "length": "2500-3200字",
+      "focus": "危机从线索变成现实掐喉"
+    }
+  ],
+  "information_asymmetry": [
+    {
+      "who_knows": "账房",
+      "who_doesnt": "李曜",
+      "what": "康巨只是递手，真正盯图样的人更大",
+      "tension_effect": "让他说话时一直像踩在断桥上"
+    },
+    {
+      "who_knows": "黑衣人",
+      "who_doesnt": "李曜和账房",
+      "what": "他们已经跟到赴约现场",
+      "tension_effect": "让账房的死来得又快又冷"
+    }
+  ],
+  "character_notes": {
+    "李曜": {
+      "current_state": "刚把工坊拿稳，又必须冒险摸敌人的边",
+      "voice": "一句句逼、绝不先露底",
+      "goal": "套出另一半图样和卡料线"
+    },
+    "程平": {
+      "current_state": "第一次陪李曜走这种看不见对手的夜局",
+      "voice": "压得很低，但反应要快",
+      "goal": "护住李曜、盯死四周"
+    }
+  },
+  "cliffhanger": {
+    "type": "resource_choke",
+    "content": "程平一大早回报：'硝石、硫磺、熟铁，一夜之间全叫人扫得差不多了。留的印记，还是那条黑蛇。'",
+    "next_chapter_hook": "45章进入开炉和抢时间。"
+  },
+  "hard_constraints": [
+    "赴约场景必须紧，不能写成简单交换情报",
+    "账房死得要快，但前面的信息必须够用",
+    "结尾要让读者立刻感到工坊被卡住了脖子"
+  ],
+  "ai_trace_avoidance": [
+    "少讲道理，多写脚步、阴影、说话时的断口",
+    "不要让账房像剧情说明书",
+    "材料被扫空要用具体店铺和人脸去落"
+  ]
+}

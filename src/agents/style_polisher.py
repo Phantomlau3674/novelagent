@@ -13,18 +13,20 @@ if TYPE_CHECKING:
 class StylePolisherAgent(BaseAgent):
     """Agent responsible for polishing chapter style, rhythm, and imagery."""
 
-    def __init__(self, config: AgentsConfig, llm_client: LLMClient) -> None:
+    def __init__(self, config: AgentsConfig, llm_client: LLMClient, novel_id: str | None = None) -> None:
         """Initialize the style polisher agent.
 
         Args:
             config: Configuration for agents.
             llm_client: The LLM client for making API calls.
+            novel_id: Optional novel ID for per-novel prompt override.
         """
         super().__init__(
             name="style_polisher",
             config=config,
             llm_client=llm_client,
             system_prompt_path="config/prompts/style_polisher.txt",
+            novel_id=novel_id,
         )
         self.polisher_config = config.style_polisher
 

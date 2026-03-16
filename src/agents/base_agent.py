@@ -49,6 +49,7 @@ class BaseAgent(ABC):
         config: "AgentsConfig",
         llm_client: LLMClient,
         system_prompt_path: str | None = None,
+        novel_id: str | None = None,
     ) -> None:
         """Initialize the base agent.
 
@@ -57,6 +58,10 @@ class BaseAgent(ABC):
             config: Configuration for agents.
             llm_client: The LLM client for making API calls.
             system_prompt_path: Optional path to a system prompt file.
+            novel_id: Optional novel ID for per-novel prompt override.
+                      When provided, looks for
+                      ``config/prompts/{stem}_{novel_id}.txt`` first,
+                      then falls back to the given path.
         """
         self.name = name
         self.config = config
@@ -66,6 +71,13 @@ class BaseAgent(ABC):
 
         if system_prompt_path:
             prompt_file = Path(system_prompt_path)
+            # Per-novel override: config/prompts/{stem}_{novel_id}.txt
+            if novel_id:
+                override = prompt_file.parent / f"{prompt_file.stem}_{novel_id}{prompt_file.suffix}"
+                if override.exists():
+                    self.system_prompt = override.read_text(encoding="utf-8")
+                    self.logger.info(f"Loaded per-novel prompt: {override}")
+                    return
             if prompt_file.exists():
                 self.system_prompt = prompt_file.read_text(encoding="utf-8")
             else:

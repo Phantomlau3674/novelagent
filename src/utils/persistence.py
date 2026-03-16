@@ -12,6 +12,15 @@ from src.utils.logger import get_logger
 class NovelStorage:
     """JSON file persistence for novel data."""
 
+    CANONICAL_SUBDIRS = (
+        "characters",
+        "chapters",
+        "summaries",
+        "briefs",
+        "reviews",
+        "exports",
+    )
+
     def __init__(self, data_dir: str | Path = "./data") -> None:
         self.data_dir = Path(data_dir)
         self.logger = get_logger("storage")
@@ -23,11 +32,18 @@ class NovelStorage:
     def init_novel_dir(self, novel_id: str) -> Path:
         """Create subdirectories for a novel and return the novel directory."""
         novel_dir = self._novel_dir(novel_id)
-        subdirs = ["characters", "outline", "chapters", "summaries"]
-        for subdir in subdirs:
+        for subdir in self.CANONICAL_SUBDIRS:
             (novel_dir / subdir).mkdir(parents=True, exist_ok=True)
         self.logger.info(f"Initialized novel directory: {novel_dir}")
         return novel_dir
+
+    def _outline_path(self, novel_id: str) -> Path:
+        """Return the canonical outline path for a novel."""
+        return self._novel_dir(novel_id) / "outline.json"
+
+    def _legacy_outline_path(self, novel_id: str) -> Path:
+        """Return the legacy outline path kept for backward-compatible reads."""
+        return self._novel_dir(novel_id) / "outline" / "outline.json"
 
     def _save_json(self, path: Path, data: dict[str, object]) -> None:
         """Save data as JSON file atomically."""
@@ -108,6 +124,23 @@ class NovelStorage:
         path = self._novel_dir(novel_id) / "novel_state.json"
         return self._load_json(path)
 
+    def load_writing_mode(self, novel_id: str) -> str | None:
+        """Load project-level writing mode from novel_state.json."""
+        state = self.load_state(novel_id) or {}
+        mode = state.get("writing_mode")
+        if not isinstance(mode, str):
+            return None
+
+        normalized = mode.strip()
+        return normalized or None
+
+    def save_writing_mode(self, novel_id: str, mode: str) -> dict[str, object]:
+        """Persist project-level writing mode to novel_state.json."""
+        state = self.load_state(novel_id) or {"novel_id": novel_id}
+        state["writing_mode"] = mode
+        self.save_state(novel_id, state)
+        return state
+
     def save_world_setting(self, novel_id: str, setting: dict[str, object]) -> None:
         """Save world setting to world_setting.json."""
         path = self._novel_dir(novel_id) / "world_setting.json"
@@ -155,13 +188,25 @@ class NovelStorage:
 
     def save_outline(self, novel_id: str, outline: dict[str, object]) -> None:
         """Save outline to outline.json."""
-        path = self._novel_dir(novel_id) / "outline" / "outline.json"
+        path = self._outline_path(novel_id)
         self._save_json(path, outline)
 
     def load_outline(self, novel_id: str) -> dict[str, object] | None:
         """Load outline from outline.json."""
-        path = self._novel_dir(novel_id) / "outline" / "outline.json"
-        return self._load_json(path)
+        path = self._outline_path(novel_id)
+        outline = self._load_json(path)
+        if outline is not None:
+            return outline
+
+        legacy_path = self._legacy_outline_path(novel_id)
+        outline = self._load_json(legacy_path)
+        if outline is not None:
+            self.logger.warning(
+                "Loaded legacy outline path %s; migrate to %s for canonical storage.",
+                legacy_path,
+                path,
+            )
+        return outline
 
     def save_character(
         self, novel_id: str, character_id: str, character: dict[str, object]
@@ -198,6 +243,18 @@ class NovelStorage:
     def load_summary(self, novel_id: str, chapter_id: str) -> dict[str, object] | None:
         """Load summary from summaries/{chapter_id}.json."""
         path = self._novel_dir(novel_id) / "summaries" / f"{chapter_id}.json"
+        return self._load_json(path)
+
+    def save_continuity_ledger(
+        self, novel_id: str, ledger: dict[str, object]
+    ) -> None:
+        """Save continuity ledger to continuity_ledger.json."""
+        path = self._novel_dir(novel_id) / "continuity_ledger.json"
+        self._save_json(path, ledger)
+
+    def load_continuity_ledger(self, novel_id: str) -> dict[str, object] | None:
+        """Load continuity ledger from continuity_ledger.json."""
+        path = self._novel_dir(novel_id) / "continuity_ledger.json"
         return self._load_json(path)
 
     def list_novels(self) -> list[str]:

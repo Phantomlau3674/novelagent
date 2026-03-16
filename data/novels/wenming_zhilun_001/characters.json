@@ -1,0 +1,161 @@
+{
+  "characters": {
+    "席德": {
+      "name": "席德",
+      "identity": "现代顶级游戏设计师 / 神界中华局新人",
+      "age_start": 30,
+      "current_status": {
+        "position": "中华局新人",
+        "power_level": "低",
+        "political_status": "无派系核心地位，暂时受上级保护",
+        "psychology": "兴奋、警觉、自信但尚未被历史教育"
+      },
+      "modern_identity": {
+        "description": "中国头部游戏公司首席策划",
+        "unfinished_work": "文明模拟类策略游戏《文明之轮》",
+        "game_design": "玩家不直接控制角色或国家，通过分配灵感点、情绪点、事件催化点间接推动文明演化，用有限干预点数影响文明走向",
+        "death_cause": "通宵加班赶版本时猝死",
+        "selection_reason": "他设计的游戏系统与神界真实运作方式惊人相似，属于未经启示却接近真相的人",
+        "name_tribute": "席德致敬 Sid Meier《文明》系列",
+        "entry_hook": "醒来看到文明光脉界面，发现跟自己设计的游戏极其相似。恐惧和兴奋同时涌来——这是真的。",
+        "core_professional_skill": "游戏策划最本质的能力是理解人性——人什么时候上瘾、什么时候放弃、什么时候觉得公平、什么时候愿意为虚拟奖励付出真实努力"
+      },
+      "goals": [
+        "迅速理解神界规则",
+        "找到中华文明真正的可推动点",
+        "证明自己不是只能做游戏的人"
+      ],
+      "voice": {
+        "speech_pattern": "短句，逻辑强，常用系统设计和概率语言理解问题",
+        "verbal_tics": ["这不是结果问题，是结构问题", "先看反馈回路"],
+        "vocabulary_level": "scholarly",
+        "sentence_length": "medium",
+        "emotional_expression": "suppressed"
+      },
+      "core_traits": [
+        "系统设计师思维",
+        "对人性清醒",
+        "对文明长期主义有直觉",
+        "嘴硬但心软"
+      ],
+      "human_nature_view": "我知道你们有多烂，但我也知道你们有多倔。",
+      "guiding_view": [
+        "用实事求是的方法",
+        "推动人类走向命运共同体",
+        "同时深刻接受人性不可改"
+      ],
+      "character_arc": "自信新人 → 碰壁期 → 方法建立期 → 明初赌博期（近乎失败） → 400年反思蜕变期 → 1793精准干预 → 1840看种子爆发 → 1900如释重负 → 超越系统思维的文明见证者"
+    },
+    "上级": {
+      "name": "上级",
+      "identity": "中华局前辈 / 席德直属领导",
+      "current_status": {
+        "position": "中华局中层",
+        "power_level": "中",
+        "political_status": "资深但非最高层",
+        "psychology": "谨慎、克制、见过太多失败"
+      },
+      "goals": [
+        "把席德训练成能活下来的文明局成员",
+        "避免他早期过度挥霍额度",
+        "在局内路线斗争中保住中华局的话语权"
+      ],
+      "voice": {
+        "speech_pattern": "冷静、简洁、像老师但不说教",
+        "verbal_tics": ["先看代价", "不要以为你比历史聪明"],
+        "vocabulary_level": "elegant",
+        "sentence_length": "short",
+        "emotional_expression": "reserved"
+      }
+    },
+    "欧洲局对手": {
+      "name": "欧洲局对手",
+      "identity": "欧洲局核心竞争者",
+      "current_status": {
+        "position": "欧洲局骨干",
+        "power_level": "中高",
+        "political_status": "受欧洲局看重",
+        "psychology": "自负、锋利、相信竞争创造文明"
+      },
+      "goals": [
+        "证明个体自由与竞争才是文明爆发的根源",
+        "在多次长考核中压过中华局",
+        "把席德驳倒而不是杀死"
+      ],
+      "voice": {
+        "speech_pattern": "带讽刺，节奏快，喜欢逼问",
+        "verbal_tics": ["你们总想缝起来", "没有竞争，哪来创造"],
+        "vocabulary_level": "scholarly",
+        "sentence_length": "medium",
+        "emotional_expression": "expressive"
+      }
+    },
+    "美洲局朋友": {
+      "name": "美洲局朋友",
+      "identity": "美洲局同僚",
+      "current_status": {
+        "position": "美洲局成员",
+        "power_level": "中",
+        "political_status": "边缘局成员",
+        "psychology": "温和、理想主义、容易共情"
+      },
+      "goals": [
+        "尽可能让美洲文明留下更多火种",
+        "理解旧大陆之外的另一种答案",
+        "和席德建立跨局信任"
+      ],
+      "voice": {
+        "speech_pattern": "温和，慢，常从人的痛苦出发",
+        "verbal_tics": ["他们也只是想活下去", "别只看制度，也看看人"],
+        "vocabulary_level": "common",
+        "sentence_length": "medium",
+        "emotional_expression": "expressive"
+      }
+    },
+    "监察司使者": {
+      "name": "监察司使者",
+      "identity": "监察司执行人",
+      "current_status": {
+        "position": "监察司巡查官",
+        "power_level": "高",
+        "political_status": "谁都忌惮",
+        "psychology": "机械、冷硬、近乎不近人情"
+      },
+      "goals": [
+        "监控超限干预",
+        "维持神界规则威慑",
+        "在必要时执行消弭"
+      ],
+      "voice": {
+        "speech_pattern": "极短句，判决式陈述",
+        "verbal_tics": ["记录在案", "是否承认"],
+        "vocabulary_level": "common",
+        "sentence_length": "very_short",
+        "emotional_expression": "neutral"
+      }
+    }
+  },
+  "relationship_map": {
+    "席德-上级": "保护与训诫并存的师徒关系",
+    "席德-欧洲局对手": "长期镜像竞争者",
+    "席德-美洲局朋友": "最深友情与后期最大创伤来源",
+    "席德-监察司使者": "悬顶之剑",
+    "席德-灵感司联系人": "额度来源与制度缝隙的关键节点"
+  },
+  "story_threads": [
+    "席德成长线",
+    "中华文明线",
+    "神界政治线",
+    "欧洲镜像竞争线",
+    "美洲创伤线",
+    "近现代双阵营对抗线"
+  ],
+  "growth_arc_stages": [
+    {"stage": "新人期", "mindset": "兴奋+自信，以为文明可以被设计"},
+    {"stage": "碰壁期", "mindset": "发现因果反冲、人性不可控、同僚排挤"},
+    {"stage": "建立期", "mindset": "方法论开始显效，获得一定地位"},
+    {"stage": "赌博期", "mindset": "明初豪赌，资源大耗"},
+    {"stage": "低谷期", "mindset": "近乎无力的观察者，自我怀疑"},
+    {"stage": "最终期", "mindset": "超越系统思维，理解文明有灵魂"}
+  ]
+}

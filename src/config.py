@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Union
 
 import dotenv
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, PrivateAttr
 
 # Module-level singleton cache
 _config: Optional[AppConfig] = None
@@ -129,6 +129,8 @@ class PacingConfig(BaseModel):
 class AppConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
+    _default_writing_mode: str = PrivateAttr(default="quality")
+
     project: ProjectConfig
     llm: LLMConfig
     agents: AgentsConfig
@@ -137,9 +139,36 @@ class AppConfig(BaseModel):
     workflow: WorkflowConfig
     pacing: PacingConfig = None
 
+    def model_post_init(self, __context: Any) -> None:
+        self._default_writing_mode = self.project.writing_mode
+
     def get_writing_mode(self) -> str:
         """Get current writing mode: quality / volume / hybrid."""
         return self.project.writing_mode
+
+    def default_writing_mode(self) -> str:
+        """Get the YAML-defined default writing mode."""
+        return self._default_writing_mode
+
+    def available_writing_modes(self) -> list[str]:
+        """Return available writing modes from workflow config."""
+        modes = list((self.workflow.writing_modes or {}).keys())
+        return modes or ["quality", "volume", "hybrid"]
+
+    def set_writing_mode(self, mode: str | None = None) -> str:
+        """Set effective writing mode, falling back to YAML default when omitted."""
+        target_mode = self._default_writing_mode
+        if isinstance(mode, str) and mode.strip():
+            target_mode = mode.strip()
+
+        available_modes = self.available_writing_modes()
+        if target_mode not in available_modes:
+            raise ValueError(
+                f"Unsupported writing mode '{target_mode}'. Available: {', '.join(available_modes)}"
+            )
+
+        self.project.writing_mode = target_mode
+        return target_mode
 
     def get_writing_mode_config(self) -> dict:
         """Get configuration for the current writing mode."""

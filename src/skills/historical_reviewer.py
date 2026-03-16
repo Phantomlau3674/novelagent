@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
+from src.utils.outline_loader import load_outline_payload_for_novel
+
 
 # ============================================================================
 # 数据结构
@@ -164,10 +166,7 @@ class HistoricalReviewer:
         self.novel_dir = Path(f"data/novels/{novel_id}")
         self.db = HistoricalDatabase.get_database(novel_id)
 
-        # 加载项目数据 - 优先读取 chapters_1_20_outline.json（如果存在）
-        self.outline = self._load_json("chapters_1_20_outline.json")
-        if not self.outline:
-            self.outline = self._load_json("outline.json")
+        self.outline = load_outline_payload_for_novel(self.novel_dir)
         self.world = self._load_json("world_setting.json")
         self.characters = self._load_json("characters.json")
 
@@ -203,6 +202,11 @@ class HistoricalReviewer:
     def _get_chapter_outline(self, chapter_num: int) -> Optional[dict]:
         """获取某章大纲"""
         if not self.outline:
+            return None
+        if "chapters" in self.outline:
+            for ch in self.outline.get("chapters", []):
+                if ch.get("chapter_number") == chapter_num:
+                    return ch
             return None
         for vol in self.outline.get("volumes", []):
             for ch in vol.get("chapters", []):

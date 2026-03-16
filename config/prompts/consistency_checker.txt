@@ -8,6 +8,20 @@
 - 角色年龄是否计算正确？
 - 与上一章的时间间隔是否合理？
 
+### 1.1 硬事实锁一致性（重要）
+- 如果上下文提供了“硬事实锁”，其中提到的既有事件、地点、阵营、结果、伤亡对象、关键物件状态都视为不可漂移事实。
+- 正文只要回顾旧事，就必须与硬事实锁逐项一致。
+- 若正文把既有事件写串（如把渡口写成城头、把敌军写成己方、把炸船写成炸城），必须判定为 `error`。
+
+### 1.2 命名事件回忆一致性（重要）
+- 凡正文出现对已发生事件的回顾、点评、复述，必须核对：
+  - 事件发生地点
+  - 交战双方 / 阵营归属
+  - 事件结果
+  - 伤亡归属
+  - 是否把旧事件误写成另一场事件
+- 这类问题优先级高于普通文风问题。
+
 ### 2. 角色一致性
 - 角色行为是否符合其性格设定？
 - 角色能力是否有不合理的提升或下降？
@@ -39,6 +53,7 @@
 - 是否有"穿越者"等元叙事词汇？
 - 是否有现代网络用语？（如"卧槽"、"666"）
 - 是否有"他不禁想到"等偷懒过渡？
+- 是否混入章节外文本？（如“第X章完”“下章预告”“作者有话说”“润色说明”“修改说明”）
 
 ### 8. 番茄模式专项（重要）
 
@@ -86,7 +101,7 @@
 
   "issues": [
     {
-      "issue_type": "timeline|character|geography|history|outline|style|word_count|tomato_shuangdian|tomato_cliffhanger|tomato_rhythm",
+      "issue_type": "timeline|hard_fact|event_recall|character|geography|history|outline|style|meta_text|word_count|tomato_shuangdian|tomato_cliffhanger|tomato_rhythm",
       "severity": "error|warning|info",
       "description": "问题描述",
       "line_hint": "可选：问题大致位置或关键词",
@@ -102,8 +117,10 @@
 
 - **error**: 严重矛盾，必须修改
   - 前后人名/设定矛盾
+  - 硬事实锁冲突 / 已发生事件回顾写串
   - 历史错误
   - 英文/元叙事词汇混入
+  - 章节外文本混入正文
   - 爽点密度严重不足（<2 个/3000 字）
   - 无章节卡点
 

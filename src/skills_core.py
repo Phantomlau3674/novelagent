@@ -35,6 +35,7 @@ Usage from Claude Code::
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -50,11 +51,10 @@ from src.agents.world_builder import WorldBuilderAgent
 from src.agents.writer import WriterAgent
 from src.config import AppConfig, load_config, get_config
 from src.context_assembler import ContextAssembler
-from src.knowledge.embedding_service import EmbeddingService
-from src.knowledge.rag_retriever import RAGRetriever
 from src.memory.memory_manager import MemoryManager
 from src.models.data_models import ChapterOutline, WorldSetting
 from src.models.llm_client import LLMClient
+from src.utils.continuity_ledger import ContinuityLedger
 from src.utils.logger import get_logger
 from src.utils.outline_loader import load_outlines_for_novel
 from src.utils.persistence import NovelStorage
@@ -101,6 +101,7 @@ class NovelSession:
         self._llm_client: LLMClient | None = None
         self._memory: MemoryManager | None = None
         self._context: ContextAssembler | None = None
+        self._continuity_ledger: ContinuityLedger | None = None
 
         # agents
         self._world_builder: WorldBuilderAgent | None = None
@@ -133,24 +134,39 @@ class NovelSession:
 
         self._storage = NovelStorage(self._config.project.data_dir)
         self._storage.init_novel_dir(novel_id)
+        stored_writing_mode = self._storage.load_writing_mode(novel_id)
+        try:
+            active_writing_mode = self._config.set_writing_mode(stored_writing_mode)
+        except ValueError as exc:
+            logger.warning(
+                "Ignoring invalid writing mode for novel %s: %s",
+                novel_id,
+                exc,
+            )
+            active_writing_mode = self._config.set_writing_mode(None)
         self._llm_client = LLMClient(self._config)
 
         agents = self._config.agents
-        self._world_builder = WorldBuilderAgent(agents, self._llm_client)
-        self._plot_designer = PlotDesignerAgent(agents, self._llm_client)
-        self._writer = WriterAgent(agents, self._llm_client)
-        self._checker = ConsistencyCheckerAgent(agents, self._llm_client)
-        self._polisher = StylePolisherAgent(agents, self._llm_client)
-        self._risk = EmotionRiskControlAgent(agents, self._llm_client)
-        self._debater = SandboxDebaterAgent(agents, self._llm_client)
-        self._pacing_optimizer = PacingOptimizerAgent(agents, self._llm_client)
+        self._world_builder = WorldBuilderAgent(agents, self._llm_client, novel_id=novel_id)
+        self._plot_designer = PlotDesignerAgent(agents, self._llm_client, novel_id=novel_id)
+        self._writer = WriterAgent(agents, self._llm_client, novel_id=novel_id)
+        self._checker = ConsistencyCheckerAgent(agents, self._llm_client, novel_id=novel_id)
+        self._polisher = StylePolisherAgent(agents, self._llm_client, novel_id=novel_id)
+        self._risk = EmotionRiskControlAgent(agents, self._llm_client, novel_id=novel_id)
+        self._debater = SandboxDebaterAgent(agents, self._llm_client, novel_id=novel_id)
+        self._pacing_optimizer = PacingOptimizerAgent(agents, self._llm_client, novel_id=novel_id)
 
-        # Initialize RAG if vector DB exists
+        # Initialize RAG only when a local vector DB is actually present.
+        # This keeps the write pipeline usable in environments that have LLM
+        # dependencies configured but no embedding / Chroma runtime installed.
         rag_retriever = None
         if self._config.rag.vector_db_path:
             try:
                 import os
                 if os.path.exists(self._config.rag.vector_db_path):
+                    from src.knowledge.embedding_service import EmbeddingService
+                    from src.knowledge.rag_retriever import RAGRetriever
+
                     embedding_svc = EmbeddingService(self._config.rag)
                     rag_retriever = RAGRetriever(self._config.rag, embedding_svc)
                     logger.info("RAG initialized: %s", self._config.rag.vector_db_path)
@@ -167,12 +183,24 @@ class NovelSession:
             summarizer_model=agents.summarizer.model,
         )
         self._context = ContextAssembler(storage=self._storage, rag_retriever=rag_retriever)
+        self._continuity_ledger = ContinuityLedger(self._storage)
 
         # load outlines if they exist
         novel_dir = self._storage._novel_dir(novel_id)
         self._outlines = load_outlines_for_novel(novel_dir)
+        if (
+            self._continuity_ledger is not None
+            and not (novel_dir / "continuity_ledger.json").exists()
+            and (novel_dir / "summaries").exists()
+        ):
+            self._continuity_ledger.rebuild(novel_id, self._outlines)
+            logger.info("Continuity ledger rebuilt during init for novel: %s", novel_id)
 
-        logger.info("Session initialized for novel: %s", novel_id)
+        logger.info(
+            "Session initialized for novel: %s (writing_mode=%s)",
+            novel_id,
+            active_writing_mode,
+        )
         return SkillResult(
             success=True,
             content=f"Session ready: {novel_id}, {len(self._outlines)} chapters in outline.",
@@ -181,6 +209,412 @@ class NovelSession:
     def _ensure_init(self) -> None:
         if not self._novel_id:
             raise RuntimeError("Call session.init(novel_id) first.")
+
+    def _format_writing_brief(self, brief_content: str) -> str:
+        """Render WritingBrief JSON into a tighter director-style brief."""
+        try:
+            brief = json.loads(brief_content)
+        except json.JSONDecodeError:
+            return brief_content.strip()
+
+        lines: list[str] = []
+
+        title = brief.get("chapter_title") or brief.get("title")
+        if title:
+            lines.append(f"章节标题: {title}")
+
+        target_word_count = brief.get("target_word_count")
+        target_tension = brief.get("target_tension")
+        if target_word_count or target_tension:
+            meta_parts = []
+            if target_word_count:
+                meta_parts.append(f"目标字数 {target_word_count}")
+            if target_tension:
+                meta_parts.append(f"目标紧张度 {target_tension}/10")
+            lines.append("本章目标: " + "，".join(meta_parts))
+
+        opening = brief.get("opening") or {}
+        if opening:
+            lines.append("开场抓手:")
+            if opening.get("style"):
+                lines.append(f"- 开场方式: {opening['style']}")
+            if opening.get("hook"):
+                lines.append(f"- 开场画面: {opening['hook']}")
+            if opening.get("first_sentence_hint"):
+                lines.append(f"- 首句提示: {opening['first_sentence_hint']}")
+
+        rhythm = brief.get("narrative_rhythm") or {}
+        if rhythm:
+            lines.append("节奏定位:")
+            if rhythm.get("position"):
+                lines.append(f"- 当前章节位置: {rhythm['position']}")
+            if rhythm.get("recent_tensions"):
+                lines.append(f"- 前后章节张力: {rhythm['recent_tensions']}")
+            if rhythm.get("reasoning"):
+                lines.append(f"- 节奏要求: {rhythm['reasoning']}")
+
+        scene_plan = brief.get("scene_plan") or []
+        if scene_plan:
+            lines.append("场景推进:")
+            for scene in scene_plan:
+                lines.append(
+                    f"- Scene {scene.get('scene', '?')}: {scene.get('purpose', '')} | "
+                    f"长度 {scene.get('length', '')} | 焦点 {scene.get('focus', '')}"
+                )
+
+        nodes = brief.get("shuangdian_nodes") or []
+        if nodes:
+            lines.append("关键爆点:")
+            for node in nodes:
+                lines.append(
+                    f"- {node.get('position_hint', '')}: {node.get('type', '')} | "
+                    f"{node.get('description', '')} | 强度 {node.get('intensity', '')}"
+                )
+
+        dopamine_cycle = brief.get("dopamine_cycle") or {}
+        if dopamine_cycle:
+            lines.append("爽感回路:")
+            for key in ["suppress", "explosion", "harvest"]:
+                value = dopamine_cycle.get(key)
+                if value:
+                    lines.append(f"- {key}: {value}")
+
+        info_gap = brief.get("information_asymmetry") or []
+        if info_gap:
+            lines.append("信息差:")
+            for item in info_gap:
+                lines.append(
+                    f"- {item.get('who_knows', '')} 知道 / {item.get('who_doesnt', '')} 不知道: "
+                    f"{item.get('what', '')}；作用: {item.get('tension_effect', '')}"
+                )
+
+        character_notes = brief.get("character_notes") or {}
+        if character_notes:
+            lines.append("角色抓手:")
+            for name, note in character_notes.items():
+                lines.append(
+                    f"- {name}: 状态={note.get('current_state', '')} | "
+                    f"声音={note.get('voice', '')} | 目标={note.get('goal', '')}"
+                )
+
+        foreshadowing = brief.get("foreshadowing") or {}
+        if foreshadowing:
+            if foreshadowing.get("plant"):
+                lines.append("本章埋线:")
+                for item in foreshadowing["plant"]:
+                    lines.append(f"- {item}")
+            if foreshadowing.get("payoff"):
+                lines.append("本章兑现:")
+                for item in foreshadowing["payoff"]:
+                    lines.append(f"- {item}")
+
+        cliffhanger = brief.get("cliffhanger")
+        if cliffhanger:
+            lines.append("结尾卡点:")
+            if isinstance(cliffhanger, str):
+                lines.append(f"- {cliffhanger}")
+            else:
+                if cliffhanger.get("type"):
+                    lines.append(f"- 类型: {cliffhanger['type']}")
+                if cliffhanger.get("content"):
+                    lines.append(f"- 结尾画面: {cliffhanger['content']}")
+                if cliffhanger.get("next_chapter_hook"):
+                    lines.append(f"- 下章接口: {cliffhanger['next_chapter_hook']}")
+
+        sensory_focus = brief.get("sensory_focus") or {}
+        if sensory_focus:
+            lines.append("感官重点:")
+            for key in ["primary", "secondary", "tactile"]:
+                value = sensory_focus.get(key)
+                if value:
+                    lines.append(f"- {key}: {value}")
+
+        dialogue_tension = brief.get("dialogue_tension") or {}
+        if dialogue_tension:
+            lines.append("对白张力:")
+            if dialogue_tension.get("core_confrontation"):
+                lines.append(f"- 核心冲突: {dialogue_tension['core_confrontation']}")
+            if dialogue_tension.get("subtext"):
+                lines.append(f"- 潜台词: {dialogue_tension['subtext']}")
+
+        hard_constraints = brief.get("hard_constraints") or []
+        if hard_constraints:
+            lines.append("硬约束:")
+            for item in hard_constraints:
+                lines.append(f"- {item}")
+
+        context_control = brief.get("context_control") or {}
+        if context_control:
+            lines.append("上下文控制:")
+            for key, items in context_control.items():
+                if items:
+                    lines.append(f"- {key}: {'；'.join(items)}")
+
+        ai_trace = brief.get("ai_trace_avoidance") or []
+        if ai_trace:
+            lines.append("AI痕迹规避:")
+            for item in ai_trace:
+                lines.append(f"- {item}")
+
+        # ── style anchor: reference paragraph for tone/rhythm calibration ──
+        style_anchor = brief.get("style_anchor")
+        if style_anchor:
+            lines.append("风格锚点:")
+            if isinstance(style_anchor, str):
+                lines.append(f"- {style_anchor}")
+            else:
+                if style_anchor.get("description"):
+                    lines.append(f"- 说明: {style_anchor['description']}")
+                if style_anchor.get("sample"):
+                    lines.append(
+                        f"- 参考段落（对齐节奏和感官密度，不要抄袭内容）:\n{style_anchor['sample']}"
+                    )
+
+        # ── micro-hooks: mandatory external events per scene ──
+        micro_hooks = brief.get("micro_hooks") or []
+        if micro_hooks:
+            lines.append("micro-hook节点（每个必须出现在正文中）:")
+            for hook in micro_hooks:
+                position = hook.get("position", "")
+                event = hook.get("event", "")
+                effect = hook.get("effect", "")
+                lines.append(f"- [{position}] {event}" + (f" → {effect}" if effect else ""))
+
+        historical = brief.get("historical_accuracy") or {}
+        if historical:
+            lines.append("史实锚点:")
+            for key in ["time_period", "location", "notes"]:
+                value = historical.get(key)
+                if value:
+                    lines.append(f"- {key}: {value}")
+
+        return "\n".join(lines).strip()
+
+    def _build_writing_mode_note(self) -> str:
+        """Describe the active writing mode in prose for the writer model."""
+        if self._config is None:
+            return ""
+
+        writing_mode = self._config.get_writing_mode()
+        mode_config = self._config.get_writing_mode_config()
+        chapter_min = mode_config.get("chapter_word_min")
+        chapter_max = mode_config.get("chapter_word_max")
+        word_hint = ""
+        if chapter_min and chapter_max:
+            word_hint = f"字数控制在 {chapter_min}-{chapter_max} 字。"
+
+        mode_notes = {
+            "quality": (
+                "当前为 quality 模式。面向番茄读者，但落点是历史正剧。"
+                "优先保证历史感、人物逻辑、连续性和场景压迫感；要有钩子，"
+                "但不要机械地每段打脸、不要靠反派降智制造爽感。"
+            ),
+            "volume": (
+                "当前为 volume 模式。面向番茄快节奏读者，推进要快，冲突要清晰，"
+                "每章都要有明显的情绪回报和强钩子。"
+            ),
+            "hybrid": (
+                "当前为 hybrid 模式。既要有番茄读者需要的推进与钩子，"
+                "也要保留历史小说的质感、分寸和人物层次。"
+            ),
+        }
+        note = mode_notes.get(writing_mode, "")
+        if word_hint:
+            note = f"{note}{word_hint}"
+        return note.strip()
+
+    def _match_chapter_meta_line(self, line: str) -> str | None:
+        stripped = line.strip()
+        if not stripped:
+            return None
+        if re.fullmatch(r"\*\*第\s*\d+\s*章 完\*\*", stripped):
+            return "chapter_end"
+
+        marker_prefixes = {
+            "**下章预告": "next_chapter_preview",
+            "**作者有话说": "author_note",
+            "**润色说明": "polish_note",
+            "**修改说明": "revision_note",
+            "=== 导演写作简报": "director_prompt_leak",
+            "```": "fenced_block",
+        }
+        for prefix, marker in marker_prefixes.items():
+            if stripped.startswith(prefix):
+                return marker
+        return None
+
+    def _strip_chapter_meta_tail(self, content: str) -> tuple[str, list[str]]:
+        lines = content.splitlines()
+        cut_idx: int | None = None
+        markers: list[str] = []
+
+        for idx, line in enumerate(lines):
+            marker = self._match_chapter_meta_line(line)
+            if marker:
+                cut_idx = idx
+                markers.append(marker)
+                break
+
+        if cut_idx is None:
+            return content, markers
+
+        cleaned_lines = lines[:cut_idx]
+        while cleaned_lines and not cleaned_lines[-1].strip():
+            cleaned_lines.pop()
+        if cleaned_lines and cleaned_lines[-1].strip() == "---":
+            cleaned_lines.pop()
+            while cleaned_lines and not cleaned_lines[-1].strip():
+                cleaned_lines.pop()
+
+        cleaned = "\n".join(cleaned_lines).rstrip()
+        if content.endswith("\n") and cleaned:
+            cleaned += "\n"
+        return cleaned, markers
+
+    def _strip_inline_director_artifacts(self, content: str) -> tuple[str, list[str]]:
+        lines = content.splitlines()
+        cleaned_lines: list[str] = []
+        markers: list[str] = []
+
+        for line in lines:
+            stripped = line.strip()
+            if re.fullmatch(r"\*\*\\\[\d+字\s+micro-hook：.*\\\]\*\*", stripped):
+                markers.append("micro_hook_marker")
+                continue
+            cleaned_lines.append(line)
+
+        cleaned = "\n".join(cleaned_lines).rstrip()
+        if content.endswith("\n") and cleaned:
+            cleaned += "\n"
+        return cleaned, markers
+
+    def _sanitize_saved_chapter(self, chapter_number: int) -> dict[str, Any]:
+        assert self._storage is not None
+
+        chapter_id = f"ch_{chapter_number:03d}"
+        content, meta = self._storage.load_chapter(self._novel_id, chapter_id)
+        if not content:
+            return {"changed": False, "removed_markers": []}
+
+        cleaned, markers = self._strip_chapter_meta_tail(content)
+        cleaned, inline_markers = self._strip_inline_director_artifacts(cleaned)
+        markers.extend(inline_markers)
+        if cleaned == content:
+            return {"changed": False, "removed_markers": []}
+
+        meta_to_save = dict(meta or {})
+        meta_to_save["word_count"] = len(re.sub(r"\s+", "", cleaned))
+        self._storage.save_chapter(self._novel_id, chapter_id, cleaned, meta_to_save)
+        logger.warning("Removed chapter meta artifacts from %s: %s", chapter_id, markers)
+        return {"changed": True, "removed_markers": markers}
+
+    def _audit_ai_traces(self, content: str) -> dict[str, Any]:
+        """Heuristically detect common AI-sounding narrative templates."""
+        narrative_lines = [
+            line.strip()
+            for line in content.splitlines()
+            if line.strip() and "“" not in line and "”" not in line
+        ]
+        narrative_text = "\n".join(narrative_lines)
+
+        pattern_specs = [
+            (
+                "self_correcting_contrast",
+                r"不是[^。！？\n]{0,24}[，,]?是",
+                "自我纠正式叙述句，如‘不是X，是Y’",
+            ),
+            (
+                "explanatory_bridge",
+                r"这意味着|换句话说|也就是说|简单来说|说白了",
+                "解释型桥接词，像作者在替读者翻译",
+            ),
+            (
+                "realization_summary",
+                r"他意识到|他明白了|此刻他明白|他终于知道|这就是",
+                "总结式收束，像在替画面下结论",
+            ),
+            (
+                "dense_metaphor",
+                r"像[^。！？\n]{0,16}像[^。！？\n]{0,16}(?:像|又像)",
+                "连续比喻堆叠，容易显得像模型在抖机灵",
+            ),
+        ]
+
+        findings: list[dict[str, Any]] = []
+        for name, pattern, description in pattern_specs:
+            matches = list(re.finditer(pattern, narrative_text, flags=re.IGNORECASE))
+            if not matches:
+                continue
+            examples = []
+            for match in matches[:3]:
+                snippet = match.group(0)
+                start = max(0, match.start() - 14)
+                end = min(len(narrative_text), match.end() + 18)
+                context = narrative_text[start:end].replace("\n", " ")
+                examples.append({"match": snippet, "context": context})
+            findings.append(
+                {
+                    "name": name,
+                    "description": description,
+                    "count": len(matches),
+                    "examples": examples,
+                }
+            )
+
+        return {
+            "flagged": bool(findings),
+            "finding_count": sum(item["count"] for item in findings),
+            "findings": findings,
+        }
+
+    def _build_ai_trace_cleanup_instructions(self, audit: dict[str, Any]) -> str:
+        """Build targeted polish instructions from AI-trace audit findings."""
+        findings = audit.get("findings", [])
+        if not findings:
+            return ""
+
+        lines = [
+            "执行一次AI痕迹定向清洗，只改句法，不改剧情、不改事实。",
+            "重点：把作者替读者解释的句子改成现场动作、感官、阻碍或对白。",
+            "如果一句话在下判断、再自我纠正、再总结，拆掉它，只留最具体的一层。",
+            "以下模式本章命中较多，优先清理：",
+        ]
+
+        for item in findings:
+            lines.append(f"- {item['description']}：命中 {item['count']} 次")
+            for example in item.get("examples", [])[:2]:
+                lines.append(f"  例：{example['context']}")
+
+        return "\n".join(lines)
+
+    async def _enforce_ai_trace_cleanup(self, chapter_number: int) -> dict[str, Any]:
+        """Run a targeted extra polish pass when heuristic AI traces are detected."""
+        assert self._storage is not None
+
+        chapter_id = f"ch_{chapter_number:03d}"
+        content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+        if not content:
+            return {"ran": False, "flagged": False, "finding_count": 0, "findings": []}
+
+        initial_audit = self._audit_ai_traces(content)
+        if not initial_audit["flagged"]:
+            return {"ran": False, **initial_audit}
+
+        instructions = self._build_ai_trace_cleanup_instructions(initial_audit)
+        repolish = await self.polish_chapter(chapter_number, instructions=instructions)
+        if not repolish.success:
+            return {"ran": True, "repolish_failed": True, **initial_audit}
+
+        refreshed_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+        final_audit = self._audit_ai_traces(refreshed_content or repolish.content)
+        return {
+            "ran": True,
+            "before": initial_audit,
+            "after": final_audit,
+            "flagged": final_audit["flagged"],
+            "finding_count": final_audit["finding_count"],
+            "findings": final_audit["findings"],
+        }
 
     # ── status ─────────────────────────────────────────────────────────
 
@@ -403,6 +837,9 @@ class NovelSession:
             if not polish.success:
                 logger.warning("Polish failed, continuing with unpolished draft.")
 
+        cleanup = self._sanitize_saved_chapter(chapter_number)
+        ai_trace_cleanup = await self._enforce_ai_trace_cleanup(chapter_number)
+
         # 4. Risk assessment (always)
         risk = await self.assess_risk(chapter_number)
         if risk.data.get("rewrite_required"):
@@ -421,6 +858,8 @@ class NovelSession:
             "consistency": check.data if check else {},
             "risk": risk.data if risk else {},
             "word_count": len(content) if content else 0,
+            "artifact_cleanup": cleanup,
+            "ai_trace_cleanup": ai_trace_cleanup,
         }
         if pacing:
             result_data["pacing"] = pacing.metadata
@@ -448,10 +887,6 @@ class NovelSession:
         if outline is None:
             return SkillResult(success=False, error=f"No outline found for chapter {chapter_number}.")
 
-        # Assemble context
-        messages = await self._context.assemble_writer(self._novel_id, outline)
-        context_str = "\n\n".join(m["content"] for m in messages if m["role"] == "user")
-
         # Load WritingBrief if provided or auto-detect
         brief_content = ""
         if brief_path:
@@ -467,17 +902,39 @@ class NovelSession:
                 brief_content = auto_brief.read_text(encoding="utf-8")
                 logger.info("WritingBrief auto-detected: %s", auto_brief)
 
+        has_brief = bool(brief_content.strip())
+        formatted_brief = self._format_writing_brief(brief_content) if has_brief else ""
+        mode_note = self._build_writing_mode_note()
+
+        # Assemble context. When a director brief exists, keep the context compact
+        # so the writer focuses on the brief and immediate continuity instead of
+        # drowning in raw JSON and redundant recap.
+        messages = await self._context.assemble_writer(
+            self._novel_id,
+            outline,
+            focused=has_brief,
+        )
+        context_str = "\n\n".join(m["content"] for m in messages if m["role"] == "user")
+
         # Build instruction with optional brief injection
         instruction = f"请创作第{chapter_number}章：{outline.title}"
-        if brief_content:
+        if has_brief:
             instruction = f"""请创作第{chapter_number}章：{outline.title}
+
+=== 当前写作模式 ===
+{mode_note or "请保持与项目当前写作模式一致。"}
 
 === 导演写作简报（WritingBrief）===
 以下是本章的详细写作指令，请严格遵循：
 
-{brief_content}
+{formatted_brief}
 
 === 写作简报结束 ==="""
+        elif mode_note:
+            instruction = f"""请创作第{chapter_number}章：{outline.title}
+
+=== 当前写作模式 ===
+{mode_note}"""
 
         result = await self._writer.process(
             AgentInput(
@@ -506,7 +963,12 @@ class NovelSession:
     async def check_consistency(self, chapter_number: int) -> SkillResult:
         """Run consistency check on a written chapter."""
         self._ensure_init()
-        assert self._checker is not None and self._storage is not None and self._memory is not None
+        assert (
+            self._checker is not None
+            and self._storage is not None
+            and self._memory is not None
+            and self._context is not None
+        )
 
         chapter_id = f"ch_{chapter_number:03d}"
         content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
@@ -521,6 +983,11 @@ class NovelSession:
         world_raw = self._storage.load_world_setting(self._novel_id)
         if world_raw:
             ctx["world_setting"] = world_raw
+        ctx["fact_lock"] = await self._context.build_fact_lock(
+            self._novel_id,
+            outline,
+            lookback=5,
+        )
 
         report = await self._checker.check_with_retry(content, outline, ctx)
 
@@ -552,16 +1019,26 @@ class NovelSession:
             return SkillResult(success=False, error=f"Chapter {chapter_id} not found.")
 
         result = await self._polisher.polish(content, instructions)
+        final_content = result.content
 
         if result.success and result.content:
             self._storage.save_chapter(
                 self._novel_id, chapter_id, result.content, meta or {}
             )
+            cleanup = self._sanitize_saved_chapter(chapter_number)
+            saved_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+            final_content = saved_content or result.content
+        else:
+            cleanup = {"changed": False, "removed_markers": []}
 
         return SkillResult(
             success=result.success,
-            content=result.content,
-            data={"token_usage": result.token_usage, "cost": result.cost},
+            content=final_content,
+            data={
+                "token_usage": result.token_usage,
+                "cost": result.cost,
+                "artifact_cleanup": cleanup,
+            },
             error=result.error,
         )
 
@@ -613,8 +1090,70 @@ class NovelSession:
             return SkillResult(success=False, error=f"No outline for chapter {chapter_number}.")
 
         await self._memory.update_after_chapter(content, outline)
+        ledger_stats = self._memory.continuity_ledger.load(self._novel_id).get("stats", {})
 
-        return SkillResult(success=True, content=f"Memory updated for {chapter_id}.")
+        return SkillResult(
+            success=True,
+            content=f"Memory updated for {chapter_id}.",
+            data={"continuity_ledger": ledger_stats},
+        )
+
+    async def rebuild_continuity_ledger(self) -> SkillResult:
+        """Rebuild the continuity ledger from persisted summaries."""
+        self._ensure_init()
+        assert self._continuity_ledger is not None
+
+        ledger = self._continuity_ledger.rebuild(self._novel_id, self._outlines)
+        stats = ledger.get("stats", {})
+        return SkillResult(
+            success=True,
+            content=(
+                "Continuity ledger rebuilt: "
+                f"{stats.get('chapter_count', 0)} chapters indexed."
+            ),
+            data=stats,
+        )
+
+    async def get_continuity_ledger(
+        self,
+        chapter_number: int | None = None,
+    ) -> SkillResult:
+        """Inspect the continuity ledger or build a chapter-specific fact lock."""
+        self._ensure_init()
+        assert self._continuity_ledger is not None
+
+        ledger = self._continuity_ledger.load(self._novel_id)
+        if chapter_number is None:
+            return SkillResult(
+                success=True,
+                content=json.dumps(ledger, ensure_ascii=False, indent=2),
+                data=ledger,
+            )
+
+        assert self._context is not None
+        outline = self._get_outline(chapter_number)
+        if outline is None:
+            return SkillResult(success=False, error=f"No outline for chapter {chapter_number}.")
+
+        fact_lock = await self._context.build_fact_lock(
+            self._novel_id,
+            outline,
+            lookback=5,
+        )
+        related = self._continuity_ledger.find_related_records(
+            self._novel_id,
+            outline,
+            limit=3,
+        )
+        return SkillResult(
+            success=True,
+            content=fact_lock,
+            data={
+                "stats": ledger.get("stats", {}),
+                "related_records": related,
+                "fact_lock": fact_lock,
+            },
+        )
 
     # ── debate ─────────────────────────────────────────────────────────
 
@@ -668,15 +1207,22 @@ class NovelSession:
 
         outline = self._get_outline(chapter_number)
         result = await self._writer.revise(content, feedback, outline)
+        final_content = result.content
 
         if result.success and result.content:
             self._storage.save_chapter(
                 self._novel_id, chapter_id, result.content, meta or {}
             )
+            cleanup = self._sanitize_saved_chapter(chapter_number)
+            saved_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+            final_content = saved_content or result.content
+        else:
+            cleanup = {"changed": False, "removed_markers": []}
 
         return SkillResult(
             success=result.success,
-            content=result.content,
+            content=final_content,
+            data={"artifact_cleanup": cleanup},
             error=result.error,
         )
 

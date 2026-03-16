@@ -12,18 +12,20 @@ from src.models.llm_client import LLMClient
 class WorldBuilderAgent(BaseAgent):
     """Agent responsible for generating and refining world settings."""
 
-    def __init__(self, config: AgentsConfig, llm_client: LLMClient) -> None:
+    def __init__(self, config: AgentsConfig, llm_client: LLMClient, novel_id: str | None = None) -> None:
         """Initialize the WorldBuilder agent.
 
         Args:
             config: Configuration for all agents.
             llm_client: Client for LLM interactions.
+            novel_id: Optional novel ID for per-novel prompt override.
         """
         super().__init__(
             name="world_builder",
             config=config,
             llm_client=llm_client,
-            system_prompt_path="config/prompts/world_builder.txt"
+            system_prompt_path="config/prompts/world_builder.txt",
+            novel_id=novel_id,
         )
 
     async def process(self, input_data: AgentInput) -> AgentOutput:

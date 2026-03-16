@@ -14,18 +14,20 @@ if TYPE_CHECKING:
 class PlotDesignerAgent(BaseAgent):
     """Agent for designing novel plot outlines based on world settings."""
 
-    def __init__(self, config: AgentsConfig, llm_client: LLMClient) -> None:
+    def __init__(self, config: AgentsConfig, llm_client: LLMClient, novel_id: str | None = None) -> None:
         """Initialize the plot designer agent.
 
         Args:
             config: Configuration for agents.
             llm_client: The LLM client for making API calls.
+            novel_id: Optional novel ID for per-novel prompt override.
         """
         super().__init__(
             name="plot_designer",
             config=config,
             llm_client=llm_client,
             system_prompt_path="config/prompts/plot_designer.txt",
+            novel_id=novel_id,
         )
 
     async def process(self, input_data: AgentInput) -> AgentOutput:

@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+from src.utils.outline_loader import load_outline_payload_for_novel
+
 
 @dataclass
 class DirectorReport:
@@ -74,11 +76,7 @@ class DirectorMode:
         self._novel_dir = Path(f"data/novels/{novel_id}")
 
         # 加载项目数据 - 优先读取 chapters_1_40_outline.json（如果存在），否则 1-20，最后 outline.json
-        self._outline = self._load_json("chapters_1_40_outline.json")
-        if not self._outline:
-            self._outline = self._load_json("chapters_1_20_outline.json")
-        if not self._outline:
-            self._outline = self._load_json("outline.json")
+        self._outline = load_outline_payload_for_novel(self._novel_dir)
         self._world_setting = self._load_json("world_setting.json")
         self._characters = self._load_json("characters.json")
 
@@ -391,6 +389,31 @@ class DirectorMode:
             "chapter": chapter_num,
         }
 
+    async def rebuild_continuity_ledger(self) -> dict:
+        """Rebuild the continuity ledger from saved summaries."""
+        self._ensure_init()
+
+        result = await self._session.rebuild_continuity_ledger()
+        return {
+            "success": result.success,
+            "content": result.content,
+            "data": result.data,
+            "error": result.error,
+        }
+
+    async def get_fact_lock(self, chapter_num: int) -> dict:
+        """Get the compact fact lock for a target chapter."""
+        self._ensure_init()
+
+        result = await self._session.get_continuity_ledger(chapter_num)
+        return {
+            "success": result.success,
+            "chapter": chapter_num,
+            "fact_lock": result.content,
+            "data": result.data,
+            "error": result.error,
+        }
+
     async def get_chapter_status(self, chapter_num: int) -> dict:
         """获取某章的状态（用于 Claude 审查）"""
         self._ensure_init()
@@ -463,6 +486,8 @@ if __name__ == "__main__":
             print("  write-with-brief <ch>       - 使用 Brief 执行写作")
             print("  revise <ch> --feedback \"..\" - 带反馈重写")
             print("  update-memory <ch>          - 更新记忆")
+            print("  rebuild-ledger              - 重建 continuity ledger")
+            print("  fact-lock <ch>              - 查看某章的硬事实锁")
             return
 
         novel_id = sys.argv[1]
@@ -530,6 +555,22 @@ if __name__ == "__main__":
                 print(f"第{ch}章记忆已更新")
             else:
                 print(f"第{ch}章记忆更新失败：{result.get('error', '未知')}")
+
+        elif command == "rebuild-ledger":
+            result = await director_mode.rebuild_continuity_ledger()
+            if result["success"]:
+                print(result["content"])
+                print(json.dumps(result.get("data", {}), ensure_ascii=False, indent=2))
+            else:
+                print(f"ledger 重建失败：{result.get('error', '未知')}")
+
+        elif command == "fact-lock" and len(sys.argv) > 3:
+            ch = int(sys.argv[3])
+            result = await director_mode.get_fact_lock(ch)
+            if result["success"]:
+                print(result["fact_lock"])
+            else:
+                print(f"fact lock 获取失败：{result.get('error', '未知')}")
 
         elif command == "chapter-status" and len(sys.argv) > 3:
             ch = int(sys.argv[3])

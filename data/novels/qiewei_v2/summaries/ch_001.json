@@ -1,12 +1,44 @@
 {
-  "word_count": 3000,
-  "scenes": [
-    {"scene": 1, "summary": "李曜醒来，穿越成猎户，窗外马匪搜山"},
-    {"scene": 2, "summary": "发现硝石、硫磺、木炭，配制火药"},
-    {"scene": 3, "summary": "火药试爆成功，制作简易爆炸装置"},
-    {"scene": 4, "summary": "用弓箭和火药击退马匪"},
-    {"scene": 5, "summary": "神秘少女撞门闯入，追兵抵达"}
+  "chapter_id": "ch_001",
+  "core_events": [
+    "李曜醒来，穿越成猎户，窗外马匪搜山",
+    "发现硝石、硫磺、木炭，配制火药",
+    "火药试爆成功，制作简易爆炸装置",
+    "用弓箭和火药击退马匪",
+    "神秘少女撞门闯入，追兵抵达"
   ],
-  "characters": ["李曜", "元玉奴（神秘少女）", "刀疤脸马匪"],
-  "cliffhanger": "追兵在屋外叫门搜查，少女身份未揭晓"
+  "character_changes": [],
+  "key_dialogues": [],
+  "turning_points": [
+    "用弓箭和火药击退马匪",
+    "神秘少女撞门闯入，追兵抵达"
+  ],
+  "cliffhangers": [
+    "追兵在屋外叫门搜查，少女身份未揭晓"
+  ],
+  "timeline_events": [
+    {
+      "time": "??1",
+      "event": "李曜醒来，穿越成猎户，窗外马匪搜山"
+    },
+    {
+      "time": "??2",
+      "event": "发现硝石、硫磺、木炭，配制火药"
+    },
+    {
+      "time": "??3",
+      "event": "火药试爆成功，制作简易爆炸装置"
+    },
+    {
+      "time": "??4",
+      "event": "用弓箭和火药击退马匪"
+    },
+    {
+      "time": "??5",
+      "event": "神秘少女撞门闯入，追兵抵达"
+    }
+  ],
+  "foreshadowing_planted": [],
+  "foreshadowing_paid_off": [],
+  "sensory_dimensions": []
 }

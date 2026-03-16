@@ -27,14 +27,14 @@ llm:
     deepseek-reasoner:
       model: "deepseek/deepseek-reasoner"
       api_key: "${DEEPSEEK_API_KEY}"
-      api_base: "https://api.deepseek.com"
+      api_base: "https://api.deepseek.com/v1"
       max_tokens: 4096
       temperature: 0.7
 
     deepseek-chat:
       model: "deepseek/deepseek-chat"
       api_key: "${DEEPSEEK_API_KEY}"
-      api_base: "https://api.deepseek.com"
+      api_base: "https://api.deepseek.com/v1"
       max_tokens: 4096
       temperature: 0.7
 
@@ -62,6 +62,14 @@ llm:
     minimax:
       model: "openrouter/minimax/minimax-01"
       api_key: "${OPENROUTER_API_KEY}"
+      api_base: "https://openrouter.ai/api/v1"
+      max_tokens: 4096
+      temperature: 0.7
+
+    hunter-alpha:
+      model: "openrouter/hunter-alpha"
+      api_key: "${ANTHROPIC_AUTH_TOKEN}"
+      api_base: "https://openrouter.ai/api/v1"
       max_tokens: 4096
       temperature: 0.7
 
@@ -76,8 +84,8 @@ agents:
     max_tokens: 4096
 
   writer:
-    model: "deepseek-chat"
-    max_tokens: 3072
+    model: "deepseek-v3-2-sf"
+    max_tokens: 8192
 
   # 节奏优化器（通用，原 fanqie_optimizer）
   pacing_optimizer:
@@ -93,19 +101,19 @@ agents:
     npc_concurrent: true
 
   consistency_checker:
-    model: "deepseek-chat"
+    model: "hunter-alpha"
     max_tokens: 4096
 
   style_polisher:
-    model: "deepseek-chat"
+    model: "deepseek-v3-2-sf"
     max_tokens: 4096
 
   emotion_risk_control:
-    model: "deepseek-chat"
+    model: "hunter-alpha"
     max_tokens: 4096
 
   summarizer:
-    model: "deepseek-chat"
+    model: "hunter-alpha"
     max_tokens: 2048
 
 # RAG 配置

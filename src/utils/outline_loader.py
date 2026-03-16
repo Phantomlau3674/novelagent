@@ -7,9 +7,8 @@ from pathlib import Path
 from src.models.data_models import ChapterOutline
 
 
-SOURCE_PRIORITY = [
-    "chapters_1_40_outline.json",  # 前 40 章详细大纲（最高优先级）
-    "chapters_1_20_outline.json",  # 前 20 章详细大纲
+SEGMENTED_OUTLINE_PATTERN = re.compile(r"chapters_(\d+)_(\d+)_outline\.json$")
+LEGACY_SOURCE_PRIORITY = [
     "outline_mega_200.json",
     "outline_expanded.json",
     "outline.json",
@@ -29,13 +28,90 @@ def _strip_fence(text: str) -> str:
 
 
 def _parse_people(raw: str) -> list[str]:
-    parts = re.split(r"[、,，;；]\s*", raw)
+    parts = re.split(r"[，、；\s]+", raw)
     out = []
-    for p in parts:
-        v = p.strip()
-        if v and len(v) <= 30:
-            out.append(v)
+    for part in parts:
+        value = part.strip()
+        if value and len(value) <= 30:
+            out.append(value)
     return out
+
+
+def _extract_raw_chapters(data: object) -> list[dict]:
+    chapters: list[dict] = []
+    if not isinstance(data, dict):
+        return chapters
+
+    direct = data.get("chapters")
+    if isinstance(direct, list):
+        chapters.extend(ch for ch in direct if isinstance(ch, dict))
+
+    volumes = data.get("volumes")
+    if isinstance(volumes, list):
+        for volume in volumes:
+            if not isinstance(volume, dict):
+                continue
+            vol_chapters = volume.get("chapters")
+            if isinstance(vol_chapters, list):
+                chapters.extend(ch for ch in vol_chapters if isinstance(ch, dict))
+
+    return chapters
+
+
+def _iter_outline_paths(novel_dir: Path) -> list[Path]:
+    segmented: list[tuple[int, int, Path]] = []
+    for path in novel_dir.glob("chapters_*_outline.json"):
+        match = SEGMENTED_OUTLINE_PATTERN.fullmatch(path.name)
+        if not match:
+            continue
+        start = int(match.group(1))
+        end = int(match.group(2))
+        if start > end:
+            continue
+        segmented.append((start, end, path))
+
+    # Prefer broader ranges first for the same start, so 1-40 wins over 1-20.
+    segmented.sort(key=lambda item: (item[0], -item[1], item[2].name))
+
+    ordered = [path for _, _, path in segmented]
+    ordered.extend(novel_dir / name for name in LEGACY_SOURCE_PRIORITY)
+    return ordered
+
+
+def _load_outline_json(path: Path) -> tuple[dict | None, str]:
+    raw = path.read_text(encoding="utf-8")
+    text = _strip_fence(raw)
+    try:
+        data = json.loads(text)
+        if isinstance(data, dict):
+            return data, text
+    except Exception:
+        pass
+    return None, text
+
+
+def load_outline_payload_for_novel(novel_dir: Path) -> dict | None:
+    merged: list[dict] = []
+    seen_numbers: set[int] = set()
+
+    for path in _iter_outline_paths(novel_dir):
+        if not path.exists():
+            continue
+        data, _ = _load_outline_json(path)
+        if data is None:
+            continue
+        for chapter in _extract_raw_chapters(data):
+            number = chapter.get("chapter_number") or chapter.get("章节序号")
+            if not isinstance(number, int) or number in seen_numbers:
+                continue
+            merged.append(chapter)
+            seen_numbers.add(number)
+
+    if not merged:
+        return None
+
+    merged.sort(key=lambda ch: ch.get("chapter_number") or ch.get("章节序号") or 0)
+    return {"chapters": merged}
 
 
 def _outline_from_dict(data: object) -> list[ChapterOutline]:
@@ -43,87 +119,57 @@ def _outline_from_dict(data: object) -> list[ChapterOutline]:
     if not isinstance(data, dict):
         return outlines
 
-    # Common shape: {"volumes": [{"chapters": [...] }]}
-    volumes = data.get("volumes")
-    if isinstance(volumes, list):
-        for vol in volumes:
-            if not isinstance(vol, dict):
-                continue
-            chapters = vol.get("chapters")
-            if not isinstance(chapters, list):
-                continue
-            for ch in chapters:
-                if not isinstance(ch, dict):
-                    continue
-                num = ch.get("chapter_number") or ch.get("章序号")
-                title = ch.get("title") or ch.get("标题") or ""
-                if not isinstance(num, int) or not title:
-                    continue
-                summary = (
-                    ch.get("summary")
-                    or ch.get("核心事件")
-                    or ch.get("core_thrill")
-                    or ""
-                )
-                people = ch.get("involved_characters") or ch.get("出场人物") or []
-                if isinstance(people, str):
-                    people = _parse_people(people)
-                if not isinstance(people, list):
-                    people = []
+    for chapter in _extract_raw_chapters(data):
+        num = chapter.get("chapter_number") or chapter.get("章节序号")
+        title = chapter.get("title") or chapter.get("标题") or ""
+        if not isinstance(num, int) or not title:
+            continue
 
-                outlines.append(
-                    ChapterOutline(
-                        chapter_id=f"ch_{num:03d}",
-                        chapter_number=num,
-                        title=str(title),
-                        summary=str(summary),
-                        involved_characters=[str(x) for x in people if str(x).strip()],
-                    )
-                )
+        summary = (
+            chapter.get("summary")
+            or chapter.get("核心事件")
+            or chapter.get("core_thrill")
+            or ""
+        )
+        people = chapter.get("involved_characters") or chapter.get("出场人物") or []
+        if isinstance(people, str):
+            people = _parse_people(people)
+        if not isinstance(people, list):
+            people = []
 
-    # Fallback shape: direct "chapters"
-    chapters = data.get("chapters")
-    if isinstance(chapters, list):
-        for ch in chapters:
-            if not isinstance(ch, dict):
-                continue
-            num = ch.get("chapter_number") or ch.get("章序号")
-            title = ch.get("title") or ch.get("标题") or ""
-            if not isinstance(num, int) or not title:
-                continue
-            summary = ch.get("summary") or ch.get("核心事件") or ""
-            outlines.append(
-                ChapterOutline(
-                    chapter_id=f"ch_{num:03d}",
-                    chapter_number=num,
-                    title=str(title),
-                    summary=str(summary),
-                )
+        outlines.append(
+            ChapterOutline(
+                chapter_id=f"ch_{num:03d}",
+                chapter_number=num,
+                title=str(title),
+                summary=str(summary),
+                involved_characters=[str(x) for x in people if str(x).strip()],
             )
+        )
 
     return outlines
 
 
 def _outline_from_text(text: str) -> list[ChapterOutline]:
     outlines: list[ChapterOutline] = []
-    pattern = re.compile(r'"章序号"\s*:\s*(\d+).*?"标题"\s*:\s*"([^"]+)"', re.S)
+    pattern = re.compile(r'"(?:chapter_number|章节序号)"\s*:\s*(\d+).*?"(?:title|标题)"\s*:\s*"([^"]+)"', re.S)
 
-    for m in pattern.finditer(text):
-        num = int(m.group(1))
-        title = m.group(2).strip()
-        window = text[m.start() : min(len(text), m.start() + 1200)]
+    for match in pattern.finditer(text):
+        num = int(match.group(1))
+        title = match.group(2).strip()
+        window = text[match.start() : min(len(text), match.start() + 1200)]
 
         summary = ""
-        for key in ["核心事件", "summary", "core_thrill"]:
-            sm = re.search(rf'"{key}"\s*:\s*"([^"]*)"', window)
-            if sm:
-                summary = sm.group(1).strip()
+        for key in ["summary", "核心事件", "core_thrill"]:
+            summary_match = re.search(rf'"{key}"\s*:\s*"([^"]*)"', window)
+            if summary_match:
+                summary = summary_match.group(1).strip()
                 break
 
         people: list[str] = []
-        pm = re.search(r'"出场人物"\s*:\s*"([^"]*)"', window)
-        if pm:
-            people = _parse_people(pm.group(1))
+        people_match = re.search(r'"(?:出场人物|involved_characters)"\s*:\s*"([^"]*)"', window)
+        if people_match:
+            people = _parse_people(people_match.group(1))
 
         outlines.append(
             ChapterOutline(
@@ -139,23 +185,18 @@ def _outline_from_text(text: str) -> list[ChapterOutline]:
 
 
 def load_outlines_for_novel(novel_dir: Path) -> list[ChapterOutline]:
-    for name in SOURCE_PRIORITY:
-        path = novel_dir / name
+    payload = load_outline_payload_for_novel(novel_dir)
+    if payload:
+        outlines = _outline_from_dict(payload)
+        if outlines:
+            return sorted(outlines, key=lambda item: item.chapter_number)
+
+    for path in _iter_outline_paths(novel_dir):
         if not path.exists():
             continue
-        raw = path.read_text(encoding="utf-8")
-        text = _strip_fence(raw)
-
-        try:
-            data = json.loads(text)
-            outlines = _outline_from_dict(data)
-            if outlines:
-                return sorted(outlines, key=lambda x: x.chapter_number)
-        except Exception:
-            pass
-
+        _, text = _load_outline_json(path)
         outlines = _outline_from_text(text)
         if outlines:
-            return sorted(outlines, key=lambda x: x.chapter_number)
+            return sorted(outlines, key=lambda item: item.chapter_number)
 
     return []

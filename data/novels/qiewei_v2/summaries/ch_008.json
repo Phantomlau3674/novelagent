@@ -1,11 +1,39 @@
 {
-  "word_count": 8265,
-  "scenes": [
-    {"scene": 1, "summary": "马车驶出平城，元玉奴揭露密诏的存在"},
-    {"scene": 2, "summary": "讲述母亲郑贵妃被胡太后赐死的真相"},
-    {"scene": 3, "summary": "峡谷遭遇伏击，李曜用火药反杀"},
-    {"scene": 4, "summary": "抵达晋阳地界，尔朱荣的军队出现"}
+  "chapter_id": "ch_008",
+  "core_events": [
+    "马车驶出平城，元玉奴揭露密诏的存在",
+    "讲述母亲郑贵妃被胡太后赐死的真相",
+    "峡谷遭遇伏击，李曜用火药反杀",
+    "抵达晋阳地界，尔朱荣的军队出现"
   ],
-  "characters": ["李曜", "元玉奴", "费穆"],
-  "cliffhanger": "费穆：'公主，大将军等你多时了。'"
+  "character_changes": [],
+  "key_dialogues": [],
+  "turning_points": [
+    "峡谷遭遇伏击，李曜用火药反杀",
+    "抵达晋阳地界，尔朱荣的军队出现"
+  ],
+  "cliffhangers": [
+    "费穆：'公主，大将军等你多时了。'"
+  ],
+  "timeline_events": [
+    {
+      "time": "??1",
+      "event": "马车驶出平城，元玉奴揭露密诏的存在"
+    },
+    {
+      "time": "??2",
+      "event": "讲述母亲郑贵妃被胡太后赐死的真相"
+    },
+    {
+      "time": "??3",
+      "event": "峡谷遭遇伏击，李曜用火药反杀"
+    },
+    {
+      "time": "??4",
+      "event": "抵达晋阳地界，尔朱荣的军队出现"
+    }
+  ],
+  "foreshadowing_planted": [],
+  "foreshadowing_paid_off": [],
+  "sensory_dimensions": []
 }

@@ -1,12 +1,44 @@
 {
-  "word_count": 7976,
-  "scenes": [
-    {"scene": 1, "summary": "李曜回到元玉奴身边，展示'晋阳·崔'令牌"},
-    {"scene": 2, "summary": "元玉奴解释崔光的身份和太后党的势力"},
-    {"scene": 3, "summary": "李曜反提三个条件，两人谈判"},
-    {"scene": 4, "summary": "两人握手成交，成为盟友"},
-    {"scene": 5, "summary": "远处山头有人监视，传信给崔大人"}
+  "chapter_id": "ch_005",
+  "core_events": [
+    "李曜回到元玉奴身边，展示'晋阳·崔'令牌",
+    "元玉奴解释崔光的身份和太后党的势力",
+    "李曜反提三个条件，两人谈判",
+    "两人握手成交，成为盟友",
+    "远处山头有人监视，传信给崔大人"
   ],
-  "characters": ["李曜", "元玉奴", "灰衣监视者"],
-  "cliffhanger": "崔大人的人监视——'公主和那个猎户，都要活的'"
+  "character_changes": [],
+  "key_dialogues": [],
+  "turning_points": [
+    "两人握手成交，成为盟友",
+    "远处山头有人监视，传信给崔大人"
+  ],
+  "cliffhangers": [
+    "崔大人的人监视——'公主和那个猎户，都要活的'"
+  ],
+  "timeline_events": [
+    {
+      "time": "??1",
+      "event": "李曜回到元玉奴身边，展示'晋阳·崔'令牌"
+    },
+    {
+      "time": "??2",
+      "event": "元玉奴解释崔光的身份和太后党的势力"
+    },
+    {
+      "time": "??3",
+      "event": "李曜反提三个条件，两人谈判"
+    },
+    {
+      "time": "??4",
+      "event": "两人握手成交，成为盟友"
+    },
+    {
+      "time": "??5",
+      "event": "远处山头有人监视，传信给崔大人"
+    }
+  ],
+  "foreshadowing_planted": [],
+  "foreshadowing_paid_off": [],
+  "sensory_dimensions": []
 }

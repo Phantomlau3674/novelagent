@@ -5,6 +5,7 @@ from typing import Any
 from src.memory.short_term import ShortTermMemory
 from src.memory.long_term import LongTermMemory
 from src.memory.summarizer import Summarizer
+from src.utils.continuity_ledger import ContinuityLedger
 from src.utils.persistence import NovelStorage
 from src.models.llm_client import LLMClient
 from src.models.data_models import ChapterOutline
@@ -43,6 +44,7 @@ class MemoryManager:
         self.short_term = ShortTermMemory()
         self.long_term = LongTermMemory(novel_id)
         self.summarizer = Summarizer(llm_client, model=summarizer_model)
+        self.continuity_ledger = ContinuityLedger(storage)
 
     async def update_after_chapter(
         self, chapter_content: str, chapter_outline: ChapterOutline
@@ -121,6 +123,11 @@ class MemoryManager:
         # 5. Save summary file via storage
         summary_dict = summary.model_dump()
         self.storage.save_summary(self.novel_id, chapter_id, summary_dict)
+        self.continuity_ledger.update_from_summary(
+            self.novel_id,
+            chapter_outline,
+            summary_dict,
+        )
 
         # 6. Optional: index to RAG if rag_retriever provided
         if self.rag_retriever is not None:

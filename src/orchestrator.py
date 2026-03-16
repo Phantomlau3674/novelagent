@@ -60,6 +60,16 @@ class Orchestrator:
         self.novel_id = novel_id
         self.logger = get_logger("orchestrator", self.config.project.log_level)
         self.storage = storage or NovelStorage(self.config.project.data_dir)
+        stored_writing_mode = self.storage.load_writing_mode(novel_id)
+        try:
+            active_writing_mode = self.config.set_writing_mode(stored_writing_mode)
+        except ValueError as exc:
+            self.logger.warning(
+                "Ignoring invalid writing mode for %s: %s",
+                novel_id,
+                exc,
+            )
+            active_writing_mode = self.config.set_writing_mode(None)
         self.llm_client = LLMClient(self.config)
 
         self.world_builder = WorldBuilderAgent(self.config.agents, self.llm_client)
@@ -93,6 +103,11 @@ class Orchestrator:
             self.stage_timeout_seconds = int(defaults.get("stage_timeout_seconds", 60))
         except Exception:
             self.stage_timeout_seconds = 60
+        self.logger.info(
+            "Orchestrator ready for %s (writing_mode=%s)",
+            novel_id,
+            active_writing_mode,
+        )
 
     async def _run_stage(self, stage: str, awaitable: Any) -> Any:
         self.logger.info("Stage start: %s", stage)

@@ -11,12 +11,13 @@ from src.models.llm_client import LLMClient
 class SandboxDebaterAgent(BaseAgent):
     """Agent for running sandbox debate simulations between NPCs."""
 
-    def __init__(self, config: AgentsConfig, llm_client: LLMClient) -> None:
+    def __init__(self, config: AgentsConfig, llm_client: LLMClient, novel_id: str | None = None) -> None:
         super().__init__(
             name="sandbox_debater",
             config=config,
             llm_client=llm_client,
             system_prompt_path="config/prompts/sandbox_debater.txt",
+            novel_id=novel_id,
         )
         self.debater_config = config.sandbox_debater
         self._current_max_rounds = self.debater_config.max_rounds

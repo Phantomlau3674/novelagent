@@ -36,6 +36,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+from src.utils.outline_loader import load_outline_payload_for_novel
+
 
 # ============================================================================
 # 数据类型
@@ -97,7 +99,7 @@ class NovelDirector:
         self._novel_dir = Path(f"data/novels/{novel_id}")
 
         # 加载项目数据
-        self._outline = self._load_json("outline.json")
+        self._outline = load_outline_payload_for_novel(self._novel_dir)
         self._world_setting = self._load_json("world_setting.json")
         self._characters = self._load_json("characters.json")
 
@@ -131,6 +133,9 @@ class NovelDirector:
         """获取某章大纲"""
         if not self._outline:
             return None
+        for ch in self._outline.get("chapters", []):
+            if ch.get("chapter_number") == chapter_num:
+                return ch
         for vol in self._outline.get("volumes", []):
             for ch in vol.get("chapters", []):
                 if ch.get("chapter_number") == chapter_num:

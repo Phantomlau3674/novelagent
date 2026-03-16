@@ -25,6 +25,7 @@ class EmotionRiskControlAgent(BaseAgent):
         config: AgentsConfig,
         llm_client: LLMClient,
         thresholds: dict | None = None,
+        novel_id: str | None = None,
     ) -> None:
         """Initialize the EmotionRiskControl agent.
 
@@ -34,12 +35,14 @@ class EmotionRiskControlAgent(BaseAgent):
             thresholds: Optional threshold values for risk assessment.
                 Keys: tension_threshold, villain_iq_threshold,
                       protagonist_difficulty_threshold, arc_match_threshold
+            novel_id: Optional novel ID for per-novel prompt override.
         """
         super().__init__(
             name="emotion_risk_control",
             config=config,
             llm_client=llm_client,
             system_prompt_path="config/prompts/emotion_risk_control.txt",
+            novel_id=novel_id,
         )
 
         # Store configurable thresholds with defaults

@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from src.utils.outline_loader import load_outline_payload_for_novel
+
 
 @dataclass
 class ChapterReview:
@@ -58,7 +60,7 @@ class NovelWriterSkill:
         return None
 
     def _load_outline(self) -> dict | None:
-        return self._load_json(self.novel_dir / "outline.json")
+        return load_outline_payload_for_novel(self.novel_dir)
 
     def _load_world(self) -> dict | None:
         return self._load_json(self.novel_dir / "world_setting.json")
@@ -78,6 +80,9 @@ class NovelWriterSkill:
         """获取某章的大纲"""
         if not self.outline:
             return None
+        for ch in self.outline.get("chapters", []):
+            if ch.get("chapter_number") == chapter_num:
+                return ch
         for vol in self.outline.get("volumes", []):
             for ch in vol.get("chapters", []):
                 if ch.get("chapter_number") == chapter_num:

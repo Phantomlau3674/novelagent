@@ -14,12 +14,13 @@ if TYPE_CHECKING:
 class ConsistencyCheckerAgent(BaseAgent):
     """一致性检查Agent，检查章节内容的时间线、角色、地理和历史一致性。"""
 
-    def __init__(self, config: AgentsConfig, llm_client: LLMClient) -> None:
+    def __init__(self, config: AgentsConfig, llm_client: LLMClient, novel_id: str | None = None) -> None:
         """初始化一致性检查Agent。
 
         Args:
             config: Agent配置。
             llm_client: LLM客户端。
+            novel_id: 可选的小说ID，用于加载per-novel专属提示词。
 
         """
         super().__init__(
@@ -27,6 +28,7 @@ class ConsistencyCheckerAgent(BaseAgent):
             config=config,
             llm_client=llm_client,
             system_prompt_path="config/prompts/consistency_checker.txt",
+            novel_id=novel_id,
         )
         self.model = config.consistency_checker.model
         self.max_tokens = config.consistency_checker.max_tokens
@@ -62,6 +64,10 @@ class ConsistencyCheckerAgent(BaseAgent):
         context_parts.append(f"章节ID: {chapter_outline.chapter_id}")
         context_parts.append(f"章节编号: {chapter_outline.chapter_number}")
         context_parts.append(f"章节标题: {chapter_outline.title}")
+
+        if "fact_lock" in context:
+            context_parts.append("\n=== 硬事实锁（不得改写） ===")
+            context_parts.append(str(context["fact_lock"]))
 
         if "recent_summaries" in context:
             context_parts.append("\n=== 近期章节摘要 ===")

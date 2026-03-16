@@ -15,18 +15,20 @@ if TYPE_CHECKING:
 class WriterAgent(BaseAgent):
     """Agent responsible for generating novel chapters."""
 
-    def __init__(self, config: AgentsConfig, llm_client: LLMClient) -> None:
+    def __init__(self, config: AgentsConfig, llm_client: LLMClient, novel_id: str | None = None) -> None:
         """Initialize the writer agent.
 
         Args:
             config: Configuration for agents.
             llm_client: The LLM client for making API calls.
+            novel_id: Optional novel ID for per-novel prompt override.
         """
         super().__init__(
             name="writer",
             config=config,
             llm_client=llm_client,
             system_prompt_path="config/prompts/writer.txt",
+            novel_id=novel_id,
         )
         self.writer_config = config.writer
 

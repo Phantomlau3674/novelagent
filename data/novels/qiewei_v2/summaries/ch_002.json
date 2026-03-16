@@ -1,11 +1,39 @@
 {
-  "word_count": 3000,
-  "scenes": [
-    {"scene": 1, "summary": "马匪闯屋，李曜挡在少女身前"},
-    {"scene": 2, "summary": "少女识破马匪身份，用火药威胁退敌"},
-    {"scene": 3, "summary": "两人对话试探，少女包扎伤口"},
-    {"scene": 4, "summary": "少女掏出火药配方图纸，质问李曜来源"}
+  "chapter_id": "ch_002",
+  "core_events": [
+    "马匪闯屋，李曜挡在少女身前",
+    "少女识破马匪身份，用火药威胁退敌",
+    "两人对话试探，少女包扎伤口",
+    "少女掏出火药配方图纸，质问李曜来源"
   ],
-  "characters": ["李曜", "元玉奴", "刀疤脸马匪"],
-  "cliffhanger": "少女掏出图纸质问李曜火药来源"
+  "character_changes": [],
+  "key_dialogues": [],
+  "turning_points": [
+    "两人对话试探，少女包扎伤口",
+    "少女掏出火药配方图纸，质问李曜来源"
+  ],
+  "cliffhangers": [
+    "少女掏出图纸质问李曜火药来源"
+  ],
+  "timeline_events": [
+    {
+      "time": "??1",
+      "event": "马匪闯屋，李曜挡在少女身前"
+    },
+    {
+      "time": "??2",
+      "event": "少女识破马匪身份，用火药威胁退敌"
+    },
+    {
+      "time": "??3",
+      "event": "两人对话试探，少女包扎伤口"
+    },
+    {
+      "time": "??4",
+      "event": "少女掏出火药配方图纸，质问李曜来源"
+    }
+  ],
+  "foreshadowing_planted": [],
+  "foreshadowing_paid_off": [],
+  "sensory_dimensions": []
 }

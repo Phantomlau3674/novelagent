@@ -66,6 +66,35 @@ class ModelRegistry:
             )
         return api_key
 
+    def _normalize_api_base(self, api_base: str | None) -> str | None:
+        """Normalize provider base URLs for OpenAI-compatible clients."""
+        if not api_base:
+            return api_base
+
+        normalized = api_base.rstrip("/")
+        if "openrouter.ai" in normalized and normalized.endswith("/api"):
+            return f"{normalized}/v1"
+        # DeepSeek API needs /v1 suffix
+        if "api.deepseek.com" in normalized and not normalized.endswith("/v1"):
+            return f"{normalized}/v1"
+        return normalized
+
+    def _request_model_name(self, cfg: "ModelConfig") -> str:
+        """Map configured model ids to the provider-specific request name."""
+        model_name = cfg.model
+        api_base = (cfg.api_base or "").lower()
+
+        if "openrouter.ai" in api_base:
+            return model_name
+
+        if "/" not in model_name:
+            return model_name
+
+        prefix, remainder = model_name.split("/", 1)
+        if prefix in {"openai", "deepseek"}:
+            return remainder
+        return model_name
+
     def get_client(self, alias: str) -> AsyncOpenAI:
         """Get client by alias."""
         if alias not in self._model_configs:
@@ -78,11 +107,12 @@ class ModelRegistry:
 
         cfg = self._model_configs[alias]
         api_key = self._resolve_api_key(alias, cfg.api_key)
+        api_base = self._normalize_api_base(cfg.api_base)
         timeout = 300.0
-        if cfg.api_base:
+        if api_base:
             self._clients[alias] = AsyncOpenAI(
                 api_key=api_key,
-                base_url=cfg.api_base,
+                base_url=api_base,
                 timeout=timeout,
             )
         else:
@@ -135,7 +165,7 @@ class ModelRegistry:
             temperature = cfg.temperature
 
         response = await client.chat.completions.create(
-            model=cfg.model.split("/")[-1],  # Remove provider prefix if present
+            model=self._request_model_name(cfg),
             messages=cast(list[ChatCompletionMessageParam], messages),
             max_tokens=max_tokens,
             temperature=temperature,

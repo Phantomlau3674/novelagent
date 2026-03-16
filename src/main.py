@@ -45,6 +45,25 @@ def _assert_rag_ready(config) -> None:
         )
 
 
+def _effective_writing_mode(config, storage: NovelStorage, novel_id: str) -> str:
+    """Resolve project-level writing mode, falling back to YAML default."""
+    stored_mode = storage.load_writing_mode(novel_id)
+    try:
+        return config.set_writing_mode(stored_mode)
+    except ValueError as exc:
+        console.print(
+            Panel(
+                (
+                    f"[yellow]Invalid writing mode for {novel_id}: {stored_mode!r}[/]\n"
+                    f"Using default mode: {config.default_writing_mode()}\n"
+                    f"Reason: {exc}"
+                ),
+                expand=False,
+            )
+        )
+        return config.set_writing_mode(None)
+
+
 async def _run_write(
     novel_id: str,
     range_expr: str | None,
@@ -54,6 +73,12 @@ async def _run_write(
     stage_timeout: int | None,
 ) -> None:
     config = load_config()
+    storage = NovelStorage(config.project.data_dir)
+    novel_dir = _novel_dir(config.project.data_dir, novel_id)
+    if not novel_dir.exists():
+        raise click.ClickException(f"Novel not found: {novel_id}")
+    writing_mode = _effective_writing_mode(config, storage, novel_id)
+
     config.workflow.auto_mode = auto_mode
     if stage_timeout is not None:
         defaults = config.workflow.write_range_defaults or {}
@@ -62,11 +87,6 @@ async def _run_write(
 
     if strict_rag:
         _assert_rag_ready(config)
-
-    storage = NovelStorage(config.project.data_dir)
-    novel_dir = _novel_dir(config.project.data_dir, novel_id)
-    if not novel_dir.exists():
-        raise click.ClickException(f"Novel not found: {novel_id}")
 
     outlines = load_outlines_for_novel(novel_dir)
     if not outlines:
@@ -109,7 +129,7 @@ async def _run_write(
                 f"Range: {start}-{end}\n"
                 f"Planned chapters: {len(selected)}\n"
                 f"Preview: {preview}\n"
-                f"Writing mode: {config.project.writing_mode}\n"
+                f"Writing mode: {writing_mode}\n"
                 f"Stage timeout: {(config.workflow.write_range_defaults or {}).get('stage_timeout_seconds', 60)}s"
             ),
             expand=False,
@@ -181,6 +201,7 @@ async def new(title: str, novel_id: str | None):
             "phase": "init",
             "current_chapter": 1,
             "completed_chapters": [],
+            "writing_mode": config.get_writing_mode(),
         },
     )
     console.print(Panel(f"[bold green][OK] Created novel {resolved_id}", expand=False))
@@ -272,7 +293,7 @@ async def status():
                 _novel_dir(config.project.data_dir, novel_id) / "chapters"
             )
         )
-        mode = str(state.get("writing_mode", config.project.writing_mode))
+        mode = storage.load_writing_mode(novel_id) or config.default_writing_mode()
         table.add_row(novel_id, title, phase, str(chapter_count), mode)
 
     if not novels:
@@ -336,25 +357,23 @@ async def mode(novel_id: str, mode: str | None, show: bool):
     if not novel_dir.exists():
         raise click.ClickException(f"Novel not found: {novel_id}")
 
-    state = storage.load_state(novel_id) or {}
-
     if show:
-        current_mode = state.get("writing_mode", config.project.writing_mode)
+        current_mode = _effective_writing_mode(config, storage, novel_id)
         console.print(Panel(
             f"[bold cyan]Mode for {novel_id}[/]\n\n"
             f"Current mode: [green]{current_mode}[/]\n\n"
             f"[dim]Modes:[/]\n"
-            f"  • quality - 历史正剧 (2500-3500 字/章)\n"
-            f"  • volume  - 商业快消 (1500-2000 字/章)\n"
-            f"  • hybrid  - 平衡模式 (2000-2800 字/章)",
+            f"  - quality - 历史正剧 (2500-3500 字/章)\n"
+            f"  - volume  - 商业快消 (1500-2000 字/章)\n"
+            f"  - hybrid  - 平衡模式 (2000-2800 字/章)",
             expand=False,
         ))
     elif mode:
-        state["writing_mode"] = mode
-        storage.save_state(novel_id, state)
-        console.print(Panel(f"[bold green]Mode set to '{mode}' for {novel_id}", expand=False))
+        current_mode = config.set_writing_mode(mode)
+        storage.save_writing_mode(novel_id, current_mode)
+        console.print(Panel(f"[bold green]Mode set to '{current_mode}' for {novel_id}", expand=False))
     else:
-        current_mode = state.get("writing_mode", config.project.writing_mode)
+        current_mode = _effective_writing_mode(config, storage, novel_id)
         console.print(Panel(
             f"Current mode: [green]{current_mode}[/]\n\n"
             f"Use --mode <quality|volume|hybrid> to change",
@@ -406,7 +425,13 @@ async def batch(novel_id: str, count: int, start: int):
     """批量写作 - 根据当前写作模式自动调整 pipeline."""
     from src.skills import session
 
-    writing_mode = load_config().project.writing_mode
+    config = load_config()
+    storage = NovelStorage(config.project.data_dir)
+    novel_dir = _novel_dir(config.project.data_dir, novel_id)
+    if not novel_dir.exists():
+        raise click.ClickException(f"Novel not found: {novel_id}")
+
+    writing_mode = _effective_writing_mode(config, storage, novel_id)
     console.print(Panel(
         f"[bold cyan]批量写作：{novel_id}[/]\n"
         f"Mode: {writing_mode}\n"
@@ -420,7 +445,8 @@ async def batch(novel_id: str, count: int, start: int):
 
     if result.success:
         data = result.data
-        table = Table(title=f"Batch Write Summary ({writing_mode}): {data.get('written_count', 0)} chapters, {data.get('total_words', 0):,} words")
+        active_mode = str(data.get("writing_mode", writing_mode))
+        table = Table(title=f"Batch Write Summary ({active_mode}): {data.get('written_count', 0)} chapters, {data.get('total_words', 0):,} words")
         table.add_column("Chapter", style="cyan")
         table.add_column("Words", style="green")
 

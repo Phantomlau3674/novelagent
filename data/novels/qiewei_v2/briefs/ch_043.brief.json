@@ -1,0 +1,101 @@
+{
+  "chapter_number": 43,
+  "chapter_title": "借夜试人",
+  "target_word_count": 3200,
+  "target_tension": 8,
+  "chapter_outline": "劫狱次日，高欢召见李曜，轻描淡写地敲破昨夜之事，让李曜确认高欢是故意放他把人带走。高欢不罚反赏，把废坊和冯三锤等人正式拨给李曜，既是认可，也是在脖子上再套一道绳。章尾元玉奴送来一封黑蛇印密书，约李曜夜里去西市枯井边见面，声称知道另一半图样的下落。",
+  "opening": {
+    "style": "aftermath",
+    "hook": "天刚亮，土地庙里的灰还没落干净，李曜先闻见了湿木和血腥混在一起的味道。",
+    "first_sentence_hint": "从劫狱后的晨色和撤回来的人切入。"
+  },
+  "narrative_rhythm": {
+    "position": "aftermath_and_new_test",
+    "recent_tensions": "42章刚抢人成功，43章立刻承接后果",
+    "reasoning": "要把'成功'翻成'被人看在眼里'，让李曜从庆幸转入更清醒的寒意。"
+  },
+  "scene_plan": [
+    {
+      "scene": 1,
+      "purpose": "安置冯三锤等人，感受昨夜之后异常的平静",
+      "length": "0-800字",
+      "focus": "成功后的不对劲"
+    },
+    {
+      "scene": 2,
+      "purpose": "高欢召见，盘问昨夜之事",
+      "length": "800-1900字",
+      "focus": "笑着敲打，比发怒更可怕"
+    },
+    {
+      "scene": 3,
+      "purpose": "高欢正式把废坊和工匠拨给李曜",
+      "length": "1900-2600字",
+      "focus": "赏也是套索"
+    },
+    {
+      "scene": 4,
+      "purpose": "元玉奴送来黑蛇印密书",
+      "length": "2600-3200字",
+      "focus": "洛阳和另一半图样的新钩子"
+    }
+  ],
+  "information_asymmetry": [
+    {
+      "who_knows": "高欢",
+      "who_doesnt": "李曜",
+      "what": "昨夜放行本来就是他安排的一层试探",
+      "tension_effect": "让每句问话都像轻轻按刀"
+    },
+    {
+      "who_knows": "李曜",
+      "who_doesnt": "高欢",
+      "what": "他要工坊不是为高欢制器，而是为自己扎根",
+      "tension_effect": "让受赏场景始终带着双层意思"
+    }
+  ],
+  "character_notes": {
+    "李曜": {
+      "current_state": "刚把人抢出来，心里还热，转眼就被浇了一盆冷水",
+      "voice": "稳、少、不抢话",
+      "goal": "保住人和工坊，同时别让高欢觉得自己翅膀硬得太快"
+    },
+    "高欢": {
+      "current_state": "既满意李曜有手段，又要把边界画清楚",
+      "voice": "宽厚里带锋",
+      "goal": "认可李曜，但先让李曜知道是谁在看着他"
+    },
+    "元玉奴": {
+      "current_state": "先一步碰到洛阳伸过来的线",
+      "voice": "短、准、冷",
+      "goal": "提醒李曜，新一层局已经到了"
+    }
+  },
+  "foreshadowing": {
+    "plant": [
+      "高欢对李曜的试探不会停",
+      "黑蛇印和胡商线会成为接下来几章的压力来源",
+      "另一半图样确实还在局内"
+    ]
+  },
+  "cliffhanger": {
+    "type": "mystery_invitation",
+    "content": "密书上只有一句：'想取回另一半图样，今夜亥时，西市枯井边，只许你带一个人。'",
+    "next_chapter_hook": "44章进入赴约和黑蛇线。"
+  },
+  "hard_constraints": [
+    "高欢不能写成明着摊牌，要靠只言片语让李曜自己悟出来",
+    "赏和压要在同一场戏里同时落下",
+    "密书必须让读者觉得危险和诱惑并存"
+  ],
+  "ai_trace_avoidance": [
+    "不要大段总结'高欢可怕'，用问话和停顿表现",
+    "少解释，多让场内空气发紧",
+    "不要把元玉奴写成工具人送信"
+  ],
+  "historical_accuracy": {
+    "time_period": "高欢在河北得势后，开始筛选和驯服真正可用之人",
+    "location": "土地庙、邺城府署、废坊",
+    "notes": "乱世主帅借小事试人、借赏赐系人都符合军阀政治逻辑。"
+  }
+}
