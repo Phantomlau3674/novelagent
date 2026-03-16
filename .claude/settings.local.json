@@ -27,7 +27,10 @@
       "WebSearch",
       "Bash(chcp 65001:*)",
       "Bash(dir F:\\\\GIT\\\\novel\\\\data\\\\novels\\\\qiewei_v2\\\\chapters:*)",
-      "Bash(PYTHONIOENCODING=utf-8 python3:*)"
+      "Bash(PYTHONIOENCODING=utf-8 python3:*)",
+      "Bash(echo:*)",
+      "Bash(taskkill:*)",
+      "Bash(git restore:*)"
     ]
   }
 }
