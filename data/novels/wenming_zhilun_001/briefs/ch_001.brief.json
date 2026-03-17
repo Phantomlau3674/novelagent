@@ -1,171 +1,143 @@
 {
+  "novel_id": "wenming_zhilun_001",
   "chapter_number": 1,
   "chapter_title": "最后一局",
-  "target_word_count": 3500,
+  "target_word_count": 2800,
   "target_tension": 7,
+
+  "novel_constraints": {
+    "genre": "divine_workplace_civilization",
+    "scene_hard_constraints": [
+      "第一章例外：席德在人间公司年会，这是死亡前的最后场景",
+      "死亡体验必须用系统/游戏语言描述，不用悲壮或恐惧词汇",
+      "神秘VP知道代码注释里的生造词——不要解释这件事，只让读者感到奇怪"
+    ],
+    "character_voice_reminders": {
+      "席德": "职业病压过生存本能：手麻了但继续讲。幽默来自处境荒诞，不来自自嘲旁白。用游戏系统词汇描述感官失联。",
+      "神秘VP": "接话接得太准，用了席德只在代码注释里用的生造词。不解释自己是谁，看了眼手表。"
+    },
+    "ai_trace_avoid": [
+      "不写席德'感到恐惧'，用感官一个一个失联来呈现",
+      "死亡不要写得悲壮——就是程序中断",
+      "段尾不写总结句"
+    ]
+  },
 
   "narrative_rhythm": {
     "position": "opening",
     "recent_tensions": [],
-    "reasoning": "全书第 1 章，需要快速建立危机感和金手指期待。用年会演示猝死开场，直接抓住读者，然后通过濒死体验引出神界文明管理系统。"
+    "reasoning": "全书开篇。从5起步（演示正在进行），随感官失联逐步升到8，文明树亮起然后黑屏。"
   },
 
   "opening": {
     "style": "action",
-    "hook": "直接开场：席德站在年会讲台上，胸口被攥住，手握无线鼠标的右手发麻。背后是《文明之轮》启动界面。",
-    "first_sentence_hint": "以痛感开场，不要风景描写，直接进入濒死情境"
+    "hook": "右手发麻的时候席德正在指着骑兵图标讲AI走位逻辑",
+    "first_sentence_hint": "第一句直接：右手发麻+他在干什么。不要任何场景铺垫。"
   },
 
   "shuangdian_nodes": [
     {
-      "position_hint": "前 800 字",
-      "type": "reveal",
-      "description": "《文明之轮》崩溃演示——粮食分配算法除零错误，席德发现 BUG 的瞬间意识熄灭",
-      "intensity": 6
+      "position_hint": "前500字",
+      "type": "bureaucratic_irony",
+      "description": "两年半十七万行代码，台下Lisa划手机，老赵打哈欠，VP数像素点。他继续讲，因为这是今年唯一能拿出手的东西。",
+      "intensity": 5
     },
     {
-      "position_hint": "1200-1800 字",
-      "type": "mystery",
-      "description": "濒死后进入意识传输通道，冰冷声音播报死亡信息，发现游戏与真实历史相似度 87%",
+      "position_hint": "中段1000-1500字",
+      "type": "designer_reads_structure",
+      "description": "神秘VP用'腐败熵值'接话——这个词是席德自己在代码注释里生造的，没有公开过。席德第一次真的停下来看这个人。",
       "intensity": 7
     },
     {
-      "position_hint": "2800-3500 字",
-      "type": "discovery",
-      "description": "录用司考官告知竞聘沙盒选择，席德选择进入中华文明局，看见光脉树",
+      "position_hint": "结尾前300字",
+      "type": "systems_insight",
+      "description": "死亡体验被席德用游戏系统语言描述：触觉失联（木头只有'硬'）→视觉收缩（像显像管关机）→听觉延迟（说完才听到自己说的）。不是痛苦，是参数在逐个归零。",
       "intensity": 8
     }
   ],
 
   "dopamine_cycle": {
-    "suppress": "年会演示翻车，投资人老陈质疑游戏太复杂，席德胸口剧痛无法反驳，意识在除零错误中熄灭",
-    "explosion": "死后发现游戏《文明之轮》与真实中华历史相似度 87%，远超预期，自己设计的不是游戏而是培训软件",
-    "harvest": "选择竞聘沙盒进入中华局，但看见光脉上东汉末年剧烈脉动，意识到这是真实历史，不是游戏"
+    "suppress": "台下没人在听，翻页笔失灵，右手发麻。他继续讲是因为没有其他选择。",
+    "explosion": "神秘VP用代码注释里的生造词接话——这打破了所有认知。这人一直在看他的东西。",
+    "harvest": "文明树亮了起来，意识熄灭——他的东西某种意义上真的运行了，只不过不是在这个层面。"
   },
 
   "cliffhanger": {
-    "type": "discovery",
-    "content": "席德盯着光幕上剧烈跳动的红色警告：【检测到节点波动——东汉末年，公元 184 年，黄巾起义爆发】。他意识到，这不是游戏，是真实历史。而他现在的工作，是确保这条光脉不灭。",
-    "next_chapter_hook": "第 2 章：录用司考核，席德进入沙盒观察青铜断代现场"
-  },
-
-  "information_asymmetry": [
-    {
-      "who_knows": "席德",
-      "who_doesnt": "年会现场任何人",
-      "what": "他设计的《文明之轮》算法逻辑，只有他知道崩溃点在哪",
-      "tension_effect": "读者跟随席德视角见证 BUG 触发，理解这是他职业病的终局"
-    },
-    {
-      "who_knows": "考官",
-      "who_doesnt": "席德",
-      "what": "游戏与真实历史 87% 相似度的真相，神界管理系统的本质",
-      "tension_effect": "席德逐步发现接近真相，读者期待他理解全貌"
-    },
-    {
-      "who_knows": "读者",
-      "who_doesnt": "席德",
-      "what": "手稿中暗示神界是官僚系统而非多元宇宙，但席德尚未完全理解",
-      "tension_effect": "读者比席德更早意识到神界的职场属性和危险性"
-    }
-  ],
-
-  "sensory_focus": {
-    "primary": "视觉：年会投影屏的黯淡光球、胸口视野收缩的黑暗、传输通道的灰白噪点、光脉树的彩色枝条",
-    "secondary": "听觉：空调嗡鸣、鼠标点击声、除零错误提示音、意识里冰冷的播报声、光脉脉动的低频震动",
-    "tactile": "讲台木质台面的冰凉、无线鼠标的塑料质感、胸口被攥紧的压迫感、传输通道的失重感、光屏表面的冰凉"
-  },
-
-  "dialogue_tension": {
-    "core_confrontation": "席德 vs 老陈——游戏设计理念冲突，老陈要爽感，席德要真实",
-    "subtext": "老陈质疑的不是游戏复杂，是席德八年心血的市场价值；席德捍卫的不是算法，是系统设计者的尊严",
-    "bystander_reactions": [
-      "台下低低的笑声",
-      "项目经理的惊呼",
-      "后排敲笔记本键盘的声响"
-    ]
-  },
-
-  "pov_structure": [
-    {"pov": "protagonist", "purpose": "席德从年会议演示到猝死再到神界的全程体验", "weight": "95%"},
-    {"pov": "system", "purpose": "冰冷声音播报死亡信息和转接通知", "weight": "5%"}
-  ],
-
-  "foreshadowing": {
-    "plant": [
-      "《文明之轮》与中华历史 87% 相似度——暗示席德的设计直觉触及了某种真相",
-      "考官蹙眉瞬间——看出席德身上有异常的东西，为后续'杂音'伏笔",
-      "光脉树上东汉末年红色剧烈脉动——暗示席德将面临第一个干预节点",
-      "规则书红色警告：干预产生因果反冲——为卷五明初豪赌惨败埋下伏笔"
-    ],
-    "payoff": []
-  },
-
-  "world_context": "2026 年，席德在科技公司年会上演示未完成的游戏《文明之轮》，突发心源性猝死。注意：本章不发生穿越，席德死后进入神界录用司，经历评估、选择、分配，最终进入中华局看见光脉树。穿越发生在后续章节。",
-
-  "character_notes": {
-    "席德": {
-      "current_state": "34 岁顶级游戏设计师，刚猝死，意识被神界捕获",
-      "voice": "冷静、理性，系统设计师思维，习惯用数据和逻辑拆解问题",
-      "goal": "在神界活下去，理解文明管理系统的真相"
-    },
-    "老陈": {
-      "current_state": "投资人，对《文明之轮》持怀疑态度",
-      "voice": "直接、功利，关注玩家体验和市场反馈",
-      "goal": "确保投资回报，质疑过于复杂的游戏机制"
-    },
-    "考官": {
-      "current_state": "录用司工作人员，执行标准流程",
-      "voice": "平稳、无情绪，像系统界面",
-      "goal": "完成新人评估，发现席德身上的异常"
-    }
+    "type": "reveal",
+    "content": "意识熄灭前，投影幕布上的文明树亮了起来。",
+    "scene_location": "宴会厅，席德倒下的瞬间",
+    "next_chapter_hook": "文明树亮了意味着他被收进了那个系统。下章他在神界工位上醒来。"
   },
 
   "scene_plan": [
     {
-      "scene": 1,
-      "purpose": "年会演示：席德展示《文明之轮》崩溃案例，投资人老陈质疑游戏太复杂，席德胸口剧痛",
-      "length": "0-800 字",
-      "focus": "濒死感 + 职业本能，发现除零 BUG，意识在错误提示中熄灭"
+      "scene_number": 1,
+      "scene_type": "action",
+      "purpose": "建立席德基调：职业病压过一切，包括死亡预警",
+      "length_hint": "0-700字",
+      "focus": "演示内容+右手发麻+台下冷漠。重点是这两件事同时进行，他选演示优先。",
+      "constraint_check": "是（第一章人间例外）"
     },
     {
-      "scene": 2,
-      "purpose": "意识熄灭后进入灰白传输通道，冰冷声音播报死亡信息和转接通知",
-      "length": "800-1200 字",
-      "focus": "超现实体验，神界管理系统的首次亮相，不要穿越到古代战场"
+      "scene_number": 2,
+      "scene_type": "dialogue",
+      "purpose": "神秘VP悬念节点",
+      "length_hint": "700-1600字",
+      "focus": "VP用'腐败熵值'接话。席德问'你是？'，VP没答，看了眼手表。两人短暂数据对话，VP知道得太准。",
+      "constraint_check": "是"
     },
     {
-      "scene": 3,
-      "purpose": "录用司纯白房间，考官告知评估结果和两个选择（降级观察/竞聘沙盒）",
-      "length": "1200-2200 字",
-      "focus": "游戏规则揭示，87% 相似度冲击，考官蹙眉发现异常"
-    },
-    {
-      "scene": 4,
-      "purpose": "席德选择竞聘沙盒，进入中华局长廊，第一次看见光脉树",
-      "length": "2200-3500 字",
-      "focus": "视觉奇观 + 历史真实感冲击，东汉末年节点波动警告，本章在席德看见光脉树结尾"
+      "scene_number": 3,
+      "scene_type": "action",
+      "purpose": "死亡作为系统崩溃",
+      "length_hint": "1600-2800字",
+      "focus": "感官逐个失联，每步用游戏语言命名。木质讲台只有'硬'感觉不到凉→视野四角收缩→听觉延迟→文明树亮起→黑屏。",
+      "constraint_check": "是"
     }
   ],
 
-  "ai_trace_avoidance": [
-    "禁止使用'不是...而是...'句式",
-    "禁止使用'他不禁想到''他意识到'等偷懒过渡",
-    "禁止重复前文信息",
-    "禁止超过 100 字的纯风景描写",
-    "禁止使用英文词汇（除专有名词外）",
-    "禁止使用'em-dash（——）'过度"
+  "information_asymmetry": [
+    {
+      "who_knows": "神秘VP",
+      "who_doesnt": "席德",
+      "what": "VP知道席德会死，知道他的代码，可能早就在等这一刻",
+      "tension_effect": "那个词是测试还是告别？"
+    }
   ],
 
-  "historical_resonance_notes": {
-    "key_point": "席德观察的是真实人类历史，不是沙盒数据",
-    "implementation": "光脉树展示的是中华文明真实历史线，从新石器时代到 2026 年。东汉末年、黄河治水、青铜断代——都是真实历史事件。",
-    "tone": "历史现场感要强，让读者感受到席德面对的是真实的人类文明，不是游戏数据"
+  "sensory_focus": {
+    "primary": "触觉失联：木质讲台摸起来只有'硬'，感觉不到温度；拇指按翻页笔没有知觉",
+    "secondary": "视觉收缩：四角往中间收，像老式显像管电视关机那个瞬间",
+    "tactile": "听觉延迟：说了一句话，然后才听到自己刚才说的那句"
   },
 
-  "divine_bureaucracy_notes": {
-    "key_point": "神界是官僚系统/职场，不是多元宇宙操控室",
-    "implementation": "考官像 HR，录用司像人事部，中华局像具体业务部门。光脉是 KPI 指标，额度是预算，监察司是纪委。",
-    "tone": "职场感、流程感、层级感，让读者感受到这是一个真实运行的官僚系统"
+  "dialogue_tension": {
+    "core_confrontation": "席德vs神秘VP：VP用代码注释词接话",
+    "subtext": "席德在问'你是谁'，VP没有回答，但他的存在已经是答案",
+    "bystander_reactions": ["老赵：打哈欠，没注意到VP说了什么", "Lisa：还在划手机"]
+  },
+
+  "character_notes": {
+    "席德": {
+      "current_state": "职业病模式：演示优先于身体警报",
+      "voice_reminder": "用游戏/系统词汇描述死亡体验。不写他'意识到自己要死了'——写他注意到感官参数在逐个失效。",
+      "goal_this_chapter": "讲完PPT（他完成了大半）"
+    }
+  },
+
+  "foreshadowing": {
+    "plant": [
+      "神秘VP知道代码注释里的生造词——他是谁将在后续展开",
+      "文明树在死亡瞬间亮起——席德做的游戏和神界系统有某种共鸣"
+    ],
+    "payoff": []
+  },
+
+  "hard_constraints_checklist": {
+    "scene_boundary_ok": true,
+    "character_voice_ok": true,
+    "no_ai_trace_patterns": true,
+    "cliffhanger_in_correct_location": true,
+    "notes": "第一章是全书唯一人间场景（入职前死亡），后续席德永远在神界"
   }
 }

@@ -10,20 +10,9 @@ project:
 # LLM 配置
 llm:
   # 各模型 API 配置 (LiteLLM 格式)
+  # 注意：火山方舟已停用，全部切换到 DeepSeek 官方 + SiliconFlow
   models:
-    claude-opus-4-6:
-      model: "openai/kimi-k2-thinking-251104"
-      api_key: "${ARK_API_KEY}"
-      api_base: "https://ark.cn-beijing.volces.com/api/v3"
-      max_tokens: 4096
-      temperature: 0.7
-
-    gpt-4o:
-      model: "openai/gpt-4o"
-      api_key: "${OPENAI_API_KEY}"
-      max_tokens: 4096
-      temperature: 0.7
-
+    # 主力模型 - DeepSeek 官方
     deepseek-reasoner:
       model: "deepseek/deepseek-reasoner"
       api_key: "${DEEPSEEK_API_KEY}"
@@ -38,6 +27,7 @@ llm:
       max_tokens: 4096
       temperature: 0.7
 
+    # DeepSeek-V3.2 via SiliconFlow (低价)
     deepseek-v3-2-sf:
       model: "openai/deepseek-ai/DeepSeek-V3.2"
       api_key: "${SILICONFLOW_API_KEY}"
@@ -45,17 +35,26 @@ llm:
       max_tokens: 4096
       temperature: 0.7
 
+    # Kimi-K2 via SiliconFlow
     kimi:
       model: "openai/moonshotai/Kimi-K2-Thinking"
-      api_key: "sk-mavaigvxdiakmxpdxejgtesbkyzzkldhvfnqtggtpzpjjgiy"
+      api_key: "${SILICONFLOW_API_KEY}"
       api_base: "https://api.siliconflow.cn/v1"
       max_tokens: 4096
       temperature: 0.7
 
     kimi-k2:
       model: "moonshotai/Kimi-K2-Thinking"
-      api_key: "sk-mavaigvxdiakmxpdxejgtesbkyzzkldhvfnqtggtpzpjjgiy"
+      api_key: "${SILICONFLOW_API_KEY}"
       api_base: "https://api.siliconflow.cn/v1"
+      max_tokens: 4096
+      temperature: 0.7
+
+    # OpenRouter 模型 (检查/审核用)
+    hunter-alpha:
+      model: "openrouter/hunter-alpha"
+      api_key: "${ANTHROPIC_AUTH_TOKEN}"
+      api_base: "https://openrouter.ai/api/v1"
       max_tokens: 4096
       temperature: 0.7
 
@@ -66,10 +65,10 @@ llm:
       max_tokens: 4096
       temperature: 0.7
 
-    hunter-alpha:
-      model: "openrouter/hunter-alpha"
-      api_key: "${ANTHROPIC_AUTH_TOKEN}"
-      api_base: "https://openrouter.ai/api/v1"
+    # 备用模型
+    gpt-4o:
+      model: "openai/gpt-4o"
+      api_key: "${OPENAI_API_KEY}"
       max_tokens: 4096
       temperature: 0.7
 

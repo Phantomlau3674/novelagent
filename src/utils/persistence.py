@@ -72,7 +72,8 @@ class NovelStorage:
             self.logger.debug(f"JSON file not found: {path}")
             return None
 
-        text = path.read_text(encoding="utf-8")
+        # Accept BOM-prefixed UTF-8 files as well; Windows tooling may emit them.
+        text = path.read_text(encoding="utf-8-sig")
         try:
             data = json.loads(text)
             self.logger.debug(f"Loaded JSON from: {path}")

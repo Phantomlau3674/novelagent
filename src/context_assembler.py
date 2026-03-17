@@ -69,6 +69,11 @@ class ContextAssembler:
             chapter_outline.chapter_number,
             320 if focused else 500,
         )
+        opening_bridge = await asyncio.to_thread(
+            self._build_opening_bridge,
+            novel_id,
+            chapter_outline.chapter_number,
+        )
         rag_references = await self._build_rag_references(chapter_outline)
         debate_results = self._build_debate_placeholder(chapter_outline)
 
@@ -82,6 +87,7 @@ class ContextAssembler:
                 ("关键场景", key_scenes),
                 ("硬事实锁（回顾旧事不得改写）", fact_lock),
                 ("角色状态", character_statuses),
+                ("开场桥接合同（先承接，再起势）", opening_bridge),
                 ("上一章结尾（必须承接）", previous_ending),
                 ("最近章节摘要（只保留连续性关键信息）", recent_summaries),
                 ("相关史料", rag_references),
@@ -107,6 +113,7 @@ class ContextAssembler:
             {"role": "user", "content": f"硬事实锁:\n{fact_lock}"},
             {"role": "user", "content": f"角色状态:\n{character_statuses}"},
             {"role": "user", "content": f"最近摘要:\n{recent_summaries}"},
+            {"role": "user", "content": f"开场桥接合同:\n{opening_bridge}"},
             {"role": "user", "content": f"上一章结尾:\n{previous_ending}"},
             {"role": "user", "content": f"相关史料:\n{rag_references}"},
             {"role": "user", "content": f"辩论结果:\n{debate_results}"},
@@ -260,6 +267,57 @@ class ContextAssembler:
                 content = json.dumps(summary, ensure_ascii=False) if summary else "(空)"
             lines.append(f"{chapter_id}: {content}")
         return "\n".join(lines) if lines else "暂无最近摘要。"
+
+    def _load_brief_json(self, novel_id: str, chapter_number: int) -> dict[str, Any]:
+        if chapter_number <= 0:
+            return {}
+
+        path = self.storage._novel_dir(novel_id) / "briefs" / f"ch_{chapter_number:03d}.brief.json"
+        if not path.exists():
+            return {}
+
+        try:
+            return json.loads(path.read_text("utf-8-sig"))
+        except Exception:
+            return {}
+
+    def _build_opening_bridge(self, novel_id: str, current_chapter_number: int) -> str:
+        """Create a writer-facing opening handoff contract from prior chapter state."""
+        if current_chapter_number <= 1:
+            return "首章无需承接上章，但前300字内仍要建立场景、人物和当前冲突。"
+
+        previous_ending = self._get_chapter_ending(novel_id, current_chapter_number, limit=220)
+        previous_summary = self.storage.load_summary(
+            novel_id,
+            f"ch_{current_chapter_number - 1:03d}",
+        ) or {}
+        previous_brief = self._load_brief_json(novel_id, current_chapter_number - 1)
+
+        hook = ""
+        cliffhanger = previous_brief.get("cliffhanger") or {}
+        if isinstance(cliffhanger, dict):
+            hook = str(cliffhanger.get("next_chapter_hook") or cliffhanger.get("content") or "").strip()
+        elif cliffhanger:
+            hook = str(cliffhanger).strip()
+
+        summary_hook = ""
+        cliffhangers = previous_summary.get("cliffhangers") or []
+        if cliffhangers:
+            summary_hook = str(cliffhangers[0]).strip()
+
+        lines = [
+            "开头优先级：承接 > 起势。",
+            "前120-180字必须先回答：上一章最后一个状态，怎么变成了本章第一场？",
+            "如果发生了时间/地点切换，必须写出桥接动作、加载点、带路人或明确时间差。",
+            "不要为了漂亮开头，直接跳成另一个场而不交代过桥。",
+        ]
+        if hook:
+            lines.append(f"上章明确留下的下章接口：{hook}")
+        if summary_hook:
+            lines.append(f"读者当前挂着的问题：{summary_hook}")
+        if previous_ending:
+            lines.append(f"上章结尾原文摘录：{self._compact_fact(previous_ending, 110)}")
+        return "\n".join(lines)
 
     def _build_fact_lock_sync(
         self,

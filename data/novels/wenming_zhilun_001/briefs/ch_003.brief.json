@@ -1,194 +1,149 @@
-{
-  "chapter_id": "ch_003",
+﻿{
+  "novel_id": "wenming_zhilun_001",
   "chapter_number": 3,
-  "title": "沙盒",
-  "volume": 1,
-  "volume_title": "光脉初照",
-
-  "pov": "席德",
-  "tone": "原始、沉重、窒息中带着荒诞",
-  "target_word_count": 4000,
-
-  "core_task": "席德进入沙盒任务——青铜文明崩溃后的"黑暗回退"现场。他看见篝火旁的人群、老人摩挲青铜残片、孩子在地上画房子又抹去。核心冲突：文明断代的沉重感 vs 席德试图用游戏设计思维理解任务。",
-
-  "opening": {
-    "style": "sensory_overload",
-    "first_sentence": "以感官冲击开场——脚踩到粗糙的地面，闻到湿土、腐叶、烧过的油脂味",
-    "first_50_chars_must_not_contain": ["解释", "定义", "背景介绍", "沙盒"],
-    "reference_anchor": "《窃魏》第 1 章开篇：'痛。李曜猛地睁开眼睛。'"
+  "chapter_title": "溯源",
+  "target_word_count": 3300,
+  "target_tension": 6,
+  "bridge_contract": {
+    "required": true,
+    "previous_hook": "在你碰1793年之前，先搞清楚这条裂缝是从哪里来的。",
+    "summary_hook": "1793为什么会成为高峰值？裂缝究竟是从哪一层先裂开的？",
+    "opening_questions": [
+      "ch2最后悬在1793上的光标，是怎么变成本章的排查动作的？",
+      "席德为什么决定先不开1793，而是重建问题定义？",
+      "第一场必须先接住《裂缝》档案和1793波动点。"
+    ],
+    "enforcement_note": "开头不能另起炉灶。前150字先写席德如何把1793暂时搁住，转而建立'1840断崖根因排查'。"
   },
-
-  "scenes": [
-    {
-      "id": "s1",
-      "location": "沙盒边缘树林",
-      "purpose": "席德被扔进沙盒，先确定三件事：哪里、何时、任务",
-      "length_target": [700, 900],
-      "external_events_required": [
-        "脚踩到粗糙地面",
-        "闻到混合味道（湿土、腐叶、烧过的油脂）",
-        "风很凉，吹过脖子",
-        "低头看自己，还是年会的衣服",
-        "手表停在晚上九点四十七分",
-        "他朝着烟味方向走去"
-      ],
-      "internal_state_max_paragraphs": 2,
-      "micro_hook": "他看见下坡处有火光，好几堆，分散着"
+  "novel_constraints": {
+    "genre": "divine_workplace_civilization",
+    "scene_hard_constraints": [
+      "全章在神界仪表盘和工作区",
+      "席德只分析数据，不进入人间",
+      "林只在关键节点出现，作用是校准层级，不代替席德推理"
+    ],
+    "character_voice_reminders": {
+      "席德": "像做一次系统debug。先改问题定义，再追参数，再定位第一个不可逆变化。",
+      "林": "说'一半'时像审工单，不像鼓励。"
     },
-    {
-      "id": "s2",
-      "location": "土坡后观察",
-      "purpose": "席德趴着观察篝火旁的人群，发现装备搭配太怪",
-      "length_target": [1200, 1500],
-      "external_events_required": [
-        "席德蹲在树后观察",
-        "排除选项：没有电灯光，没有发动机声音",
-        "距离缩到 70 米，看见人脸——疲惫、肮脏、颧骨突出",
-        "看见武器：木棒绑石头、金属短刀、一把弓",
-        "看见老人拿着青铜残片摩挲",
-        "年轻人怀里抱着布包，露出金属色"
-      ],
-      "show_dont_tell": {
-        "❌ 禁止": "大段解释'黑暗回退'事件链的触发条件和机制",
-        "✅ 正确": "席德脑子里闪过《文明之轮》里的隐藏灾难名称，但不解释"
-      },
-      "micro_hook": "一个词撞进他脑子：文明中断"
-    },
-    {
-      "id": "s3",
-      "location": "土坡后",
-      "purpose": "孩子出现，在地上画房子又抹去，席德心脏很重地跳了一下",
-      "length_target": [1200, 1500],
-      "external_events_required": [
-        "孩子从篝火旁站起来，朝树林走来",
-        "孩子解裤子小便",
-        "席德屏住呼吸",
-        "孩子用树枝在泥地上画：圆圈、放射线、房子、小人",
-        "孩子在房子上摸很久",
-        "孩子用手掌把所有画痕抹掉",
-        "孩子走回火光里"
-      ],
-      "micro_hook": "席德知道任务是什么了——是那些即将熄灭的火种"
-    },
-    {
-      "id": "s4",
-      "location": "沙盒→纯白房间",
-      "purpose": "眼前一切消失，席德被弹出沙盒，评估数据显示",
-      "length_target": [600, 800],
-      "external_events_required": [
-        "眼前一切瞬间消失（像 Alt+F4）",
-        "站在纯白方形房间",
-        "身上灰土不见了",
-        "面前升起光质平台，显示评估数据",
-        "墙壁变成透明，露出后面办公室",
-        "男人出现，隔着墙看着他"
-      ],
-      "internal_state_max_paragraphs": 1,
-      "micro_hook": "男人说'面试通过'，门打开"
-    }
-  ],
-
-  "characters_present": ["席德", "老人", "孩子", "面试官（无名男人）"],
-
-  "world_building_seeds": [
-    "沙盒任务=实战考核",
-    "黑暗回退=青铜文明崩溃后的技术断代",
-    "任务是确保至少一项文明要素存续",
-    "席德的分析能力被认可（87% 匹配度）",
-    "但他有'非标准波动'"
-  ],
-
+    "ai_trace_avoid": [
+      "耦合度悖论不用'他意识到'引出，要用线条走向和帮助文档带出",
+      "不要写成历史课回顾，必须保持席德在实时排查",
+      "林说完'一半'之后不接长感悟，直接推进到极远古视图"
+    ]
+  },
+  "narrative_rhythm": {
+    "position": "investigation",
+    "recent_tensions": [5, 7],
+    "reasoning": "这章的爽感来自排查链条一步步锁死，不是外部冲突。前半是建立debug框架，后半是耦合度悖论的智识高潮。"
+  },
+  "opening": {
+    "style": "action",
+    "hook": "1793年的波动点还亮在屏幕上，席德没点下去，而是在旁边新开了一个窗口：1840断崖根因排查。",
+    "first_sentence_hint": "先接ch2结尾的1793光标，再把问题定义往回推。"
+  },
   "shuangdian_nodes": [
     {
-      "position": "s3 后段",
-      "type": "emotional_impact",
-      "description": "孩子抹去画痕的瞬间，席德心脏很重地跳了一下——这是他死后第一次真实的情感冲击",
+      "position_hint": "前600字",
+      "type": "designer_reads_structure",
+      "description": "席德把'裂缝从哪里来'改写成'第一个导致系统走向1840崩溃的不可逆参数变化是什么'。这是职业病第一次真正帮到他。",
+      "intensity": 5
+    },
+    {
+      "position_hint": "900-1700字",
+      "type": "systems_insight",
+      "description": "1431韧性短抬、1436海禁严格执行、外部连接一条条断掉。席德用红点把第一个关键节点钉出来。",
       "intensity": 7
     },
     {
-      "position": "s4 中段",
-      "type": "professional_reveal",
-      "description": "评估数据显示'认知匹配度 87%'，面试官蹙眉——席德被看出了什么",
-      "intensity": 5
+      "position_hint": "1700-2500字",
+      "type": "civilization_paradox",
+      "description": "关门之后内部耦合度不降反升。系统为了稳，反而把自己拧得更脆，这就是一路压到1840的深层机制。",
+      "intensity": 8
     }
   ],
-
   "dopamine_cycle": {
-    "suppress": "席德被扔进一个原始、沉重、濒临灭绝的文明现场，手无寸铁",
-    "explosion": "他看懂了任务，找到了干预点——那个孩子怀里的东西",
-    "harvest": "被弹出沙盒，面试通过，但'非标准波动'埋下隐患"
+    "suppress": "1793是窗口，但不是答案；席德得先把问题定义改对。",
+    "explosion": "明初海禁被钉成第一个关键节点，耦合度悖论随之露出来。",
+    "harvest": "林确认方向对了一半，然后把尺度再往上提八千年。"
   },
-
   "cliffhanger": {
-    "type": "transition",
-    "content": "门打开，面试官说'你可以前往所属部门报到了'。",
-    "next_chapter_hook": "席德走出通道，看见长廊两侧的光脉，走向'中华文明局'"
+    "type": "discovery",
+    "content": "林拉开那个席德没动过的面板，时间轴一路压到极远古：从这里开始看。",
+    "scene_location": "工作区另一块从未打开的视图面板前",
+    "next_chapter_hook": "ch4要回答：为什么必须从八千年前的黄河看起。"
   },
-
-  "information_asymmetry": [
+  "scene_plan": [
     {
-      "who_knows": "席德",
-      "who_doesnt": "任何人",
-      "what": "他是游戏策划，本能地用游戏框架理解一切",
-      "tension_effect": "读者期待这种思维在真实系统中会出什么问题"
+      "scene_number": 1,
+      "scene_type": "divine_realm_interior",
+      "purpose": "接住1793钩子，重定义任务",
+      "length_hint": "0-800字",
+      "focus": "1793波动点在屏幕上闪着，席德没有点。他把《裂缝》推到一边，新开根因排查窗口，把问题改成debug语言。",
+      "constraint_check": "是"
     },
     {
-      "who_knows": "面试官",
-      "who_doesnt": "席德",
-      "what": "那瞬间的蹙眉说明他看出了'非标准波动'",
-      "tension_effect": "悬念伏笔"
+      "scene_number": 2,
+      "scene_type": "observation_from_above",
+      "purpose": "逐段倒查到1431/1436",
+      "length_hint": "800-1900字",
+      "focus": "1840→1600→1550→1500→1450；前任注释、韧性短抬、海禁重收、侧向连接断裂。全靠拖轴、切图、标红推进。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 3,
+      "scene_type": "observation_from_above",
+      "purpose": "耦合度悖论出现",
+      "length_hint": "1900-2600字",
+      "focus": "耦合度曲线不降反升。席德盯着那条线，翻帮助文档，确认外部输入减少会强制系统内部收紧，但收紧本身让核心节点更脆。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 4,
+      "scene_type": "dialogue",
+      "purpose": "林确认'对了一半'并升级问题层级",
+      "length_hint": "2600-3300字",
+      "focus": "席德汇报：海禁是主动关掉减压阀。林认可半步，但指出这还只是事件层，然后把时间轴拉到极远古。",
+      "constraint_check": "是"
     }
   ],
-
-  "sensory_focus": {
-    "primary": "嗅觉：湿土、腐叶、烧过的油脂味；视觉：篝火、青铜残片、地上的画",
-    "secondary": "听觉：低语、呻吟、金属碰撞声、拨弄火堆的声音",
-    "tactile": "粗糙的地面、风凉、木质台面冰凉"
-  },
-
-  "dialogue_tension": {
-    "core_confrontation": "无（本章主要是席德独处观察）",
-    "subtext": "席德内心分析：用游戏框架理解沙盒任务",
-    "bystander_reactions": [
-      "篝火旁的人：疲惫、肮脏、眼神空洞",
-      "老人：摩挲青铜残片，嘴唇无声动着",
-      "孩子：专注地画，用力地抹"
-    ]
-  },
-
-  "pov_structure": [
-    {"pov": "protagonist", "purpose": "席德的主观视角，贴近他的身体感受和策划思维", "weight": "95%"},
-    {"pov": "observer", "purpose": "客观描述篝火场景的沉重感", "weight": "5%"}
+  "information_asymmetry": [
+    {
+      "who_knows": "林",
+      "who_doesnt": "席德",
+      "what": "为什么那扇门'必然会关'，而不是谁一时脑热把门关了",
+      "tension_effect": "席德找到了事件层答案，但还没碰到结构层。"
+    }
   ],
-
+  "sensory_focus": {
+    "primary": "多窗口工作区的压迫感：主脉视图、耦合度视图、历史注释窗口同时开着。",
+    "secondary": "前任手工注释的字体颜色和系统默认不一样，像死掉的人留下的工作残影。",
+    "tactile": "极远古时间轴越往左越稀薄，背景颜色也跟着变深。"
+  },
+  "dialogue_tension": {
+    "core_confrontation": "席德提交一个逻辑完整的判断，林只回一句：你找对了一半。",
+    "subtext": "林不否认成果，但立刻把门槛往上提。",
+    "bystander_reactions": []
+  },
+  "character_notes": {
+    "席德": {
+      "current_state": "排查状态。已经不满足于知道1793出了问题，而要找第一根错位参数。",
+      "voice_reminder": "全程用debug、结构、参数、耦合这套脑回路看历史。",
+      "goal_this_chapter": "锁定第一个不可逆变化节点。"
+    },
+    "林": {
+      "current_state": "看着席德把问题从'大事记'推进到'结构排查'。",
+      "voice_reminder": "出现得少，但每次都把层级抬高半层。",
+      "goal_this_chapter": "确认席德已经具备继续往深处看的资格。"
+    }
+  },
   "foreshadowing": {
     "plant": [
-      "孩子怀里的小黑东西——后续会揭露是什么",
-      "'非标准波动'——席德来自 2026 年的信息太杂"
+      "1431和1436将成为明初线的关键入口。",
+      "林的'一半'预告后面还有一个更硬的地理底盘层。"
     ],
-    "payoff": []
-  },
-
-  "style_anchor": "视觉主导。大量写篝火场景的质感——烟气的颗粒，人脸的污垢，青铜残片的氧化层。席德的反应要像游戏从业者——他下意识在分析这是哪个时代的建模。但越看越觉得不对——这不是任何引擎能实现的。",
-
-  "anti_patterns": [
-    "禁止用大段文字解释'黑暗回退'的触发机制——让读者跟席德一起感受",
-    "禁止席德在这章就完全理解任务——他只有直觉",
-    "禁止写长段'感悟'或'哲理'",
-    "禁止连续比喻：'像 A 又像 B'的句式全章最多 2 处",
-    "禁止把孩子画房子的场景写成煽情——克制，用动作说话"
-  ],
-
-  "hard_constraints": [
-    "【绝对禁止】开篇超过 50 字的环境描写——必须先给感官冲击",
-    "【绝对禁止】大段解释'黑暗回退'事件链——只说席德脑子里闪过的名称",
-    "【绝对禁止】把孩子画房子的场景超过 400 字——必须克制",
-    "【绝对禁止】沙盒段超过 3000 字——重点在 s4 评估"
-  ],
-
-  "revision_priority": [
-    "如果字数不足，扩展 s2 观察场景的具体细节，不要加心理描写",
-    "如果节奏太慢，砍掉 s1 的走路过程，从看见火光直接开始",
-    "如果 AI 味太重，检查比喻是否超过 2 处，检查是否有'他不禁想到'等偷懒过渡"
-  ]
+    "payoff": [
+      "ch2提出'前任都打错方向'，这章第一次指出到底错在哪里。"
+    ]
+  }
 }

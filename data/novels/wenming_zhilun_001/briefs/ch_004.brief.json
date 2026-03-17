@@ -1,180 +1,149 @@
-{
-  "chapter_id": "ch_004",
+﻿{
+  "novel_id": "wenming_zhilun_001",
   "chapter_number": 4,
-  "title": "新人报到",
-  "volume": 1,
-  "volume_title": "光脉初照",
-
-  "pov": "席德",
-  "tone": "紧张、专业、荒诞中带着压迫感",
-  "target_word_count": 4000,
-
-  "core_task": "席德正式进入中华局控制中心，接手第一个监控任务。夜间警报响起，东汉末年光脉异常波动，席德用游戏思维快速分析，提出干预建议被驳回，但被上级注意到他的独特能力。核心冲突：游戏思维 vs 神界流程、新人冲动 vs 老手谨慎。",
-
-  "opening": {
-    "style": "system_alert",
-    "first_sentence": "以警报声开场——尖锐的蜂鸣突然炸响，光屏上的红色数据疯狂跳动",
-    "first_50_chars_must_not_contain": ["解释", "定义", "背景介绍", "控制中心"],
-    "reference_anchor": "《窃魏》第 1 章开篇：'痛。李曜猛地睁开眼睛。'"
+  "chapter_title": "硬底盘",
+  "target_word_count": 3300,
+  "target_tension": 6,
+  "bridge_contract": {
+    "required": true,
+    "previous_hook": "从这里开始看。",
+    "summary_hook": "林为什么把时间轴直接压到极远古？那扇门的结构必然性到底长在哪？",
+    "opening_questions": [
+      "极远古视图是怎么从ch3最后一个动作直接展开的？",
+      "第一段必须先写视图切换，不要先写结论。",
+      "林给条件，席德自己推，开头就要把这个关系立住。"
+    ],
+    "enforcement_note": "前150字先承接时间轴被拉到极远古的动作，写新视图的尺度感和陌生感，再进入三条工程约束。"
   },
-
-  "scenes": [
-    {
-      "id": "s1",
-      "location": "中华局控制中心",
-      "purpose": "席德坐下熟悉界面，警报突然响起",
-      "length_target": [800, 1000],
-      "external_events_required": [
-        "席德坐在光台前，界面自动亮起",
-        "数据流滚动：时间戳、文明指数、技术节点",
-        "警报声突然炸响",
-        "光屏弹出红色警告框",
-        "整个大厅的人同时抬头"
-      ],
-      "internal_state_max_paragraphs": 2,
-      "micro_hook": "光树中央，东汉末年那条枝条正在剧烈脉动，红色蔓延"
+  "novel_constraints": {
+    "genre": "divine_workplace_civilization",
+    "scene_hard_constraints": [
+      "全章发生在神界观察视图与工作区",
+      "人间画面只能以神界俯视视角出现",
+      "触探只允许轻描淡写地首次提到，不能在本章真正使用"
+    ],
+    "character_voice_reminders": {
+      "席德": "这章要像他在现场推导，不像听老师讲课。结论最好由席德补完。",
+      "林": "多给条件，少给总结。唯一明显的情绪变化留在悖论被席德指出的时候。"
     },
-    {
-      "id": "s2",
-      "location": "控制中心光台",
-      "purpose": "赵长明下达指令，席德快速分析提出建议",
-      "length_target": [1200, 1500],
-      "external_events_required": [
-        "赵长明站起来，声音沉稳：'黄巾节点，三级波动'",
-        "席德面前的界面显示详细数据：人口、粮价、叛乱概率",
-        "席德手指在光台上滑动，调出关联节点",
-        "席德开口：'如果现在掐掉张角的传播链——'",
-        "赵长明打断：'你可知代价？'"
-      ],
-      "show_dont_tell": {
-        "❌ 禁止": "大段解释因果额度、干预反冲的机制",
-        "✅ 正确": "赵长明只说代价数字，不让席德（和读者）完全理解背后含义"
-      },
-      "micro_hook": "光屏上跳出一个数字：-17%，席德不知道这是什么"
-    },
-    {
-      "id": "s3",
-      "location": "控制中心光台",
-      "purpose": "老员工讲解规则，席德理解到这不是游戏",
-      "length_target": [1000, 1200],
-      "external_events_required": [
-        "旁边一个女员工转过头：'新人？'",
-        "她指了指自己的袖口：'我见过三个新人，两个没了'",
-        "'一个是因为干预过度，一个是因为不敢干预'",
-        "席德问：'那第三个呢？'",
-        "'第三个现在坐在我这个位置。'"
-      ],
-      "internal_state_max_paragraphs": 1,
-      "micro_hook": "女员工说：'记住，在这里，活下来比什么都重要'"
-    },
-    {
-      "id": "s4",
-      "location": "控制中心光台",
-      "purpose": "波动平息，席德被单独叫住",
-      "length_target": [1000, 1200],
-      "external_events_required": [
-        "光树上的红色逐渐褪去，警报解除",
-        "赵长明走到席德面前：'你刚才的计算路径，有点意思'",
-        "'但下次，别在公开场合说掐掉传播链'",
-        "他递给席德一块光板：'这是基础规则，今晚看完'",
-        "赵长明转身前停顿：'还有，你的直觉很准，这是天赋，也是催命符'"
-      ],
-      "internal_state_max_paragraphs": 1,
-      "micro_hook": "席德看着光板上第一行字：'因果额度使用规范（试用期版）'"
-    }
-  ],
-
-  "characters_present": ["席德", "赵长明（直属上级）", "女员工（Later 可命名为李芸）", "其他控制中心工作人员"],
-
-  "world_building_seeds": [
-    "因果额度=干预文明的资源，额度有限",
-    "干预反冲=每次干预都有代价，代价可能延迟显现",
-    "试用期新人=权限最低，犯错直接抹除",
-    "光脉=文明数据流，每条枝条代表一条历史线",
-    "三级波动=需要关注的异常级别"
-  ],
-
+    "ai_trace_avoid": [
+      "不要把三条工程约束写成说明文堆砌",
+      "悖论发现不要用顿悟式词汇",
+      "触探的提及只当工具介绍，不当高潮"
+    ]
+  },
+  "narrative_rhythm": {
+    "position": "framework_building",
+    "recent_tensions": [6, 6],
+    "reasoning": "这章是第一次真正建立中华文明底层框架。前半是尺度震荡，后半是逻辑链成形，再在悖论处突然停住。"
+  },
+  "opening": {
+    "style": "action",
+    "hook": "林把时间轴继续往左压，朝代标注一块块熄掉，最后屏幕上只剩下一条浑浊的河和几十个小得几乎看不见的人。",
+    "first_sentence_hint": "从视图切换开始，不要直接写'中华文明的秩序偏好'这类结论句。"
+  },
   "shuangdian_nodes": [
     {
-      "position": "s2 后段",
-      "type": "professional_reveal",
-      "description": "席德用游戏思维快速找到干预点，分析速度快过老员工，但被驳回",
+      "position_hint": "前700字",
+      "type": "systems_insight",
+      "description": "黄河、水利、协作、权威，这不是文化偏好，而是生存工程给出来的硬约束。",
       "intensity": 6
     },
     {
-      "position": "s4 中段",
-      "type": "mentor_recognition",
-      "description": "赵长明单独留下，认可席德的分析能力，同时警告他收敛",
-      "intensity": 5
-    }
-  ],
-
-  "dopamine_cycle": {
-    "suppress": "席德提出干预方案被驳回，被告知'代价你承担不起'",
-    "explosion": "上级私下认可他的直觉，说这是天赋",
-    "harvest": "拿到规则光板，获得学习机会，但被警告收敛"
-  },
-
-  "cliffhanger": {
-    "type": "information",
-    "content": "席德翻开光板，第一页写着：'试用期控制官死亡率：67.3%。'",
-    "next_chapter_hook": "席德需要在这个死亡率下存活，同时弄清楚代价到底是什么"
-  },
-
-  "information_asymmetry": [
-    {
-      "who_knows": "赵长明",
-      "who_doesnt": "席德",
-      "what": "干预反冲的真实含义——不是数字，是真实死亡",
-      "tension_effect": "读者期待席德何时会真正理解代价"
+      "position_hint": "1200-2000字",
+      "type": "designer_reads_structure",
+      "description": "席德第一次把链条亲手敲进笔记：硬条件→治水→协作→权威→秩序叙事→路径锁定。",
+      "intensity": 7
     },
     {
-      "who_knows": "席德",
-      "who_doesnt": "任何人",
-      "what": "他把这当成游戏关卡，还没意识到这是真实的生命",
-      "tension_effect": "读者期待这种认知何时会被打破"
+      "position_hint": "2000-2800字",
+      "type": "civilization_paradox",
+      "description": "最懂冗余的人为什么会选择关门？框架刚建好，裂缝立刻出现。",
+      "intensity": 8
     }
   ],
-
-  "sensory_focus": {
-    "primary": "视觉：红色警报光、脉动的光树、滚动数据流；听觉：警报蜂鸣、拨弄光屏的声音",
-    "secondary": "触觉：光台冰凉、光板光滑；嗅觉：控制中心有种金属和臭氧的混合味",
-    "tactile": "手指在光台上滑动时的阻力、警报响起时胸腔的震动"
+  "dopamine_cycle": {
+    "suppress": "远古视图几乎没有标签，没有朝代，没有结论，只有土地和河流。",
+    "explosion": "三条工程约束被席德一条条补完，中华文明的'硬底盘'终于长出可描述的骨架。",
+    "harvest": "框架刚搭起来，冗余悖论就把它戳穿了一个洞，并顺手引出触探。"
   },
-
-  "dialogue_tension": {
-    "core_confrontation": "席德（游戏思维、快速干预）vs 赵长明（流程优先、代价意识）",
-    "subtext": "席德想证明自己，赵长明想让他先活过试用期",
-    "bystander_reactions": [
-      "其他工作人员：习以为常，继续工作",
-      "女员工：带点同情，见过太多新人",
-      "有人低声议论'又一个不懂代价的'"
-    ]
+  "cliffhanger": {
+    "type": "question",
+    "content": "席德问：明初海禁到底是谁做的决定？林说：那是你要亲眼去看的，下次。",
+    "scene_location": "神界观察室",
+    "next_chapter_hook": "ch5先学规则，ch6才第一次真用触探。"
   },
-
-  "pov_structure": [
-    {"pov": "protagonist", "purpose": "席德的主观视角，贴近他的游戏思维和职业病", "weight": "100%"}
+  "scene_plan": [
+    {
+      "scene_number": 1,
+      "scene_type": "observation_from_above",
+      "purpose": "承接极远古视图，建立尺度感",
+      "length_hint": "0-800字",
+      "focus": "朝代标签熄掉、视角拉高、黄河与几十个人同时出现，席德先看见'太小'，再意识到'这就是起点'。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 2,
+      "scene_type": "dialogue",
+      "purpose": "三条工程约束的推导",
+      "length_hint": "800-2000字",
+      "focus": "林只给条件：洪枯极端、水利协作、权威需求；席德负责把链条补完并写进笔记。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 3,
+      "scene_type": "dialogue",
+      "purpose": "路径依赖与冗余悖论",
+      "length_hint": "2000-2800字",
+      "focus": "席德提出路径依赖，再自己撞上冗余悖论。林第一次停顿，然后给出'忘了黄河，只记得天命'。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 4,
+      "scene_type": "dialogue",
+      "purpose": "触探初次亮相，挂到明初线",
+      "length_hint": "2800-3300字",
+      "focus": "林顺口提触探的性质、代价和用途，不展开规则，只把'亲眼去看'挂到下一章。",
+      "constraint_check": "是"
+    }
   ],
-
+  "information_asymmetry": [
+    {
+      "who_knows": "林",
+      "who_doesnt": "席德",
+      "what": "为什么这套工程文明最后会忘记自己的工程起点",
+      "tension_effect": "林给了半句答案，但更大的问题被留到明初线。"
+    }
+  ],
+  "sensory_focus": {
+    "primary": "俯视视图的冷白光和没有阴影方向的陌生感。",
+    "secondary": "黄棕色土地、浑浊河道、几乎缩成点的人。",
+    "tactile": "席德在工作区新开笔记窗口，一行行打出自己的链条。"
+  },
+  "dialogue_tension": {
+    "core_confrontation": "席德提出悖论，林只承认前半，不给完整答案。",
+    "subtext": "席德第一次不只是接收信息，而是反过来把林给的框架掀出裂缝。",
+    "bystander_reactions": []
+  },
+  "character_notes": {
+    "席德": {
+      "current_state": "已经不满足于找节点，开始建立整条文明的硬约束模型。",
+      "voice_reminder": "让他自己接话、命名、写链条。",
+      "goal_this_chapter": "搞清楚这条光脉的骨头是怎么长成的。"
+    },
+    "林": {
+      "current_state": "第一次认真充当引导者。",
+      "voice_reminder": "出现微小停顿即可，不要变成热心导师。",
+      "goal_this_chapter": "让席德真正摸到中华文明的硬底盘。"
+    }
+  },
   "foreshadowing": {
     "plant": [
-      "赵长明说'代价你承担不起'——后续会揭露是真实死亡",
-      "女员工说'两个没了'——暗示试用期淘汰率极高",
-      "光板上的规则书——第 6 章会正式学习"
+      "触探作为工具的存在和代价。",
+      "明初海禁将不是简单的人物选择，而是结构与人物共同完成的决定。"
     ],
-    "payoff": []
-  },
-
-  "hard_constraints": [
-    "【绝对禁止】开篇超过 50 字环境描写——必须从警报声直接开始",
-    "【绝对禁止】大段解释因果额度机制——只说数字，不说原理",
-    "【绝对禁止】席德在这章就完全理解干预代价——他只有模糊认知",
-    "【绝对禁止】赵长明变成话痨讲解员——他只说必要的部分"
-  ],
-
-  "revision_priority": [
-    "如果字数不足，扩展 s2 分析场景的具体数据细节，不要加心理描写",
-    "如果节奏太慢，砍掉 s1 的界面熟悉过程，从警报直接开始",
-    "如果 AI 味太重，检查比喻是否超过 2 处，检查是否有'他不禁想到'等偷懒过渡"
-  ]
+    "payoff": [
+      "ch3提到'结构层还没到'，这章第一次真正抵达结构层。"
+    ]
+  }
 }

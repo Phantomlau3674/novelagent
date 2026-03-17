@@ -1,182 +1,147 @@
-{
-  "chapter_id": "ch_002",
+﻿{
+  "novel_id": "wenming_zhilun_001",
   "chapter_number": 2,
-  "title": "录用司",
-  "volume": 1,
-  "volume_title": "光脉初照",
-
-  "pov": "席德",
-  "tone": "冰冷、官僚、荒诞",
-  "target_word_count": 3500,
-
-  "core_task": "席德被带到录用司，经历神界版'面试'。考官冷漠，流程冰冷，席德的游戏设计背景引起意外反应。核心冲突：人被当成零件分拣的屈辱感 vs 席德试图用策划思维理解这个系统。",
-
-  "opening": {
-    "style": "disorientation_shock",
-    "first_sentence": "以空间错位感开场——席德发现自己站在一个纯白色房间里，没有任何过渡",
-    "first_50_chars_must_not_contain": ["光脉", "黑暗", "坠落", "解释"],
-    "reference_anchor": "《窃魏》第 1 章开篇：'痛。李曜猛地睁开眼睛。'"
+  "chapter_title": "工位",
+  "target_word_count": 3400,
+  "target_tension": 5,
+  "bridge_contract": {
+    "required": true,
+    "previous_hook": "文明树亮了意味着他被收进了那个系统。下章他在神界工位上醒来。",
+    "summary_hook": "席德最后看到的漩涡图标意味着什么？他是真的死了，还是被拖进了另一个系统？",
+    "opening_questions": [
+      "黑屏结束后，席德最先恢复的是哪一种感知？",
+      "他是怎么确认自己不在宴会厅，而已经落在神界工位上的？",
+      "UI吐槽要放在承接之后，不能抢掉本章的第一落点。"
+    ],
+    "enforcement_note": "前120-180字必须先把上一章黑屏和苏醒动作接住，再落到工位与屏幕。第一句不能直接是UI评论。"
   },
-
-  "scenes": [
-    {
-      "id": "s1",
-      "location": "纯白房间",
-      "purpose": "席德从沙盒测试中被弹出，发现自己站在一个纯白方形房间里",
-      "length_target": [600, 800],
-      "external_events_required": [
-        "眼前场景突然切换（沙盒→白房间）",
-        "身上衣服恢复整洁",
-        "面前升起一个光质平台，显示评估数据",
-        "正前方墙壁变成透明，露出后面的办公室"
-      ],
-      "internal_state_max_paragraphs": 2,
-      "micro_hook": "墙后出现一个男人，隔着透明墙看着他"
+  "novel_constraints": {
+    "genre": "divine_workplace_civilization",
+    "scene_hard_constraints": [
+      "席德本人永远在神界，不物理进入人间",
+      "全章主要发生在中华文明局三楼工位区",
+      "林的信息交接必须短、冷、够用，不做入职培训式解释"
+    ],
+    "character_voice_reminders": {
+      "席德": "先用动作确认环境，再暴露职业病。情绪出口是点击、拖轴、标红，不是解释自己在想什么。",
+      "林": "像说一条工单状态。纠正数据、交代前任、扔任务，讲完就走。"
     },
-    {
-      "id": "s2",
-      "location": "透明墙两侧",
-      "purpose": "面试官出现，念出席德的档案，席德发现自己是个'赠品'",
-      "length_target": [1000, 1200],
-      "external_events_required": [
-        "男人说话，每句都伴随空中浮现的光字",
-        "席德问'去哪'",
-        "男人说'录用司'",
-        "席德被带着穿过光脉长廊",
-        "看见其他等候者（半透明人形）"
-      ],
-      "show_dont_tell": {
-        "❌ 禁止": "大段解释'连带收录者'是什么、神界架构如何",
-        "✅ 正确": "男人只说和席德直接相关的部分，其余让他自己猜"
-      },
-      "micro_hook": "席德注意到有个等候者身上的光在一点点变暗"
-    },
-    {
-      "id": "s3",
-      "location": "评估室",
-      "purpose": "扫描评估，席德的《文明之轮》数据引起考官短暂停顿",
-      "length_target": [1200, 1500],
-      "external_events_required": [
-        "考官念出数据：'逻辑建模：上品。系统直觉：特品。服从性：下品。'",
-        "席德问'服从性下品什么意思'",
-        "考官不理",
-        "扫描光束掠过席德额头",
-        "考官在空中划出两幅画面对比",
-        "考官眉头蹙了不到 0.1 秒"
-      ],
-      "micro_hook": "考官说'你设计的那个游戏，比你自己以为的更接近真相'"
-    },
-    {
-      "id": "s4",
-      "location": "评估室→长廊",
-      "purpose": "分配结果：中华局，试用期。席德被推出门",
-      "length_target": [700, 900],
-      "external_events_required": [
-        "考官说'去报到'",
-        "门自动滑开",
-        "席德被推出评估室",
-        "门关上之前，听见里面另一个考官说'适配率'",
-        "面前是长廊，两侧墙壁嵌着不同颜色的光脉",
-        "尽头有扇门，写着'中华文明局'，开着"
-      ],
-      "internal_state_max_paragraphs": 1,
-      "micro_hook": "席德走向那扇门"
-    }
-  ],
-
-  "characters_present": ["席德", "面试官（无名男人）", "评估考官", "其他等候者（群像）"],
-
-  "world_building_seeds": [
-    "录用司=灵魂分拣 + 能力评估 + 部门分配",
-    "评估维度：逻辑建模、系统直觉、共情、服从性",
-    "席德的《文明之轮》与神界系统相似度 87%",
-    "分配到中华局=负责中华文明线",
-    "试用期 + 最低权限=新人从底层开始"
-  ],
-
-  "shuangdian_nodes": [
-    {
-      "position": "s3 中段",
-      "type": "professional_reveal",
-      "description": "考官说'你设计的那个游戏，比你自己以为的更接近真相'——全场安静，席德第一次意识到事情不对",
-      "intensity": 6
-    }
-  ],
-
-  "dopamine_cycle": {
-    "suppress": "席德被告知自己是'买一赠一的赠品'，独立评估分只有 37.2，刚过录用线",
-    "explosion": "考官说出那句让他安静的话，暗示他的游戏不只是游戏",
-    "harvest": "他被分配到中华局，试用期，但心里埋下了疑问的种子"
-  },
-
-  "cliffhanger": {
-    "type": "threshold",
-    "content": "席德站在长廊里，看着尽头那扇开着的门——'中华文明局'。",
-    "next_chapter_hook": "进门之后，他会见到谁？中华局是怎么运作的？"
-  },
-
-  "information_asymmetry": [
-    {
-      "who_knows": "考官",
-      "who_doesnt": "席德",
-      "what": "87% 相似度的真正含义",
-      "tension_effect": "读者期待这个秘密何时揭晓"
-    },
-    {
-      "who_knows": "席德",
-      "who_doesnt": "考官",
-      "what": "他脑子里来自 2026 年的信息太杂",
-      "tension_effect": "那个蹙眉说明他被看出了什么"
-    }
-  ],
-
-  "sensory_focus": {
-    "primary": "视觉：纯白房间、光质平台、透明墙、不同颜色的光脉",
-    "secondary": "听觉：考官平稳的声音、低沉的嗡嗡声（信息处理背景音）",
-    "tactile": "光椅子的实体感、扫描时额头的静电麻痒感"
-  },
-
-  "dialogue_tension": {
-    "core_confrontation": "席德 vs 考官（追问 vs 不答）",
-    "subtext": "席德想搞清楚规则漏洞，考官只说必须说的部分",
-    "bystander_reactions": [
-      "等候者有的茫然，有的恐惧，有的面无表情",
-      "有个等候者身上的光在一点点变暗"
+    "ai_trace_avoid": [
+      "不要用'不知过了多久'做过渡",
+      "不要让第一段直接变成UI段子",
+      "林说完'消弭了'之后，不写席德的大段反应，最多一个停顿或动作"
     ]
   },
-
-  "pov_structure": [
-    {"pov": "protagonist", "purpose": "席德的主观视角，贴近他的身体感受和策划思维", "weight": "100%"}
+  "narrative_rhythm": {
+    "position": "opening_after_death",
+    "recent_tensions": [7],
+    "reasoning": "ch1是死亡黑屏，ch2必须先完成一次硬切场承接，然后才进入神界职场和仪表盘分析。前半是加载与识别，后半才是智识快感。"
+  },
+  "opening": {
+    "style": "action",
+    "hook": "黑屏没有维持太久，席德先看见的是一块悬在桌面上的发光平面，然后才意识到自己已经坐着了。",
+    "first_sentence_hint": "先承接黑屏后的第一次苏醒，再让职业病接管。UI评论必须放到第二拍。"
+  },
+  "shuangdian_nodes": [
+    {
+      "position_hint": "前400字",
+      "type": "bureaucratic_irony",
+      "description": "席德刚从死亡黑屏里醒过来，第一件正经事不是恐慌，是确认这套界面的点击区域偏了三个像素。",
+      "intensity": 4
+    },
+    {
+      "position_hint": "900-1700字",
+      "type": "systems_insight",
+      "description": "1840年断崖和七条内部耦合线一起露出来。席德不是先看战争，而是先看结构，立刻意识到前任全在打症状。",
+      "intensity": 7
+    },
+    {
+      "position_hint": "1900-2800字",
+      "type": "designer_reads_structure",
+      "description": "意义系统崩溃比断崖晚两年。席德由此判断真正崩的是叙事承载，不是战败当天本身。",
+      "intensity": 8
+    }
   ],
-
+  "dopamine_cycle": {
+    "suppress": "刚从黑屏里醒来，没有人接待，没有说明文档，眼前还是一套委员会审美做出来的丑界面。",
+    "explosion": "时间轴一拉到1840，断崖和耦合线问题同时暴露；席德迅速看穿8792次干预为什么全白费。",
+    "harvest": "林扔来《裂缝》和120额度，任务真正启动：1793不是起点，只是最后的窗口。"
+  },
+  "cliffhanger": {
+    "type": "discovery",
+    "content": "林把一份《裂缝》档案扔过来：在你碰1793年之前，先搞清楚这条裂缝是从哪里来的。",
+    "scene_location": "中华文明局三楼工位",
+    "next_chapter_hook": "席德不会先碰1793，他会先倒查这条裂缝的根因。"
+  },
+  "scene_plan": [
+    {
+      "scene_number": 1,
+      "scene_type": "divine_realm_interior",
+      "purpose": "承接ch1黑屏，完成工位苏醒",
+      "length_hint": "0-700字",
+      "focus": "黑屏、漩涡残像、睁眼、确认坐姿和屏幕存在。先写他怎么从宴会厅死局过桥到神界工位，再写第一眼看出界面丑得专业。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 2,
+      "scene_type": "observation_from_above",
+      "purpose": "仪表盘首轮读取，锁定1840断崖",
+      "length_hint": "700-1900字",
+      "focus": "UI细节、时间轴、1840断崖、七条黑色耦合线、7147次无效干预。席德的动作是拖轴、点记录、翻列，不是站着发呆。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 3,
+      "scene_type": "dialogue",
+      "purpose": "林纠错、交接任务、留下前任阴影",
+      "length_hint": "1900-2900字",
+      "focus": "林不知道什么时候站在背后，纠正7147其实是8792，说明前任压缩过数据，随后用最短的话交代'消弭了'、120额度、1793窗口。",
+      "constraint_check": "是"
+    },
+    {
+      "scene_number": 4,
+      "scene_type": "observation_from_above",
+      "purpose": "把钩子从1793再往左拉，形成ch3入口",
+      "length_hint": "2900-3400字",
+      "focus": "席德翻开《裂缝》，看到1793峰值，再从1793往左追，意识到真正要查的是裂缝怎么长出来。",
+      "constraint_check": "是"
+    }
+  ],
+  "information_asymmetry": [
+    {
+      "who_knows": "林",
+      "who_doesnt": "席德",
+      "what": "前任到底做过什么、为什么会压缩记录、1793为什么只是窗口不是起点",
+      "tension_effect": "林给的是最小可执行信息，不给解释。"
+    }
+  ],
+  "sensory_focus": {
+    "primary": "从黑屏恢复时的第一感：视野先亮、身体后跟上，工位材质不冷不热，像忘了温度的石头。",
+    "secondary": "仪表盘的委员会式丑法：渐变过多、字体混用、点击区域偏三像素。",
+    "tactile": "林把档案扔到桌上，纸在桌面上滑了一下才停到席德手边。"
+  },
+  "dialogue_tension": {
+    "core_confrontation": "席德 vs 林：一个在找答案，一个只给足够执行的事实",
+    "subtext": "林不是老师，只是把工位、前任和任务一次性交给了新人。",
+    "bystander_reactions": []
+  },
+  "character_notes": {
+    "席德": {
+      "current_state": "刚从死亡黑屏里被拽到神界，生理上的陌生感还没完全过去，但职业病先接管了。",
+      "voice_reminder": "先确认环境，再找界面漏洞，再读结构数据。",
+      "goal_this_chapter": "搞清楚自己在哪、这套系统看什么、当前任务是什么。"
+    },
+    "林": {
+      "current_state": "早就知道新人会在什么地方卡住，所以直接出现在最关键的节点上。",
+      "voice_reminder": "不安慰，不多说，不解释神界常识。",
+      "goal_this_chapter": "把席德推到真正的问题前面。"
+    }
+  },
   "foreshadowing": {
     "plant": [
-      "87% 相似度——后续会揭露神界系统曾发生数据泄露",
-      "服从性：下品——后续会给他惹麻烦"
+      "前任压缩记录，说明他不是单纯失败，而是有意识地藏过东西。",
+      "意义系统崩溃晚于断崖两年，这会成为后续所有干预判断的底层线索。"
     ],
     "payoff": []
-  },
-
-  "style_anchor": "写出官僚机器的冷感和效率——没人在乎你的感受，只在乎你的数据。席德的反应要像游戏从业者——下意识分析系统架构。考官的短暂停顿是全章最重要的微表情——要写得极克制，不要放大。",
-
-  "anti_patterns": [
-    "禁止用大段文字解释光脉是什么——让读者跟席德一起看",
-    "禁止把录用司写成东方仙界或西方天堂",
-    "禁止考官变成话痨讲解员",
-    "禁止连续比喻：'像 A 又像 B'的句式全章最多 2 处",
-    "禁止席德在这章就完全理解神界"
-  ],
-
-  "hard_constraints": [
-    "【绝对禁止】开篇超过 50 字的环境描写——必须先给空间错位感",
-    "【绝对禁止】大段解释'连带收录者'或神界架构——只说和席德直接相关的部分",
-    "【绝对禁止】考官蹙眉的描写超过 2 句话——必须极克制",
-    "【绝对禁止】解释 87% 相似度的具体含义——这是伏笔，不是答案"
-  ],
-
-  "revision_priority": [
-    "如果字数不足，扩展 s3 评估场景的具体对话，不要加心理描写",
-    "如果节奏太慢，砍掉 s1 的环境铺垫，从空间切换直接开始",
-    "如果 AI 味太重，检查比喻是否超过 2 处，检查是否有'他不禁想到'等偷懒过渡"
-  ]
+  }
 }
