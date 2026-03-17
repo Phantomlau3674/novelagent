@@ -243,6 +243,23 @@ class NovelSession:
             if opening.get("first_sentence_hint"):
                 lines.append(f"- 首句提示: {opening['first_sentence_hint']}")
 
+        bridge_contract = brief.get("bridge_contract") or brief.get("opening_bridge") or {}
+        if bridge_contract:
+            lines.append("开场桥接合同:")
+            if isinstance(bridge_contract, str):
+                lines.append(f"- {bridge_contract}")
+            else:
+                previous_hook = bridge_contract.get("previous_hook")
+                if previous_hook:
+                    lines.append(f"- 上章接口: {previous_hook}")
+                summary_hook = bridge_contract.get("summary_hook")
+                if summary_hook:
+                    lines.append(f"- 读者挂点: {summary_hook}")
+                for question in bridge_contract.get("opening_questions") or []:
+                    lines.append(f"- 开场先回答: {question}")
+                if bridge_contract.get("enforcement_note"):
+                    lines.append(f"- 执行要求: {bridge_contract['enforcement_note']}")
+
         rhythm = brief.get("narrative_rhythm") or {}
         if rhythm:
             lines.append("节奏定位:")
@@ -387,6 +404,48 @@ class NovelSession:
                 value = historical.get(key)
                 if value:
                     lines.append(f"- {key}: {value}")
+
+        # ── novel_constraints: scene boundaries, voice reminders, ai-trace rules ──
+        # Rendered from the novel_constraints block filled in by the Director.
+        # This is the primary way genre config rules reach the Writer when a Brief exists.
+        novel_constraints = brief.get("novel_constraints") or {}
+        if novel_constraints:
+            scene_constraints = novel_constraints.get("scene_hard_constraints") or []
+            if scene_constraints:
+                lines.append("场景硬约束（0容忍，违反即重写）:")
+                for item in scene_constraints:
+                    lines.append(f"- {item}")
+
+            voice_reminders = novel_constraints.get("character_voice_reminders") or {}
+            if voice_reminders:
+                lines.append("人物声音提醒:")
+                for char, reminder in voice_reminders.items():
+                    lines.append(f"- {char}: {reminder}")
+
+            ai_trace_avoid = novel_constraints.get("ai_trace_avoid") or []
+            if ai_trace_avoid:
+                lines.append("AI痕迹规避（来自genre config）:")
+                for item in ai_trace_avoid:
+                    lines.append(f"- {item}")
+
+        # ── mechanics_plan: special mechanics (e.g. light_pulse_probe) ──
+        # Only present when the chapter uses a special mechanic defined in novel_genre_config.
+        # Absent for novels without special_mechanics (e.g. qiewei_v2).
+        mechanics_plan = brief.get("mechanics_plan") or brief.get("_mechanics_plan（条件字段，仅在 genre config 存在对应机制且本章使用时填写，否则删除此字段）")
+        if mechanics_plan and isinstance(mechanics_plan, dict) and mechanics_plan.get("mechanism_name"):
+            lines.append(f"特殊机制——{mechanics_plan.get('mechanism_name', '')}:")
+            if mechanics_plan.get("target"):
+                lines.append(f"- 触探对象: {mechanics_plan['target']}")
+            if mechanics_plan.get("cost"):
+                lines.append(f"- 额度代价: {mechanics_plan['cost']}")
+            if mechanics_plan.get("sensory_focus"):
+                lines.append(f"- 感官焦点（至少两种）: {mechanics_plan['sensory_focus']}")
+            if mechanics_plan.get("exit_marker"):
+                lines.append(f"- 退出标记: {mechanics_plan['exit_marker']}")
+            if mechanics_plan.get("side_effect"):
+                lines.append(f"- 副作用/反噬: {mechanics_plan['side_effect']}")
+            if mechanics_plan.get("post_action"):
+                lines.append(f"- 退出后第一个动作（不是总结）: {mechanics_plan['post_action']}")
 
         return "\n".join(lines).strip()
 
@@ -534,6 +593,11 @@ class NovelSession:
                 "总结式收束，像在替画面下结论",
             ),
             (
+                "thesis_lead_in",
+                r"所以问题在这里|原来这个|问题重新定义|本质是|核心是|这只是原因之一",
+                "论点领句过重，像作者在写提纲结论",
+            ),
+            (
                 "dense_metaphor",
                 r"像[^。！？\n]{0,16}像[^。！？\n]{0,16}(?:像|又像)",
                 "连续比喻堆叠，容易显得像模型在抖机灵",
@@ -567,18 +631,92 @@ class NovelSession:
             "findings": findings,
         }
 
-    def _build_ai_trace_cleanup_instructions(self, audit: dict[str, Any]) -> str:
+    def _audit_opening_bridge(self, chapter_number: int, content: str) -> dict[str, Any]:
+        """Detect chapters whose opening likely fails to visibly inherit the prior beat."""
+        if chapter_number <= 1 or self._storage is None:
+            return {"flagged": False, "reason": "", "opening_excerpt": "", "previous_excerpt": ""}
+
+        chapter_id = f"ch_{chapter_number - 1:03d}"
+        previous_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+        if not previous_content:
+            return {"flagged": False, "reason": "", "opening_excerpt": "", "previous_excerpt": ""}
+
+        opening_excerpt = re.sub(r"\s+", " ", content[:420]).strip()
+        early_excerpt = re.sub(r"\s+", " ", content[:180]).strip()
+        previous_excerpt = re.sub(r"\s+", " ", previous_content[-180:]).strip()
+
+        bridge_markers = (
+            "上一秒",
+            "下一秒",
+            "醒",
+            "睁开",
+            "回过神",
+            "还亮着",
+            "还停在",
+            "带到",
+            "被带",
+            "被领",
+            "跟着",
+            "去看",
+            "话音",
+            "命令",
+            "档案",
+            "规则书",
+            "屏幕",
+        )
+        if any(marker in early_excerpt for marker in bridge_markers):
+            return {
+                "flagged": False,
+                "reason": "",
+                "opening_excerpt": opening_excerpt,
+                "previous_excerpt": previous_excerpt,
+            }
+
+        if any(marker in opening_excerpt for marker in bridge_markers):
+            return {
+                "flagged": True,
+                "reason": "桥接动作出现得太晚。它在开头里，但没顶到前120-180字。",
+                "opening_excerpt": opening_excerpt,
+                "previous_excerpt": previous_excerpt,
+            }
+
+        return {
+            "flagged": True,
+            "reason": "开头缺少显性的承接动作，像直接换了一个更漂亮的新场。",
+            "opening_excerpt": opening_excerpt,
+            "previous_excerpt": previous_excerpt,
+        }
+
+    def _build_ai_trace_cleanup_instructions(
+        self,
+        audit: dict[str, Any],
+        opening_bridge: dict[str, Any] | None = None,
+    ) -> str:
         """Build targeted polish instructions from AI-trace audit findings."""
         findings = audit.get("findings", [])
-        if not findings:
+        bridge_issue = opening_bridge or {}
+        if not findings and not bridge_issue.get("flagged"):
             return ""
 
         lines = [
             "执行一次AI痕迹定向清洗，只改句法，不改剧情、不改事实。",
             "重点：把作者替读者解释的句子改成现场动作、感官、阻碍或对白。",
             "如果一句话在下判断、再自我纠正、再总结，拆掉它，只留最具体的一层。",
-            "以下模式本章命中较多，优先清理：",
         ]
+
+        if bridge_issue.get("flagged"):
+            lines.extend(
+                [
+                    "本章开场还要补一次桥接修正：前300字先承接上章最后一个状态，再起新场。",
+                    "桥接动作必须顶到前120-180字，不要先讲UI、环境或抽象判断，再回头补过桥。",
+                    f"上一章尾部摘录：{bridge_issue.get('previous_excerpt', '')}",
+                    f"当前开头摘录：{bridge_issue.get('opening_excerpt', '')}",
+                    "请补出醒来、被带到、继续上一动作、接住上一句命令/问题之一，不要直接换一个更漂亮的新起句。",
+                ]
+            )
+
+        if findings:
+            lines.append("以下模式本章命中较多，优先清理：")
 
         for item in findings:
             lines.append(f"- {item['description']}：命中 {item['count']} 次")
@@ -597,21 +735,30 @@ class NovelSession:
             return {"ran": False, "flagged": False, "finding_count": 0, "findings": []}
 
         initial_audit = self._audit_ai_traces(content)
-        if not initial_audit["flagged"]:
-            return {"ran": False, **initial_audit}
+        opening_bridge = self._audit_opening_bridge(chapter_number, content)
+        if not initial_audit["flagged"] and not opening_bridge["flagged"]:
+            return {"ran": False, "opening_bridge": opening_bridge, **initial_audit}
 
-        instructions = self._build_ai_trace_cleanup_instructions(initial_audit)
+        instructions = self._build_ai_trace_cleanup_instructions(initial_audit, opening_bridge)
         repolish = await self.polish_chapter(chapter_number, instructions=instructions)
         if not repolish.success:
-            return {"ran": True, "repolish_failed": True, **initial_audit}
+            return {
+                "ran": True,
+                "repolish_failed": True,
+                "opening_bridge": opening_bridge,
+                **initial_audit,
+            }
 
         refreshed_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
         final_audit = self._audit_ai_traces(refreshed_content or repolish.content)
+        final_bridge = self._audit_opening_bridge(chapter_number, refreshed_content or repolish.content)
         return {
             "ran": True,
             "before": initial_audit,
             "after": final_audit,
-            "flagged": final_audit["flagged"],
+            "opening_bridge_before": opening_bridge,
+            "opening_bridge_after": final_bridge,
+            "flagged": final_audit["flagged"] or final_bridge["flagged"],
             "finding_count": final_audit["finding_count"],
             "findings": final_audit["findings"],
         }
@@ -916,6 +1063,20 @@ class NovelSession:
         )
         context_str = "\n\n".join(m["content"] for m in messages if m["role"] == "user")
 
+        # Load genre config scene constraints as fallback when no Brief exists
+        genre_constraints_note = ""
+        if not has_brief:
+            novel_dir = self._storage._novel_dir(self._novel_id)
+            genre_config_path = novel_dir / "novel_genre_config.json"
+            if genre_config_path.exists():
+                try:
+                    genre_cfg = json.loads(genre_config_path.read_text(encoding="utf-8"))
+                    constraints = genre_cfg.get("scene_hard_constraints") or []
+                    if constraints:
+                        genre_constraints_note = "场景硬约束（来自小说类型配置，0容忍）:\n" + "\n".join(f"- {c}" for c in constraints)
+                except Exception:
+                    pass
+
         # Build instruction with optional brief injection
         instruction = f"请创作第{chapter_number}章：{outline.title}"
         if has_brief:
@@ -930,11 +1091,13 @@ class NovelSession:
 {formatted_brief}
 
 === 写作简报结束 ==="""
-        elif mode_note:
-            instruction = f"""请创作第{chapter_number}章：{outline.title}
-
-=== 当前写作模式 ===
-{mode_note}"""
+        elif mode_note or genre_constraints_note:
+            parts = [f"请创作第{chapter_number}章：{outline.title}"]
+            if mode_note:
+                parts.append(f"=== 当前写作模式 ===\n{mode_note}")
+            if genre_constraints_note:
+                parts.append(f"=== 场景约束 ===\n{genre_constraints_note}")
+            instruction = "\n\n".join(parts)
 
         result = await self._writer.process(
             AgentInput(

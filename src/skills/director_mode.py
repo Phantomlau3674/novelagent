@@ -104,7 +104,7 @@ class DirectorMode:
     def _load_json(self, filename: str) -> dict | None:
         path = self._novel_dir / filename if self._novel_dir else Path(filename)
         if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
+            return json.loads(path.read_text(encoding="utf-8-sig"))
         return None
 
     def _load_chapter(self, chapter_num: int) -> str | None:
@@ -116,8 +116,59 @@ class DirectorMode:
     def _load_summary(self, chapter_num: int) -> dict | None:
         path = self._novel_dir / "summaries" / f"ch_{chapter_num:03d}.json"
         if path.exists():
-            return json.loads(path.read_text(encoding="utf-8"))
+            return json.loads(path.read_text(encoding="utf-8-sig"))
         return None
+
+    def _load_brief(self, chapter_num: int) -> dict | None:
+        path = self._novel_dir / "briefs" / f"ch_{chapter_num:03d}.brief.json"
+        if path.exists():
+            return json.loads(path.read_text(encoding="utf-8-sig"))
+        return None
+
+    def _build_bridge_contract(
+        self,
+        chapter_num: int,
+        outline: dict | None,
+        previous_ending: str,
+        previous_summary: dict | None,
+        previous_brief: dict | None,
+    ) -> dict:
+        """Build a compact opening handoff contract for the next chapter."""
+        if chapter_num <= 1:
+            return {
+                "required": False,
+                "note": "首章无需承接上章结尾，但仍要在前300字内快速建立场景、人物和冲突。",
+            }
+
+        prev_hook = ""
+        cliffhanger = (previous_brief or {}).get("cliffhanger") or {}
+        if isinstance(cliffhanger, dict):
+            prev_hook = str(cliffhanger.get("next_chapter_hook") or cliffhanger.get("content") or "").strip()
+        elif cliffhanger:
+            prev_hook = str(cliffhanger).strip()
+
+        summary_hook = ""
+        if previous_summary:
+            hooks = previous_summary.get("cliffhangers") or []
+            if hooks:
+                summary_hook = str(hooks[0]).strip()
+
+        return {
+            "required": True,
+            "previous_end_excerpt": previous_ending[-180:] if previous_ending else "",
+            "previous_hook": prev_hook,
+            "summary_hook": summary_hook,
+            "current_outline_focus": (outline or {}).get("summary", ""),
+            "opening_questions": [
+                "上一章最后一个状态，具体是怎么过渡到本章第一场的？",
+                "如果发生了时间/地点切换，谁带来这个切换，或者是什么动作触发了这个切换？",
+                "本章前120-180字先兑现哪个上章钩子，再起新的场？",
+            ],
+            "enforcement_note": (
+                "开头优先级：承接 > 起势。前120-180字先把上一章最后一个状态接住。允许切场，但必须写出桥接动作、加载点、带路人或时间差，"
+                "不能直接跳成一个更漂亮却脱节的起句。"
+            ),
+        }
 
     def _get_written_chapters(self) -> list[int]:
         """获取已写章节列表"""
@@ -281,14 +332,30 @@ class DirectorMode:
         # 近 3 章开头方式统计
         recent_openings = self._analyze_recent_openings(chapter_num)
 
+        # genre config — loaded here so Claude has it during Director analysis
+        # without needing a separate read step
+        genre_config = self._load_json("novel_genre_config.json")
+        previous_summary = recent_summaries[-1] if recent_summaries else None
+        previous_brief = self._load_brief(chapter_num - 1) if chapter_num > 1 else None
+        bridge_contract = self._build_bridge_contract(
+            chapter_num,
+            outline,
+            previous_ending,
+            previous_summary,
+            previous_brief,
+        )
+
         return {
             "chapter_number": chapter_num,
             "outline": outline,
             "recent_summaries": recent_summaries,
             "previous_ending": previous_ending,
+            "previous_brief_hook": bridge_contract.get("previous_hook", ""),
+            "bridge_contract": bridge_contract,
             "character_states": character_states,
             "world_setting_brief": world_setting_brief,
             "recent_openings": recent_openings,
+            "genre_config": genre_config,
         }
 
     def _analyze_recent_openings(self, chapter_num: int) -> list[dict]:
@@ -438,6 +505,154 @@ class DirectorMode:
             "summary": summary,
         }
 
+    def audit_brief(self, chapter_num: int) -> dict:
+        """Audit one brief for stale schema, missing bridge, and outline drift."""
+        self._ensure_init()
+
+        brief = self._load_brief(chapter_num)
+        outline = self._get_chapter_outline(chapter_num)
+        issues: list[dict[str, str]] = []
+        recommendations: list[str] = []
+
+        if brief is None:
+            return {
+                "chapter_number": chapter_num,
+                "status": "missing",
+                "issues": [
+                    {
+                        "code": "missing_brief",
+                        "message": "Brief 不存在，需要按当前大纲重新生成。",
+                    }
+                ],
+                "recommendations": ["先根据 collect-context 结果重建该章 Brief。"],
+            }
+
+        brief_title = str(brief.get("chapter_title") or brief.get("title") or "").strip()
+        outline_title = str((outline or {}).get("title") or "").strip()
+        if outline_title and brief_title and outline_title != brief_title:
+            issues.append(
+                {
+                    "code": "outline_title_mismatch",
+                    "message": f"Brief 标题为“{brief_title}”，当前大纲标题为“{outline_title}”。",
+                }
+            )
+            recommendations.append("以当前 segmented outline 的标题和摘要为准，重写该章 Brief。")
+
+        if brief.get("chapter_number") != chapter_num:
+            issues.append(
+                {
+                    "code": "chapter_number_mismatch",
+                    "message": "Brief 内 chapter_number 与文件名不一致。",
+                }
+            )
+            recommendations.append("修正 chapter_number，避免流水线加载错误章。")
+
+        legacy_keys = [
+            key
+            for key in [
+                "core_task",
+                "scenes",
+                "world_building_seeds",
+                "anti_patterns",
+                "characters_present",
+            ]
+            if key in brief
+        ]
+        if legacy_keys:
+            issues.append(
+                {
+                    "code": "legacy_schema",
+                    "message": f"检测到旧版 Brief 字段：{', '.join(legacy_keys)}。",
+                }
+            )
+            recommendations.append("把旧版 core_task/scenes 结构改成 WritingBrief 新 schema。")
+
+        bridge_contract = brief.get("bridge_contract") or brief.get("opening_bridge")
+        if chapter_num > 1 and not bridge_contract:
+            issues.append(
+                {
+                    "code": "missing_bridge_contract",
+                    "message": "续章缺少开场桥接合同，开头容易直接跳场。",
+                }
+            )
+            recommendations.append("补写 bridge_contract，并让 opening / Scene 1 先承接上章接口。")
+
+        opening = brief.get("opening") or {}
+        if not opening.get("hook"):
+            issues.append(
+                {
+                    "code": "missing_opening_hook",
+                    "message": "opening.hook 缺失，Writer 缺少第一镜头抓手。",
+                }
+            )
+            recommendations.append("补写 opening.hook 和 first_sentence_hint。")
+
+        scene_plan = brief.get("scene_plan")
+        if not isinstance(scene_plan, list) or not scene_plan:
+            issues.append(
+                {
+                    "code": "missing_scene_plan",
+                    "message": "缺少 scene_plan，无法约束章节推进顺序。",
+                }
+            )
+            recommendations.append("至少写出 3 个场景节点，明确 Scene 1 的桥接任务。")
+
+        novel_constraints = brief.get("novel_constraints") or {}
+        if not (novel_constraints.get("scene_hard_constraints") or []):
+            issues.append(
+                {
+                    "code": "missing_scene_constraints",
+                    "message": "novel_constraints.scene_hard_constraints 缺失。",
+                }
+            )
+            recommendations.append("补写场景硬约束，避免 Writer 脱离题材规则。")
+
+        cliffhanger = brief.get("cliffhanger")
+        if not cliffhanger:
+            issues.append(
+                {
+                    "code": "missing_cliffhanger",
+                    "message": "缺少章节结尾卡点。",
+                }
+            )
+            recommendations.append("补写 cliffhanger 和 next_chapter_hook。")
+
+        status = "ok"
+        blocking_codes = {
+            "missing_brief",
+            "outline_title_mismatch",
+            "legacy_schema",
+            "missing_bridge_contract",
+            "missing_scene_plan",
+        }
+        if any(issue["code"] in blocking_codes for issue in issues):
+            status = "rewrite_recommended"
+        elif issues:
+            status = "fix_recommended"
+
+        if not recommendations and issues:
+            recommendations.append("按当前大纲和最近章节连续性修订该章 Brief。")
+
+        return {
+            "chapter_number": chapter_num,
+            "title": brief_title or outline_title,
+            "status": status,
+            "issues": issues,
+            "recommendations": recommendations,
+        }
+
+    def audit_briefs(self, start_chapter: int = 1, end_chapter: int | None = None) -> list[dict]:
+        """Audit a chapter range of briefs."""
+        self._ensure_init()
+        if end_chapter is None:
+            end_chapter = self._get_outline_chapter_count()
+        if end_chapter < start_chapter:
+            start_chapter, end_chapter = end_chapter, start_chapter
+        return [
+            self.audit_brief(chapter_num)
+            for chapter_num in range(start_chapter, end_chapter + 1)
+        ]
+
     # ========================================================================
     # 数据保存方法 - 保存 Claude 生成的 Brief
     # ========================================================================
@@ -488,6 +703,7 @@ if __name__ == "__main__":
             print("  update-memory <ch>          - 更新记忆")
             print("  rebuild-ledger              - 重建 continuity ledger")
             print("  fact-lock <ch>              - 查看某章的硬事实锁")
+            print("  audit-briefs [start] [end]  - 审计 Brief 是否缺桥接/旧 schema/脱大纲")
             return
 
         novel_id = sys.argv[1]
@@ -571,6 +787,20 @@ if __name__ == "__main__":
                 print(result["fact_lock"])
             else:
                 print(f"fact lock 获取失败：{result.get('error', '未知')}")
+
+        elif command == "audit-briefs":
+            start_ch = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+            end_ch = int(sys.argv[4]) if len(sys.argv) > 4 else None
+            audits = director_mode.audit_briefs(start_ch, end_ch)
+            print("\n=== Brief 审计 ===")
+            for item in audits:
+                print(
+                    f"ch{item['chapter_number']:03d} {item.get('title', '')}: {item['status']}"
+                )
+                for issue in item.get("issues", []):
+                    print(f"  - [{issue['code']}] {issue['message']}")
+                for recommendation in item.get("recommendations", []):
+                    print(f"    建议：{recommendation}")
 
         elif command == "chapter-status" and len(sys.argv) > 3:
             ch = int(sys.argv[3])
