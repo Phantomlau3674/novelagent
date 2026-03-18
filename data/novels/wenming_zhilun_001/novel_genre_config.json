@@ -114,6 +114,65 @@
     "probe_frequency": "前40章使用触探不超过8次。每次必须值得——选择触探谁是席德主动付出额度的决策，不能随意"
   },
 
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "structural_max_counts": {
+      "parallel_inventory_same_template": 0,
+      "symmetric_paragraph_arc": 1,
+      "organized_sensory_sequence": 0,
+      "hedged_sensation": 0,
+      "explanatory_emdash": 0,
+      "triple_modifier": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到’不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到’换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到’他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "structural_rewrite_rules": [
+      "三项并列时，至少让一项在长度或句型上和其他两项不同，或用动作/打断代替第三项",
+      "段落遇到’事实→解释→含义’三层满结构，把推导层换成动作、对话或物件阻碍",
+      "感官序列不写教科书顺序（触觉→视觉→听觉），只取最强两感，允许顺序颠倒",
+      "遇到’感觉……但那种感觉很模糊’，改写成后半句的确定结果：’根本感觉不到凉’",
+      "破折号后面如果是注释或定义，删掉整个破折号短语，前句独立收尾",
+      "两个对立概念同时描述时，不给它们相同的叙事分量，让一方更具体（数字/姿态），另一方更模糊"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "’不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
+    ]
+  },
+  "disorder_anchors_contract": {
+    "anchor_types": [
+      "sentence_stub: 句子说到主谓宾后停，不加结论，用下一段动作承接",
+      "paragraph_length_break: 均匀段落中插入一个4-8字孤立短段，不是总结",
+      "sensory_mismatch: 预期视觉的位置只给触觉或声音",
+      "unanswered_line: 对话后无回应，直接切下一段动作",
+      "interrupted_list: 开始列举但第三项被打断或变成问句"
+    ],
+    "minimum_per_chapter": 1,
+    "maximum_per_chapter": 3
+  },
+
   "ai_trace_patterns_to_avoid": [
     "不是X，是Y（删掉'不是X'，只留Y）",
     "换句话说 / 也就是说 / 准确地说",

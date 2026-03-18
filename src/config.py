@@ -31,6 +31,7 @@ class ModelConfig(BaseModel):
     api_base: str | None = None
     max_tokens: int = 4096
     temperature: float = 0.7
+    provider: str = "openai"  # "openai" | "anthropic"
 
 
 class LLMConfig(BaseModel):

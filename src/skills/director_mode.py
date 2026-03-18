@@ -125,6 +125,85 @@ class DirectorMode:
             return json.loads(path.read_text(encoding="utf-8-sig"))
         return None
 
+    def _build_default_density_requirements(
+        self,
+        chapter_num: int,
+        brief: dict[str, Any],
+        outline: dict | None,
+    ) -> dict[str, Any]:
+        target_word_count = int(brief.get("target_word_count") or 3200)
+        min_word_count = int(brief.get("min_word_count") or max(3000, target_word_count - 250))
+        max_word_count = int(brief.get("max_word_count") or max(4000, target_word_count + 400))
+        scene_plan = brief.get("scene_plan") or []
+        minimum_scene_count = max(3, len(scene_plan) if isinstance(scene_plan, list) else 0)
+        chapter_title = brief.get("title") or (outline or {}).get("title") or f"第{chapter_num}章"
+
+        return {
+            "chapter_title": chapter_title,
+            "target_word_count": target_word_count,
+            "min_word_count": min_word_count,
+            "max_word_count": max_word_count,
+            "underflow_tolerance": 80,
+            "overflow_tolerance": 1200,
+            "minimum_scene_count": minimum_scene_count,
+            "required_micro_layers_per_scene": 3,
+            "minimum_scene_layers": [
+                "动作推进",
+                "物件或环境承托",
+                "人物反应、对话空拍或流程阻碍",
+            ],
+            "expansion_policy": "删解释句不等于删内容。优先补动作、物件、流程、反应层，不用结论句凑字数。",
+            "short_paragraph_guardrail": "避免整章被过多10-30字碎段打散，信息段后要有承托动作或物件。",
+        }
+
+    def _normalize_brief(self, chapter_num: int, brief: dict[str, Any]) -> dict[str, Any]:
+        outline = self._get_chapter_outline(chapter_num)
+        normalized = dict(brief or {})
+
+        if outline and not normalized.get("title"):
+            normalized["title"] = outline.get("title", "")
+        normalized.setdefault("chapter_number", chapter_num)
+
+        defaults = self._build_default_density_requirements(chapter_num, normalized, outline)
+        normalized["target_word_count"] = int(normalized.get("target_word_count") or defaults["target_word_count"])
+        normalized["min_word_count"] = int(normalized.get("min_word_count") or defaults["min_word_count"])
+        normalized["max_word_count"] = int(normalized.get("max_word_count") or defaults["max_word_count"])
+
+        density_requirements = normalized.get("density_requirements") or {}
+        merged_density = dict(defaults)
+        merged_density.update(density_requirements)
+        normalized["density_requirements"] = merged_density
+
+        expansion_targets = normalized.get("expansion_targets") or []
+        if not expansion_targets:
+            normalized["expansion_targets"] = [
+                "每个场景至少补一层可见承托物，不要只剩结论。",
+                "信息段后必须跟动作、视线、纸张、屏幕、权限、日志或对话空拍中的至少一种。",
+                "场景切换要写桥，角色判断要落在具体操作或身体反应上。",
+            ]
+
+        anti_ai_contract = normalized.get("anti_ai_contract") or {}
+        if not anti_ai_contract:
+            genre_contract = (self._load_json("novel_genre_config.json") or {}).get("anti_ai_contract") or {}
+            if genre_contract:
+                normalized["anti_ai_contract"] = genre_contract
+
+        if not normalized.get("disorder_anchors"):
+            normalized["disorder_anchors"] = [
+                {
+                    "anchor_type": "paragraph_length_break",
+                    "scene_hint": "任意张力积累段落之后",
+                    "instruction": "最长叙述段落之后插入5-8字孤立短段，不是总结，是具体物件或动作",
+                },
+                {
+                    "anchor_type": "unanswered_line",
+                    "scene_hint": "任意对话场景",
+                    "instruction": "对话后不给回应，直接切到下一段动作或视线移动",
+                },
+            ]
+
+        return normalized
+
     def _build_bridge_contract(
         self,
         chapter_num: int,
@@ -398,13 +477,18 @@ class DirectorMode:
     # 写作执行方法 - 调用 Pipeline
     # ========================================================================
 
-    async def write_with_brief(self, chapter_num: int) -> dict:
+    async def write_with_brief(self, chapter_num: int, scene_mode: bool = True) -> dict:
         """
         使用已保存的 WritingBrief 执行写作
 
         前置条件：
         data/novels/{novel_id}/briefs/ch_{NNN}.brief.json 已存在
         （由 Claude 导演分析后保存）
+
+        Args:
+            chapter_num: 章节号
+            scene_mode: True（默认）使用场景拆分流水线 write_by_scenes；
+                        False 使用原始整章一次性生成 write_chapter。
         """
         self._ensure_init()
 
@@ -412,8 +496,12 @@ class DirectorMode:
         if not brief_path.exists():
             return {"success": False, "error": f"WritingBrief not found: {brief_path}"}
 
-        # 调用 session.write_chapter，brief 会被自动检测并注入
-        result = await self._session.write_chapter(chapter_num)
+        if scene_mode:
+            # 新流水线：场景拆分 + Disruptor Pass + 后处理
+            result = await self._session.write_chapter_scene_mode(chapter_num)
+        else:
+            # 原始整章一次性生成
+            result = await self._session.write_chapter(chapter_num)
 
         if not result.success:
             return {"success": False, "error": result.error}
@@ -423,6 +511,7 @@ class DirectorMode:
             "chapter": chapter_num,
             "word_count": len(result.content),
             "brief_path": str(brief_path),
+            "scene_mode": scene_mode,
             "data": result.data,
         }
 
@@ -442,6 +531,19 @@ class DirectorMode:
             "success": result.success,
             "chapter": chapter_num,
             "word_count": len(result.content) if result.content else 0,
+            "error": result.error,
+        }
+
+    async def lint_density(self, chapter_num: int) -> dict:
+        """Run the density audit for a saved chapter."""
+        self._ensure_init()
+
+        result = await self._session.audit_density(chapter_num)
+        return {
+            "success": result.success,
+            "chapter": chapter_num,
+            "content": result.content,
+            "data": result.data,
             "error": result.error,
         }
 
@@ -477,6 +579,19 @@ class DirectorMode:
             "success": result.success,
             "chapter": chapter_num,
             "fact_lock": result.content,
+            "data": result.data,
+            "error": result.error,
+        }
+
+    async def lint_ai_traces(self, chapter_num: int) -> dict:
+        """Inspect saved chapter text for AI-sounding patterns and weak opening bridges."""
+        self._ensure_init()
+
+        result = await self._session.lint_ai_traces(chapter_num)
+        return {
+            "success": result.success,
+            "chapter": chapter_num,
+            "content": result.content,
             "data": result.data,
             "error": result.error,
         }
@@ -597,6 +712,26 @@ class DirectorMode:
             )
             recommendations.append("至少写出 3 个场景节点，明确 Scene 1 的桥接任务。")
 
+        target_word_count = brief.get("target_word_count")
+        if not target_word_count:
+            issues.append(
+                {
+                    "code": "missing_target_word_count",
+                    "message": "缺少 target_word_count，Writer 容易默认写成骨架稿。",
+                }
+            )
+            recommendations.append("为本章补 target_word_count / min_word_count / max_word_count。")
+
+        density_requirements = brief.get("density_requirements") or {}
+        if not density_requirements:
+            issues.append(
+                {
+                    "code": "missing_density_requirements",
+                    "message": "缺少 density_requirements，系统无法约束场景厚度和补层策略。",
+                }
+            )
+            recommendations.append("补写 density_requirements 和 expansion_targets，避免只完成剧情骨架。")
+
         novel_constraints = brief.get("novel_constraints") or {}
         if not (novel_constraints.get("scene_hard_constraints") or []):
             issues.append(
@@ -606,6 +741,17 @@ class DirectorMode:
                 }
             )
             recommendations.append("补写场景硬约束，避免 Writer 脱离题材规则。")
+
+        anti_ai_contract = brief.get("anti_ai_contract") or {}
+        genre_contract = (self._load_json("novel_genre_config.json") or {}).get("anti_ai_contract") or {}
+        if not anti_ai_contract and not genre_contract:
+            issues.append(
+                {
+                    "code": "missing_anti_ai_contract",
+                    "message": "缺少反AI句式硬约束，后续很容易再次写出解释腔。",
+                }
+            )
+            recommendations.append("在 brief 或 novel_genre_config.json 中补 anti_ai_contract。")
 
         cliffhanger = brief.get("cliffhanger")
         if not cliffhanger:
@@ -674,7 +820,8 @@ class DirectorMode:
         briefs_dir.mkdir(exist_ok=True)
 
         brief_path = briefs_dir / f"ch_{chapter_num:03d}.brief.json"
-        brief_path.write_text(json.dumps(brief, ensure_ascii=False, indent=2), encoding="utf-8")
+        normalized = self._normalize_brief(chapter_num, brief)
+        brief_path.write_text(json.dumps(normalized, ensure_ascii=False, indent=2), encoding="utf-8")
 
         return brief_path
 
@@ -703,6 +850,8 @@ if __name__ == "__main__":
             print("  update-memory <ch>          - 更新记忆")
             print("  rebuild-ledger              - 重建 continuity ledger")
             print("  fact-lock <ch>              - 查看某章的硬事实锁")
+            print("  lint-ai <ch>                - 检查某章AI痕迹与开场桥接")
+            print("  lint-density <ch>           - 检查某章字数与场景厚度")
             print("  audit-briefs [start] [end]  - 审计 Brief 是否缺桥接/旧 schema/脱大纲")
             return
 
@@ -787,6 +936,22 @@ if __name__ == "__main__":
                 print(result["fact_lock"])
             else:
                 print(f"fact lock 获取失败：{result.get('error', '未知')}")
+
+        elif command == "lint-ai" and len(sys.argv) > 3:
+            ch = int(sys.argv[3])
+            result = await director_mode.lint_ai_traces(ch)
+            if result["success"]:
+                print(result["content"])
+            else:
+                print(f"lint-ai 失败：{result.get('error', '未知')}")
+
+        elif command == "lint-density" and len(sys.argv) > 3:
+            ch = int(sys.argv[3])
+            result = await director_mode.lint_density(ch)
+            if result["success"]:
+                print(result["content"])
+            else:
+                print(f"lint-density 失败：{result.get('error', '未知')}")
 
         elif command == "audit-briefs":
             start_ch = int(sys.argv[3]) if len(sys.argv) > 3 else 1

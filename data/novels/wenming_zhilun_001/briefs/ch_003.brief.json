@@ -1,149 +1,196 @@
-﻿{
+{
   "novel_id": "wenming_zhilun_001",
   "chapter_number": 3,
-  "chapter_title": "溯源",
-  "target_word_count": 3300,
+  "chapter_title": "面试",
+  "target_word_count": 3200,
   "target_tension": 6,
   "bridge_contract": {
     "required": true,
-    "previous_hook": "在你碰1793年之前，先搞清楚这条裂缝是从哪里来的。",
-    "summary_hook": "1793为什么会成为高峰值？裂缝究竟是从哪一层先裂开的？",
+    "previous_hook": "录用司在等你。",
+    "summary_hook": "席德被带去录用司，进行灵魂评估与岗位分配。",
     "opening_questions": [
-      "ch2最后悬在1793上的光标，是怎么变成本章的排查动作的？",
-      "席德为什么决定先不开1793，而是重建问题定义？",
-      "第一场必须先接住《裂缝》档案和1793波动点。"
+      "录用司第一眼像什么？",
+      "为什么这里不像普通面试而像扫描工位？",
+      "本章要先写流程感，再写席德的配合与抗拒。"
     ],
-    "enforcement_note": "开头不能另起炉灶。前150字先写席德如何把1793暂时搁住，转而建立'1840断崖根因排查'。"
+    "enforcement_note": "开头先落地点和编号感，不要先做人生感慨。"
   },
   "novel_constraints": {
     "genre": "divine_workplace_civilization",
     "scene_hard_constraints": [
-      "全章在神界仪表盘和工作区",
-      "席德只分析数据，不进入人间",
-      "林只在关键节点出现，作用是校准层级，不代替席德推理"
+      "全章发生在录用司评估区",
+      "主要流程不是问答，而是读取、标注、归类",
+      "最终必须明确‘中华文明局 / 文明干预操作员 / 试用’这三个结果"
     ],
     "character_voice_reminders": {
-      "席德": "像做一次系统debug。先改问题定义，再追参数，再定位第一个不可逆变化。",
-      "林": "说'一半'时像审工单，不像鼓励。"
+      "席德": "警惕、配合、嘴上少，脑子一直在给流程建模。",
+      "考官": "像数据库管理员，不做情绪照顾。"
     },
     "ai_trace_avoid": [
-      "耦合度悖论不用'他意识到'引出，要用线条走向和帮助文档带出",
-      "不要写成历史课回顾，必须保持席德在实时排查",
-      "林说完'一半'之后不接长感悟，直接推进到极远古视图"
+      "不要写成长篇人生回顾，记忆片段必须为评估服务",
+      "不要让考官解释世界观，他们只关心分配结果",
+      "不要写成一问一答考试卷，重点是被读取的失重感"
     ]
   },
   "narrative_rhythm": {
-    "position": "investigation",
-    "recent_tensions": [5, 7],
-    "reasoning": "这章的爽感来自排查链条一步步锁死，不是外部冲突。前半是建立debug框架，后半是耦合度悖论的智识高潮。"
+    "position": "selection",
+    "recent_tensions": [
+      7,
+      6
+    ],
+    "reasoning": "从奇观切到神界官僚流程，本章的压迫感来自‘你已经被定义了’，不是来自外部危险。"
   },
   "opening": {
     "style": "action",
-    "hook": "1793年的波动点还亮在屏幕上，席德没点下去，而是在旁边新开了一个窗口：1840断崖根因排查。",
-    "first_sentence_hint": "先接ch2结尾的1793光标，再把问题定义往回推。"
+    "hook": "录用司的大门不是门，更像一层被编号过的薄膜。",
+    "first_sentence_hint": "一进门就要有行政感和扫描感。"
   },
   "shuangdian_nodes": [
     {
-      "position_hint": "前600字",
-      "type": "designer_reads_structure",
-      "description": "席德把'裂缝从哪里来'改写成'第一个导致系统走向1840崩溃的不可逆参数变化是什么'。这是职业病第一次真正帮到他。",
+      "position_hint": "前 700 字",
+      "type": "bureaucratic_irony",
+      "description": "灵魂评估的第一步不是自我介绍，而是读取席德最近三十秒的死亡记录。",
       "intensity": 5
     },
     {
-      "position_hint": "900-1700字",
-      "type": "systems_insight",
-      "description": "1431韧性短抬、1436海禁严格执行、外部连接一条条断掉。席德用红点把第一个关键节点钉出来。",
+      "position_hint": "中段 1200-2000 字",
+      "type": "designer_reads_structure",
+      "description": "评估标签不是善恶，而是结构成瘾度、反馈敏感度、延迟满足阈值。席德一下就看懂他们在招什么人。",
       "intensity": 7
     },
     {
-      "position_hint": "1700-2500字",
-      "type": "civilization_paradox",
-      "description": "关门之后内部耦合度不降反升。系统为了稳，反而把自己拧得更脆，这就是一路压到1840的深层机制。",
-      "intensity": 8
+      "position_hint": "结尾前 400 字",
+      "type": "systems_insight",
+      "description": "席德被分到中华局，不是因为他会讲历史，而是因为他习惯先看结构，再看英雄。",
+      "intensity": 7
     }
   ],
   "dopamine_cycle": {
-    "suppress": "1793是窗口，但不是答案；席德得先把问题定义改对。",
-    "explosion": "明初海禁被钉成第一个关键节点，耦合度悖论随之露出来。",
-    "harvest": "林确认方向对了一半，然后把尺度再往上提八千年。"
+    "suppress": "席德被一层层读取，个人经历被拆成可量化标签。",
+    "explosion": "他从评估指标反推出神界真正需要什么样的人。",
+    "harvest": "结果落地：中华文明局，文明干预操作员，试用。"
   },
   "cliffhanger": {
-    "type": "discovery",
-    "content": "林拉开那个席德没动过的面板，时间轴一路压到极远古：从这里开始看。",
-    "scene_location": "工作区另一块从未打开的视图面板前",
-    "next_chapter_hook": "ch4要回答：为什么必须从八千年前的黄河看起。"
+    "type": "assignment",
+    "content": "一枚新徽章从终端口吐出来，背面只有一句：三楼，找林。",
+    "scene_location": "录用司分配台前",
+    "next_chapter_hook": "第 4 章进入中华局三楼，正式报到。"
   },
   "scene_plan": [
     {
       "scene_number": 1,
       "scene_type": "divine_realm_interior",
-      "purpose": "接住1793钩子，重定义任务",
-      "length_hint": "0-800字",
-      "focus": "1793波动点在屏幕上闪着，席德没有点。他把《裂缝》推到一边，新开根因排查窗口，把问题改成debug语言。",
+      "purpose": "建立录用司环境和流程压迫感",
+      "length_hint": "0-900 字",
+      "focus": "编号、光膜、座位、读取装置，先让席德意识到自己已经进入人家的表格。",
       "constraint_check": "是"
     },
     {
       "scene_number": 2,
-      "scene_type": "observation_from_above",
-      "purpose": "逐段倒查到1431/1436",
-      "length_hint": "800-1900字",
-      "focus": "1840→1600→1550→1500→1450；前任注释、韧性短抬、海禁重收、侧向连接断裂。全靠拖轴、切图、标红推进。",
+      "scene_type": "action",
+      "purpose": "执行灵魂评估",
+      "length_hint": "900-2200 字",
+      "focus": "前世记忆、技能树、性格倾向被逐层读取，插入少量关键记忆切片。",
       "constraint_check": "是"
     },
     {
       "scene_number": 3,
-      "scene_type": "observation_from_above",
-      "purpose": "耦合度悖论出现",
-      "length_hint": "1900-2600字",
-      "focus": "耦合度曲线不降反升。席德盯着那条线，翻帮助文档，确认外部输入减少会强制系统内部收紧，但收紧本身让核心节点更脆。",
-      "constraint_check": "是"
-    },
-    {
-      "scene_number": 4,
       "scene_type": "dialogue",
-      "purpose": "林确认'对了一半'并升级问题层级",
-      "length_hint": "2600-3300字",
-      "focus": "席德汇报：海禁是主动关掉减压阀。林认可半步，但指出这还只是事件层，然后把时间轴拉到极远古。",
+      "purpose": "完成岗位分配并留下悬念",
+      "length_hint": "2200-3200 字",
+      "focus": "考官只问最少的问题，最终打印出岗位与去向。",
       "constraint_check": "是"
     }
   ],
   "information_asymmetry": [
     {
-      "who_knows": "林",
+      "who_knows": "录用司考官",
       "who_doesnt": "席德",
-      "what": "为什么那扇门'必然会关'，而不是谁一时脑热把门关了",
-      "tension_effect": "席德找到了事件层答案，但还没碰到结构层。"
+      "what": "为什么是中华局，为什么他会被判定为适配‘文明干预’而不是别的司局",
+      "tension_effect": "席德只能从流程设计反推他们的标准。"
     }
   ],
   "sensory_focus": {
-    "primary": "多窗口工作区的压迫感：主脉视图、耦合度视图、历史注释窗口同时开着。",
-    "secondary": "前任手工注释的字体颜色和系统默认不一样，像死掉的人留下的工作残影。",
-    "tactile": "极远古时间轴越往左越稀薄，背景颜色也跟着变深。"
+    "primary": "光膜扫过时没有疼痛，只有一层一层的数据冷意。",
+    "secondary": "终端上跳出的标签像工单字段，不像命运判词。",
+    "tactile": "徽章从分配台里滑出来，边缘还带着一点金属温度。"
   },
   "dialogue_tension": {
-    "core_confrontation": "席德提交一个逻辑完整的判断，林只回一句：你找对了一半。",
-    "subtext": "林不否认成果，但立刻把门槛往上提。",
+    "core_confrontation": "席德想知道自己为什么被选中，考官只给结果，不给解释。",
+    "subtext": "在这里，人先被归档，再谈身份。",
     "bystander_reactions": []
   },
   "character_notes": {
     "席德": {
-      "current_state": "排查状态。已经不满足于知道1793出了问题，而要找第一根错位参数。",
-      "voice_reminder": "全程用debug、结构、参数、耦合这套脑回路看历史。",
-      "goal_this_chapter": "锁定第一个不可逆变化节点。"
+      "current_state": "被迫接受自己已经进入新的制度环境。",
+      "voice_reminder": "从流程中找逻辑，而不是从话里找安慰。",
+      "goal_this_chapter": "搞清自己会被扔到哪里。"
     },
-    "林": {
-      "current_state": "看着席德把问题从'大事记'推进到'结构排查'。",
-      "voice_reminder": "出现得少，但每次都把层级抬高半层。",
-      "goal_this_chapter": "确认席德已经具备继续往深处看的资格。"
+    "考官": {
+      "current_state": "高强度重复劳动的熟手。",
+      "voice_reminder": "每句话都能直接录进系统。",
+      "goal_this_chapter": "完成席德的评估和分发。"
     }
   },
   "foreshadowing": {
     "plant": [
-      "1431和1436将成为明初线的关键入口。",
-      "林的'一半'预告后面还有一个更硬的地理底盘层。"
+      "席德适配的是‘文明干预’，意味着后续不只是观察。",
+      "林会成为席德在中华局的第一道门。"
     ],
-    "payoff": [
-      "ch2提出'前任都打错方向'，这章第一次指出到底错在哪里。"
+    "payoff": []
+  },
+  "title": "面试",
+  "min_word_count": 3000,
+  "max_word_count": 4000,
+  "density_requirements": {
+    "chapter_title": "面试",
+    "target_word_count": 3200,
+    "min_word_count": 3000,
+    "max_word_count": 4000,
+    "minimum_scene_count": 3,
+    "required_micro_layers_per_scene": 3,
+    "minimum_scene_layers": [
+      "动作推进",
+      "物件或环境承托",
+      "人物反应、对话空拍或流程阻碍"
+    ],
+    "expansion_policy": "删解释句不等于删内容。优先补动作、物件、流程、反应层，不用结论句凑字数。",
+    "short_paragraph_guardrail": "避免整章被过多10-30字碎段打散，信息段后要有承托动作或物件。"
+  },
+  "expansion_targets": [
+    "每个场景至少补一层可见承托物，不要只剩结论。",
+    "信息段后必须跟动作、视线、纸张、屏幕、权限、日志或对话空拍中的至少一种。",
+    "场景切换要写桥，角色判断要落在具体操作或身体反应上。"
+  ],
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到‘不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到‘换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到‘他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "‘不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
     ]
   }
 }

@@ -1,147 +1,195 @@
-﻿{
+{
   "novel_id": "wenming_zhilun_001",
   "chapter_number": 2,
-  "chapter_title": "工位",
-  "target_word_count": 3400,
-  "target_tension": 5,
+  "chapter_title": "光脉",
+  "target_word_count": 3200,
+  "target_tension": 6,
   "bridge_contract": {
     "required": true,
-    "previous_hook": "文明树亮了意味着他被收进了那个系统。下章他在神界工位上醒来。",
-    "summary_hook": "席德最后看到的漩涡图标意味着什么？他是真的死了，还是被拖进了另一个系统？",
+    "previous_hook": "文明树亮了起来。",
+    "summary_hook": "黑屏后，席德会在一个由光构成的陌生空间醒来。",
     "opening_questions": [
-      "黑屏结束后，席德最先恢复的是哪一种感知？",
-      "他是怎么确认自己不在宴会厅，而已经落在神界工位上的？",
-      "UI吐槽要放在承接之后，不能抢掉本章的第一落点。"
+      "黑屏结束后，席德先恢复的是哪一种感知？",
+      "他怎么判断眼前不是游戏 bug 画面？",
+      "有人出声解释前，七条光脉要先以原始冲击感出现。"
     ],
-    "enforcement_note": "前120-180字必须先把上一章黑屏和苏醒动作接住，再落到工位与屏幕。第一句不能直接是UI评论。"
+    "enforcement_note": "前 180 字先承接黑屏后的苏醒，再落到光线、空间和呼吸般的流动感。"
   },
   "novel_constraints": {
     "genre": "divine_workplace_civilization",
     "scene_hard_constraints": [
-      "席德本人永远在神界，不物理进入人间",
-      "全章主要发生在中华文明局三楼工位区",
-      "林的信息交接必须短、冷、够用，不做入职培训式解释"
+      "全章发生在神界接引区与光脉观测走廊",
+      "席德仍然没有正式入职，没有自己的工位",
+      "七条光脉先以感官奇观出现，再被命名"
     ],
     "character_voice_reminders": {
-      "席德": "先用动作确认环境，再暴露职业病。情绪出口是点击、拖轴、标红，不是解释自己在想什么。",
-      "林": "像说一条工单状态。纠正数据、交代前任、扔任务，讲完就走。"
+      "席德": "先判断这是渲染问题还是系统界面，再被现实反过来压住。",
+      "接引员": "语气像行政人员，说事实，不安慰，不解释神学。"
     },
     "ai_trace_avoid": [
-      "不要用'不知过了多久'做过渡",
-      "不要让第一段直接变成UI段子",
-      "林说完'消弭了'之后，不写席德的大段反应，最多一个停顿或动作"
+      "不要把七条光脉一上来写成百科介绍",
+      "不要让席德马上接受自己死了，他会先找交互逻辑",
+      "不要写神圣庄严，用冷静、发光、流动、制度感取代"
     ]
   },
   "narrative_rhythm": {
-    "position": "opening_after_death",
-    "recent_tensions": [7],
-    "reasoning": "ch1是死亡黑屏，ch2必须先完成一次硬切场承接，然后才进入神界职场和仪表盘分析。前半是加载与识别，后半才是智识快感。"
+    "position": "first_contact",
+    "recent_tensions": [
+      7
+    ],
+    "reasoning": "本章的核心是从死亡余波切进神界真实物理感，再把‘七条文明光谱’这件事砸到席德眼前。"
   },
   "opening": {
     "style": "action",
-    "hook": "黑屏没有维持太久，席德先看见的是一块悬在桌面上的发光平面，然后才意识到自己已经坐着了。",
-    "first_sentence_hint": "先承接黑屏后的第一次苏醒，再让职业病接管。UI评论必须放到第二拍。"
+    "hook": "黑没有维持太久，席德先看见的是一根会呼吸的光线。",
+    "first_sentence_hint": "从黑屏后的第一根光线开始，不直接写全景。"
   },
   "shuangdian_nodes": [
     {
-      "position_hint": "前400字",
+      "position_hint": "前 700 字",
       "type": "bureaucratic_irony",
-      "description": "席德刚从死亡黑屏里醒过来，第一件正经事不是恐慌，是确认这套界面的点击区域偏了三个像素。",
+      "description": "席德第一反应不是‘我死了’，而是怀疑这是什么丑到失真的测试界面。",
       "intensity": 4
     },
     {
-      "position_hint": "900-1700字",
+      "position_hint": "中段 1200-1800 字",
       "type": "systems_insight",
-      "description": "1840年断崖和七条内部耦合线一起露出来。席德不是先看战争，而是先看结构，立刻意识到前任全在打症状。",
+      "description": "七条文明主脉同时进入视野，席德第一次意识到自己做的文明树只是儿童版。",
       "intensity": 7
     },
     {
-      "position_hint": "1900-2800字",
-      "type": "designer_reads_structure",
-      "description": "意义系统崩溃比断崖晚两年。席德由此判断真正崩的是叙事承载，不是战败当天本身。",
+      "position_hint": "结尾前 500 字",
+      "type": "civilization_paradox",
+      "description": "最粗的那条中华脉里有一层暗纹，像伤疤，也像裂缝。",
       "intensity": 8
     }
   ],
   "dopamine_cycle": {
-    "suppress": "刚从黑屏里醒来，没有人接待，没有说明文档，眼前还是一套委员会审美做出来的丑界面。",
-    "explosion": "时间轴一拉到1840，断崖和耦合线问题同时暴露；席德迅速看穿8792次干预为什么全白费。",
-    "harvest": "林扔来《裂缝》和120额度，任务真正启动：1793不是起点，只是最后的窗口。"
+    "suppress": "他刚死，还没搞清自己在哪，连重力和边界都不稳定。",
+    "explosion": "七条光脉露出全貌，接引员告诉他这不是景观，是文明本身。",
+    "harvest": "席德盯住中华脉里的暗纹。真正的问题还没开始问，录用司已经在等。"
   },
   "cliffhanger": {
-    "type": "discovery",
-    "content": "林把一份《裂缝》档案扔过来：在你碰1793年之前，先搞清楚这条裂缝是从哪里来的。",
-    "scene_location": "中华文明局三楼工位",
-    "next_chapter_hook": "席德不会先碰1793，他会先倒查这条裂缝的根因。"
+    "type": "command",
+    "content": "接引员说：别看太久。录用司在等你。",
+    "scene_location": "神界接引走廊尽头",
+    "next_chapter_hook": "第 3 章进入录用司，做灵魂评估和分配。"
   },
   "scene_plan": [
     {
       "scene_number": 1,
       "scene_type": "divine_realm_interior",
-      "purpose": "承接ch1黑屏，完成工位苏醒",
-      "length_hint": "0-700字",
-      "focus": "黑屏、漩涡残像、睁眼、确认坐姿和屏幕存在。先写他怎么从宴会厅死局过桥到神界工位，再写第一眼看出界面丑得专业。",
+      "purpose": "承接死亡黑屏，建立神界光感",
+      "length_hint": "0-900 字",
+      "focus": "第一根光线、失重感、边界感缺失、席德用设计师脑回路找交互逻辑。",
       "constraint_check": "是"
     },
     {
       "scene_number": 2,
       "scene_type": "observation_from_above",
-      "purpose": "仪表盘首轮读取，锁定1840断崖",
-      "length_hint": "700-1900字",
-      "focus": "UI细节、时间轴、1840断崖、七条黑色耦合线、7147次无效干预。席德的动作是拖轴、点记录、翻列，不是站着发呆。",
+      "purpose": "七条光脉第一次进入视野",
+      "length_hint": "900-2100 字",
+      "focus": "空间被拉开，七条巨大的光谱像活着的河流一样展开。",
       "constraint_check": "是"
     },
     {
       "scene_number": 3,
       "scene_type": "dialogue",
-      "purpose": "林纠错、交接任务、留下前任阴影",
-      "length_hint": "1900-2900字",
-      "focus": "林不知道什么时候站在背后，纠正7147其实是8792，说明前任压缩过数据，随后用最短的话交代'消弭了'、120额度、1793窗口。",
-      "constraint_check": "是"
-    },
-    {
-      "scene_number": 4,
-      "scene_type": "observation_from_above",
-      "purpose": "把钩子从1793再往左拉，形成ch3入口",
-      "length_hint": "2900-3400字",
-      "focus": "席德翻开《裂缝》，看到1793峰值，再从1793往左追，意识到真正要查的是裂缝怎么长出来。",
+      "purpose": "接引员最小解释和入职引导",
+      "length_hint": "2100-3200 字",
+      "focus": "‘光脉’、‘七条文明光谱’、‘录用司’三个关键词必须落地，但不把全部设定说完。",
       "constraint_check": "是"
     }
   ],
   "information_asymmetry": [
     {
-      "who_knows": "林",
+      "who_knows": "接引员",
       "who_doesnt": "席德",
-      "what": "前任到底做过什么、为什么会压缩记录、1793为什么只是窗口不是起点",
-      "tension_effect": "林给的是最小可执行信息，不给解释。"
+      "what": "为什么席德会被带来，为什么中华脉会有暗纹，录用司将把他分到哪里",
+      "tension_effect": "席德还在抬头看光，流程已经替他往前走了。"
     }
   ],
   "sensory_focus": {
-    "primary": "从黑屏恢复时的第一感：视野先亮、身体后跟上，工位材质不冷不热，像忘了温度的石头。",
-    "secondary": "仪表盘的委员会式丑法：渐变过多、字体混用、点击区域偏三像素。",
-    "tactile": "林把档案扔到桌上，纸在桌面上滑了一下才停到席德手边。"
+    "primary": "光线不是静止的，会收缩、膨胀、像呼吸一样起伏。",
+    "secondary": "空间没有顶和底，只有不同色温的光在远处交汇。",
+    "tactile": "席德伸手时感觉不到玻璃或空气的阻力，却能感觉到光线擦过指节。"
   },
   "dialogue_tension": {
-    "core_confrontation": "席德 vs 林：一个在找答案，一个只给足够执行的事实",
-    "subtext": "林不是老师，只是把工位、前任和任务一次性交给了新人。",
+    "core_confrontation": "席德想知道自己死没死，接引员只肯用流程语言回答。",
+    "subtext": "对神界来说，死亡是一个岗位转换动作。",
     "bystander_reactions": []
   },
   "character_notes": {
     "席德": {
-      "current_state": "刚从死亡黑屏里被拽到神界，生理上的陌生感还没完全过去，但职业病先接管了。",
-      "voice_reminder": "先确认环境，再找界面漏洞，再读结构数据。",
-      "goal_this_chapter": "搞清楚自己在哪、这套系统看什么、当前任务是什么。"
+      "current_state": "刚从死亡切到未知系统，强行维持理性。",
+      "voice_reminder": "先找 bug，再承认现实。",
+      "goal_this_chapter": "搞清眼前这些光到底是什么。"
     },
-    "林": {
-      "current_state": "早就知道新人会在什么地方卡住，所以直接出现在最关键的节点上。",
-      "voice_reminder": "不安慰，不多说，不解释神界常识。",
-      "goal_this_chapter": "把席德推到真正的问题前面。"
+    "接引员": {
+      "current_state": "普通行政流程执行人。",
+      "voice_reminder": "像带新人去办入职，不像接引亡魂。",
+      "goal_this_chapter": "把席德送进录用司。"
     }
   },
   "foreshadowing": {
     "plant": [
-      "前任压缩记录，说明他不是单纯失败，而是有意识地藏过东西。",
-      "意义系统崩溃晚于断崖两年，这会成为后续所有干预判断的底层线索。"
+      "中华脉暗纹将贯穿前期所有判断。",
+      "神界说的是文明，不是神明。"
     ],
     "payoff": []
+  },
+  "title": "光脉",
+  "min_word_count": 3000,
+  "max_word_count": 4000,
+  "density_requirements": {
+    "chapter_title": "光脉",
+    "target_word_count": 3200,
+    "min_word_count": 3000,
+    "max_word_count": 4000,
+    "minimum_scene_count": 3,
+    "required_micro_layers_per_scene": 3,
+    "minimum_scene_layers": [
+      "动作推进",
+      "物件或环境承托",
+      "人物反应、对话空拍或流程阻碍"
+    ],
+    "expansion_policy": "删解释句不等于删内容。优先补动作、物件、流程、反应层，不用结论句凑字数。",
+    "short_paragraph_guardrail": "避免整章被过多10-30字碎段打散，信息段后要有承托动作或物件。"
+  },
+  "expansion_targets": [
+    "每个场景至少补一层可见承托物，不要只剩结论。",
+    "信息段后必须跟动作、视线、纸张、屏幕、权限、日志或对话空拍中的至少一种。",
+    "场景切换要写桥，角色判断要落在具体操作或身体反应上。"
+  ],
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到‘不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到‘换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到‘他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "‘不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
+    ]
   }
 }

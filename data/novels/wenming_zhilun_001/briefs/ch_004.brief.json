@@ -1,109 +1,105 @@
-﻿{
+{
   "novel_id": "wenming_zhilun_001",
   "chapter_number": 4,
-  "chapter_title": "硬底盘",
-  "target_word_count": 3300,
-  "target_tension": 6,
+  "chapter_title": "新人报到",
+  "target_word_count": 3200,
+  "target_tension": 5,
   "bridge_contract": {
     "required": true,
-    "previous_hook": "从这里开始看。",
-    "summary_hook": "林为什么把时间轴直接压到极远古？那扇门的结构必然性到底长在哪？",
+    "previous_hook": "三楼，找林。",
+    "summary_hook": "席德拿着徽章进入中华局三楼，见到直属上级林。",
     "opening_questions": [
-      "极远古视图是怎么从ch3最后一个动作直接展开的？",
-      "第一段必须先写视图切换，不要先写结论。",
-      "林给条件，席德自己推，开头就要把这个关系立住。"
+      "三楼第一眼是什么气味、什么光线、什么办公状态？",
+      "林第一次出现时要像已经在这里工作很多年的人。",
+      "先给工位和权限，再扔档案，不要上来大段介绍背景。"
     ],
-    "enforcement_note": "前150字先承接时间轴被拉到极远古的动作，写新视图的尺度感和陌生感，再进入三条工程约束。"
+    "enforcement_note": "前 180 字先写三楼工作区，再落到林出现。"
   },
   "novel_constraints": {
     "genre": "divine_workplace_civilization",
     "scene_hard_constraints": [
-      "全章发生在神界观察视图与工作区",
-      "人间画面只能以神界俯视视角出现",
-      "触探只允许轻描淡写地首次提到，不能在本章真正使用"
+      "全章发生在中华局三楼工作区",
+      "林是直属上级，必须冷、短、像老油条",
+      "本章只做报到，不进入正式历史任务"
     ],
     "character_voice_reminders": {
-      "席德": "这章要像他在现场推导，不像听老师讲课。结论最好由席德补完。",
-      "林": "多给条件，少给总结。唯一明显的情绪变化留在悖论被席德指出的时候。"
+      "席德": "像新人进一间运行多年的老系统，先观察秩序，再试按钮。",
+      "林": "少说一半，能用动作解决的绝不用解释解决。"
     },
     "ai_trace_avoid": [
-      "不要把三条工程约束写成说明文堆砌",
-      "悖论发现不要用顿悟式词汇",
-      "触探的提及只当工具介绍，不当高潮"
+      "不要写热情欢迎氛围",
+      "不要让林像导师讲课，他只是交接工作",
+      "不要让席德立刻懂完一切，重点是他被扔进一个已在运转的地方"
     ]
   },
   "narrative_rhythm": {
-    "position": "framework_building",
-    "recent_tensions": [6, 6],
-    "reasoning": "这章是第一次真正建立中华文明底层框架。前半是尺度震荡，后半是逻辑链成形，再在悖论处突然停住。"
+    "position": "arrival",
+    "recent_tensions": [
+      7,
+      6,
+      6
+    ],
+    "reasoning": "本章 tension 不靠危险，而靠陌生制度和冷启动。节奏要干净、短、带一点办公室压迫感。"
   },
   "opening": {
-    "style": "action",
-    "hook": "林把时间轴继续往左压，朝代标注一块块熄掉，最后屏幕上只剩下一条浑浊的河和几十个小得几乎看不见的人。",
-    "first_sentence_hint": "从视图切换开始，不要直接写'中华文明的秩序偏好'这类结论句。"
+    "style": "observation",
+    "hook": "中华局三楼没有欢迎新人，只有一排正在工作的屏幕。",
+    "first_sentence_hint": "从工作区状态切入，不从席德感想切入。"
   },
   "shuangdian_nodes": [
     {
-      "position_hint": "前700字",
-      "type": "systems_insight",
-      "description": "黄河、水利、协作、权威，这不是文化偏好，而是生存工程给出来的硬约束。",
+      "position_hint": "前 600 字",
+      "type": "bureaucratic_irony",
+      "description": "席德死后第一份正式工作，没有 HR，没有欢迎邮件，只有一枚徽章和一层正在转的工位。",
+      "intensity": 4
+    },
+    {
+      "position_hint": "中段 1200-1800 字",
+      "type": "designer_reads_structure",
+      "description": "席德从权限树、灰掉的按钮和空着的工位看出这里刚失去过人。",
       "intensity": 6
     },
     {
-      "position_hint": "1200-2000字",
-      "type": "designer_reads_structure",
-      "description": "席德第一次把链条亲手敲进笔记：硬条件→治水→协作→权威→秩序叙事→路径锁定。",
+      "position_hint": "结尾前 400 字",
+      "type": "systems_insight",
+      "description": "林没有先讲任务，而是让席德先去看七脉。先知道自己在给什么东西打工。",
       "intensity": 7
-    },
-    {
-      "position_hint": "2000-2800字",
-      "type": "civilization_paradox",
-      "description": "最懂冗余的人为什么会选择关门？框架刚建好，裂缝立刻出现。",
-      "intensity": 8
     }
   ],
   "dopamine_cycle": {
-    "suppress": "远古视图几乎没有标签，没有朝代，没有结论，只有土地和河流。",
-    "explosion": "三条工程约束被席德一条条补完，中华文明的'硬底盘'终于长出可描述的骨架。",
-    "harvest": "框架刚搭起来，冗余悖论就把它戳穿了一个洞，并顺手引出触探。"
+    "suppress": "新人进组，没有培训包，连工位都是别人用剩的节奏。",
+    "explosion": "林一句话开权限，一摞档案砸下来，席德第一次摸到中华局的工作方式。",
+    "harvest": "林把真正的第一课留到明天，看七脉。"
   },
   "cliffhanger": {
-    "type": "question",
-    "content": "席德问：明初海禁到底是谁做的决定？林说：那是你要亲眼去看的，下次。",
-    "scene_location": "神界观察室",
-    "next_chapter_hook": "ch5先学规则，ch6才第一次真用触探。"
+    "type": "appointment",
+    "content": "林临走前只留下一句：明早跟我上去，先看七脉。",
+    "scene_location": "中华局三楼工作区",
+    "next_chapter_hook": "第 5 章看神界全貌和七条文明主脉。"
   },
   "scene_plan": [
     {
       "scene_number": 1,
-      "scene_type": "observation_from_above",
-      "purpose": "承接极远古视图，建立尺度感",
-      "length_hint": "0-800字",
-      "focus": "朝代标签熄掉、视角拉高、黄河与几十个人同时出现，席德先看见'太小'，再意识到'这就是起点'。",
+      "scene_type": "divine_realm_interior",
+      "purpose": "建立中华局三楼的办公气质",
+      "length_hint": "0-900 字",
+      "focus": "灯光、屏幕、空工位、档案柜，让席德先看见这里是夜班运维感。",
       "constraint_check": "是"
     },
     {
       "scene_number": 2,
       "scene_type": "dialogue",
-      "purpose": "三条工程约束的推导",
-      "length_hint": "800-2000字",
-      "focus": "林只给条件：洪枯极端、水利协作、权威需求；席德负责把链条补完并写进笔记。",
+      "purpose": "林出场，完成最小交接",
+      "length_hint": "900-2100 字",
+      "focus": "林开权限、扔档案、指工位、交代‘自己看，有不懂的先查规则书’。",
       "constraint_check": "是"
     },
     {
       "scene_number": 3,
-      "scene_type": "dialogue",
-      "purpose": "路径依赖与冗余悖论",
-      "length_hint": "2000-2800字",
-      "focus": "席德提出路径依赖，再自己撞上冗余悖论。林第一次停顿，然后给出'忘了黄河，只记得天命'。",
-      "constraint_check": "是"
-    },
-    {
-      "scene_number": 4,
-      "scene_type": "dialogue",
-      "purpose": "触探初次亮相，挂到明初线",
-      "length_hint": "2800-3300字",
-      "focus": "林顺口提触探的性质、代价和用途，不展开规则，只把'亲眼去看'挂到下一章。",
+      "scene_type": "divine_realm_interior",
+      "purpose": "席德第一次独自面对中华局工作界面",
+      "length_hint": "2100-3200 字",
+      "focus": "权限树、灰掉的模块、空工位的痕迹、席德对这里刚死过人的判断。结尾由林再补一句‘明早看七脉’。",
       "constraint_check": "是"
     }
   ],
@@ -111,39 +107,91 @@
     {
       "who_knows": "林",
       "who_doesnt": "席德",
-      "what": "为什么这套工程文明最后会忘记自己的工程起点",
-      "tension_effect": "林给了半句答案，但更大的问题被留到明初线。"
+      "what": "这个工位前一个人出了什么事，中华局现在到底在什么状态",
+      "tension_effect": "林只给席德最低可运行信息，其余都让他自己看。"
     }
   ],
   "sensory_focus": {
-    "primary": "俯视视图的冷白光和没有阴影方向的陌生感。",
-    "secondary": "黄棕色土地、浑浊河道、几乎缩成点的人。",
-    "tactile": "席德在工作区新开笔记窗口，一行行打出自己的链条。"
+    "primary": "三楼灯光偏冷，屏幕一直亮着，像没有下班这个概念。",
+    "secondary": "档案砸到桌上的声音要硬，像正式交工。",
+    "tactile": "新权限打开时，原本灰掉的按钮一排排亮起来。"
   },
   "dialogue_tension": {
-    "core_confrontation": "席德提出悖论，林只承认前半，不给完整答案。",
-    "subtext": "席德第一次不只是接收信息，而是反过来把林给的框架掀出裂缝。",
+    "core_confrontation": "席德想多问，林只给最短可执行答案。",
+    "subtext": "在中华局，活下来比被讲明白更重要。",
     "bystander_reactions": []
   },
   "character_notes": {
     "席德": {
-      "current_state": "已经不满足于找节点，开始建立整条文明的硬约束模型。",
-      "voice_reminder": "让他自己接话、命名、写链条。",
-      "goal_this_chapter": "搞清楚这条光脉的骨头是怎么长成的。"
+      "current_state": "刚正式落到中华局的工作面。",
+      "voice_reminder": "多看界面和痕迹，少自我说明。",
+      "goal_this_chapter": "搞清自己的工位、权限和直属上级。"
     },
     "林": {
-      "current_state": "第一次认真充当引导者。",
-      "voice_reminder": "出现微小停顿即可，不要变成热心导师。",
-      "goal_this_chapter": "让席德真正摸到中华文明的硬底盘。"
+      "current_state": "资深操作员，已经懒得走完整套入职话术。",
+      "voice_reminder": "‘自己看。’‘先查规则书。’这种短句要多。",
+      "goal_this_chapter": "把席德塞进流程里。"
     }
   },
   "foreshadowing": {
     "plant": [
-      "触探作为工具的存在和代价。",
-      "明初海禁将不是简单的人物选择，而是结构与人物共同完成的决定。"
+      "工位前一个人的消失痕迹。",
+      "七脉会把席德对神界的理解整个翻一面。"
     ],
-    "payoff": [
-      "ch3提到'结构层还没到'，这章第一次真正抵达结构层。"
+    "payoff": []
+  },
+  "title": "新人报到",
+  "min_word_count": 3000,
+  "max_word_count": 4000,
+  "density_requirements": {
+    "chapter_title": "新人报到",
+    "target_word_count": 3200,
+    "min_word_count": 3000,
+    "max_word_count": 4000,
+    "minimum_scene_count": 3,
+    "required_micro_layers_per_scene": 3,
+    "minimum_scene_layers": [
+      "动作推进",
+      "物件或环境承托",
+      "人物反应、对话空拍或流程阻碍"
+    ],
+    "expansion_policy": "删解释句不等于删内容。优先补动作、物件、流程、反应层，不用结论句凑字数。",
+    "short_paragraph_guardrail": "避免整章被过多10-30字碎段打散，信息段后要有承托动作或物件。"
+  },
+  "expansion_targets": [
+    "每个场景至少补一层可见承托物，不要只剩结论。",
+    "信息段后必须跟动作、视线、纸张、屏幕、权限、日志或对话空拍中的至少一种。",
+    "场景切换要写桥，角色判断要落在具体操作或身体反应上。"
+  ],
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到‘不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到‘换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到‘他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "‘不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
     ]
   }
 }

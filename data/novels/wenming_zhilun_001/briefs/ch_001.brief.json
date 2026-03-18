@@ -2,142 +2,207 @@
   "novel_id": "wenming_zhilun_001",
   "chapter_number": 1,
   "chapter_title": "最后一局",
-  "target_word_count": 2800,
+  "target_word_count": 3000,
   "target_tension": 7,
-
+  "bridge_contract": {
+    "required": false,
+    "note": "开篇章，无需承接上章。前 200 字内必须同时给出席德正在演示和身体开始失灵这两个信息点。"
+  },
   "novel_constraints": {
     "genre": "divine_workplace_civilization",
     "scene_hard_constraints": [
-      "第一章例外：席德在人间公司年会，这是死亡前的最后场景",
-      "死亡体验必须用系统/游戏语言描述，不用悲壮或恐惧词汇",
-      "神秘VP知道代码注释里的生造词——不要解释这件事，只让读者感到奇怪"
+      "第一章是唯一发生在人间公司的章节",
+      "席德到章末为止仍不知道神界存在",
+      "死亡体验必须用系统失灵和感官掉线来写，不写悲壮抒情",
+      "神秘 VP 知道席德只写在代码注释里的词，但不解释原因"
     ],
     "character_voice_reminders": {
-      "席德": "职业病压过生存本能：手麻了但继续讲。幽默来自处境荒诞，不来自自嘲旁白。用游戏系统词汇描述感官失联。",
-      "神秘VP": "接话接得太准，用了席德只在代码注释里用的生造词。不解释自己是谁，看了眼手表。"
+      "席德": "职业病压过生理警报。右手麻了也先想把演示讲完。",
+      "神秘VP": "接话精准，像提前看过源代码。不多说，只给刚好够把席德钉住的话。"
     },
     "ai_trace_avoid": [
-      "不写席德'感到恐惧'，用感官一个一个失联来呈现",
-      "死亡不要写得悲壮——就是程序中断",
-      "段尾不写总结句"
+      "不要写‘席德很害怕’，用触觉、视觉、听觉逐个失联呈现",
+      "不要给死亡加总结句",
+      "不要让台下所有人突然注意到异常，大部分人根本没看懂发生了什么"
     ]
   },
-
   "narrative_rhythm": {
     "position": "opening",
     "recent_tensions": [],
-    "reasoning": "全书开篇。从5起步（演示正在进行），随感官失联逐步升到8，文明树亮起然后黑屏。"
+    "reasoning": "从普通年会演示起步，随着神秘 VP 接话和感官掉线一路抬高，到文明树亮起时收在最高点。"
   },
-
   "opening": {
     "style": "action",
-    "hook": "右手发麻的时候席德正在指着骑兵图标讲AI走位逻辑",
-    "first_sentence_hint": "第一句直接：右手发麻+他在干什么。不要任何场景铺垫。"
+    "hook": "右手发麻的时候席德正在指着骑兵图标讲 AI 走位逻辑。",
+    "first_sentence_hint": "第一句同时给动作和异常，不做宴会厅铺垫。"
   },
-
   "shuangdian_nodes": [
     {
-      "position_hint": "前500字",
+      "position_hint": "前 600 字",
       "type": "bureaucratic_irony",
-      "description": "两年半十七万行代码，台下Lisa划手机，老赵打哈欠，VP数像素点。他继续讲，因为这是今年唯一能拿出手的东西。",
+      "description": "席德把两年半、十七万行代码压成二十页 PPT，台下却有人划手机、有人打哈欠。",
       "intensity": 5
     },
     {
-      "position_hint": "中段1000-1500字",
+      "position_hint": "中段 1200 字左右",
       "type": "designer_reads_structure",
-      "description": "神秘VP用'腐败熵值'接话——这个词是席德自己在代码注释里生造的，没有公开过。席德第一次真的停下来看这个人。",
+      "description": "神秘 VP 用‘腐败熵值’接话。这个词只在席德代码注释里出现过。",
       "intensity": 7
     },
     {
-      "position_hint": "结尾前300字",
+      "position_hint": "结尾前 500 字",
       "type": "systems_insight",
-      "description": "死亡体验被席德用游戏系统语言描述：触觉失联（木头只有'硬'）→视觉收缩（像显像管关机）→听觉延迟（说完才听到自己说的）。不是痛苦，是参数在逐个归零。",
+      "description": "死亡被席德感知成参数逐项归零：触觉只剩硬，视野开始收边，声音出现延迟。",
       "intensity": 8
     }
   ],
-
   "dopamine_cycle": {
-    "suppress": "台下没人在听，翻页笔失灵，右手发麻。他继续讲是因为没有其他选择。",
-    "explosion": "神秘VP用代码注释里的生造词接话——这打破了所有认知。这人一直在看他的东西。",
-    "harvest": "文明树亮了起来，意识熄灭——他的东西某种意义上真的运行了，只不过不是在这个层面。"
+    "suppress": "演示没人真正在意，右手发麻，翻页笔失灵。席德还得硬撑着讲下去。",
+    "explosion": "神秘 VP 准确说出注释里的私有词，打破所有现实边界。",
+    "harvest": "文明树亮了起来。席德讲了一辈子‘系统上线’，结果真有东西在他死前启动了。"
   },
-
   "cliffhanger": {
     "type": "reveal",
-    "content": "意识熄灭前，投影幕布上的文明树亮了起来。",
-    "scene_location": "宴会厅，席德倒下的瞬间",
-    "next_chapter_hook": "文明树亮了意味着他被收进了那个系统。下章他在神界工位上醒来。"
+    "content": "意识熄灭前，投影上的文明树从静态示意图变成了真正发光生长的东西。",
+    "scene_location": "公司年会宴会厅",
+    "next_chapter_hook": "黑屏之后，席德会在一片由光构成的地方醒来。"
   },
-
   "scene_plan": [
     {
       "scene_number": 1,
       "scene_type": "action",
-      "purpose": "建立席德基调：职业病压过一切，包括死亡预警",
-      "length_hint": "0-700字",
-      "focus": "演示内容+右手发麻+台下冷漠。重点是这两件事同时进行，他选演示优先。",
-      "constraint_check": "是（第一章人间例外）"
+      "purpose": "建立席德的职业病和此刻的荒诞处境",
+      "length_hint": "0-900 字",
+      "focus": "演示、手麻、翻页笔失灵、台下冷漠。重点是他仍然优先讲完逻辑。",
+      "constraint_check": "是"
     },
     {
       "scene_number": 2,
       "scene_type": "dialogue",
-      "purpose": "神秘VP悬念节点",
-      "length_hint": "700-1600字",
-      "focus": "VP用'腐败熵值'接话。席德问'你是？'，VP没答，看了眼手表。两人短暂数据对话，VP知道得太准。",
+      "purpose": "抛出神秘 VP 悬念",
+      "length_hint": "900-1900 字",
+      "focus": "VP 用席德的私有术语追问参数，还给出精确倒计时。",
       "constraint_check": "是"
     },
     {
       "scene_number": 3,
       "scene_type": "action",
-      "purpose": "死亡作为系统崩溃",
-      "length_hint": "1600-2800字",
-      "focus": "感官逐个失联，每步用游戏语言命名。木质讲台只有'硬'感觉不到凉→视野四角收缩→听觉延迟→文明树亮起→黑屏。",
+      "purpose": "把死亡写成系统中断，并落到文明树亮起",
+      "length_hint": "1900-3000 字",
+      "focus": "感官依次掉线，文明树开始自行发光，最后彻底黑屏。",
       "constraint_check": "是"
     }
   ],
-
   "information_asymmetry": [
     {
       "who_knows": "神秘VP",
       "who_doesnt": "席德",
-      "what": "VP知道席德会死，知道他的代码，可能早就在等这一刻",
-      "tension_effect": "那个词是测试还是告别？"
+      "what": "他为什么会死，为什么会在这一刻被盯上，文明树为什么会响应",
+      "tension_effect": "VP 既像评审，又像来收人的。"
     }
   ],
-
   "sensory_focus": {
-    "primary": "触觉失联：木质讲台摸起来只有'硬'，感觉不到温度；拇指按翻页笔没有知觉",
-    "secondary": "视觉收缩：四角往中间收，像老式显像管电视关机那个瞬间",
-    "tactile": "听觉延迟：说了一句话，然后才听到自己刚才说的那句"
+    "primary": "讲台木头只剩‘硬’，拇指按翻页笔却没有知觉。",
+    "secondary": "视野四角往中间收，像老式显像管关机。",
+    "tactile": "声音出现延迟，说完一句话后才听见自己的尾音。"
   },
-
   "dialogue_tension": {
-    "core_confrontation": "席德vs神秘VP：VP用代码注释词接话",
-    "subtext": "席德在问'你是谁'，VP没有回答，但他的存在已经是答案",
-    "bystander_reactions": ["老赵：打哈欠，没注意到VP说了什么", "Lisa：还在划手机"]
+    "core_confrontation": "席德 vs 神秘 VP：一个在硬撑现实，一个像提前知道结局。",
+    "subtext": "席德在问‘你是谁’，VP 真正在说的是‘你该下线了’。",
+    "bystander_reactions": [
+      "Lisa 还在划手机",
+      "老赵只在意流程别拖太久"
+    ]
   },
-
   "character_notes": {
     "席德": {
-      "current_state": "职业病模式：演示优先于身体警报",
-      "voice_reminder": "用游戏/系统词汇描述死亡体验。不写他'意识到自己要死了'——写他注意到感官参数在逐个失效。",
-      "goal_this_chapter": "讲完PPT（他完成了大半）"
+      "current_state": "现代头部游戏公司首席策划，正处在项目汇报现场。",
+      "voice_reminder": "少内心，多动作和判断。",
+      "goal_this_chapter": "把演示讲完。"
+    },
+    "神秘VP": {
+      "current_state": "像普通管理层一样站在台下，却知道不该知道的东西。",
+      "voice_reminder": "不解释身份。每句话都像敲确认键。",
+      "goal_this_chapter": "把席德送进下一道流程。"
     }
   },
-
   "foreshadowing": {
     "plant": [
-      "神秘VP知道代码注释里的生造词——他是谁将在后续展开",
-      "文明树在死亡瞬间亮起——席德做的游戏和神界系统有某种共鸣"
+      "腐败熵值这个词背后有更高层的读取者。",
+      "文明树不是席德凭空想出来的，它和真实系统存在共振。"
     ],
     "payoff": []
   },
-
-  "hard_constraints_checklist": {
-    "scene_boundary_ok": true,
-    "character_voice_ok": true,
-    "no_ai_trace_patterns": true,
-    "cliffhanger_in_correct_location": true,
-    "notes": "第一章是全书唯一人间场景（入职前死亡），后续席德永远在神界"
-  }
+  "title": "最后一局",
+  "min_word_count": 3000,
+  "max_word_count": 4000,
+  "density_requirements": {
+    "chapter_title": "最后一局",
+    "target_word_count": 3000,
+    "min_word_count": 3000,
+    "max_word_count": 4000,
+    "minimum_scene_count": 3,
+    "required_micro_layers_per_scene": 3,
+    "minimum_scene_layers": [
+      "动作推进",
+      "物件或环境承托",
+      "人物反应、对话空拍或流程阻碍"
+    ],
+    "expansion_policy": "删解释句不等于删内容。优先补动作、物件、流程、反应层，不用结论句凑字数。",
+    "short_paragraph_guardrail": "避免整章被过多10-30字碎段打散，信息段后要有承托动作或物件。"
+  },
+  "expansion_targets": [
+    "每个场景至少补一层可见承托物，不要只剩结论。",
+    "信息段后必须跟动作、视线、纸张、屏幕、权限、日志或对话空拍中的至少一种。",
+    "场景切换要写桥，角色判断要落在具体操作或身体反应上。"
+  ],
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到‘不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到‘换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到‘他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "’不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
+    ],
+    "structural_rewrite_rules": [
+      "三项并列时，至少让一项在长度或句型上和其他项不同，或用动作/打断代替第三项",
+      "段落遇到’事实→解释→含义’三层满结构，把推导层换成动作、对话或物件阻碍",
+      "感官序列不写教科书顺序（触觉→视觉→听觉），只取最强两感，允许顺序颠倒",
+      "破折号后面如果是注释或定义，删掉整个破折号短语，前句独立收尾"
+    ]
+  },
+  "disorder_anchors": [
+    {
+      "anchor_type": "paragraph_length_break",
+      "scene_hint": "感官逐渐掉线的段落之后",
+      "instruction": "在最长的感官失联段落之后插入一个5-8字孤立短段，不是总结，是具体物件或残留触感"
+    },
+    {
+      "anchor_type": "unanswered_line",
+      "scene_hint": "席德问神秘VP’你是？’那一刻",
+      "instruction": "VP不直接回答，对话后不给填充段，直接切到VP看手表这个动作"
+    }
+  ]
 }

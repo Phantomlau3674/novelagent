@@ -1,109 +1,113 @@
-﻿{
+{
   "novel_id": "wenming_zhilun_001",
   "chapter_number": 5,
-  "chapter_title": "规则书",
-  "target_word_count": 3300,
+  "chapter_title": "七脉",
+  "target_word_count": 3400,
   "target_tension": 6,
   "bridge_contract": {
     "required": true,
-    "previous_hook": "亲眼去看——不是再看数据，是要用另一种方式。ch5学规则，ch6第一次触探。",
-    "summary_hook": "触探到底是什么，为什么会消耗额度，还为什么会被监察司看见？",
+    "previous_hook": "明早跟我上去，先看七脉。",
+    "summary_hook": "林带席德看神界全貌和七条文明主脉。",
     "opening_questions": [
-      "ch4最后写下的'触探——亲眼去看'，怎么落到本章的规则书上？",
-      "开头先写规则书的到手，不要直接从搞笑文档段子切入。",
-      "席德看规则书是为了下一章能用触探，不是单纯读设定。"
+      "从三楼到观测层的路怎么走，为什么有提升感？",
+      "七条主脉先做奇观冲击，再进入命名与判断。",
+      "本章结尾必须把席德落回工位，并顺进第 6 章规则书。"
     ],
-    "enforcement_note": "前150字先把'亲眼去看'转成一份必须先读完的规则书，再进入文档死循环和4.7异常。"
+    "enforcement_note": "前 200 字先承接跟林上去的动作，再打开观测层。"
   },
   "novel_constraints": {
     "genre": "divine_workplace_civilization",
     "scene_hard_constraints": [
-      "全章在神界",
-      "前三场围绕规则书和工位展开",
-      "最后一场在四楼林的工位，窗外可见神界外墙"
+      "全章主要发生在观测层与返回工位的过渡中",
+      "七脉是神界归并视图，可以与行政编制不完全一致",
+      "席德不能把这一层理解成神话景观，必须理解成文明数据中心"
     ],
     "character_voice_reminders": {
-      "席德": "像一个策划在读另一个策划写的规章，先找架构，再找异常。",
-      "林": "只给事实最小集合，最后一句必须干脆地把人赶去看明朝。"
+      "席德": "先被规模砸到，再迅速进入结构判断。",
+      "林": "像领新人看机房，不像讲宇宙真理。"
     },
     "ai_trace_avoid": [
-      "不要给规则书套'荒诞感'标签，让结构自己显荒诞",
-      "4.7用形式异常而不是情绪判断来发现",
-      "林解释日期空白后，不写大段感悟"
+      "不要把整章写成设定百科，要让席德在看、在问、在记",
+      "不要把七条主脉全部平均铺开，重点在中华脉的暗纹和整体理解反转",
+      "结尾不能停在观测层，必须回到工位和规则书"
     ]
   },
   "narrative_rhythm": {
-    "position": "tooling_up",
-    "recent_tensions": [6, 6],
-    "reasoning": "这章是动手前的上规矩。前半用文档死锁做荒诞喜感，后半靠4.7的形式异常把 tension 抬起来。"
+    "position": "orientation",
+    "recent_tensions": [
+      6,
+      6,
+      5
+    ],
+    "reasoning": "本章要把规模感、比较感和工作性质一次性建立起来。前半是视觉震荡，后半是认知翻面。"
   },
   "opening": {
     "style": "action",
-    "hook": "席德把笔记窗口里那行'触探——亲眼去看'还没关掉，工位上已经多了一本厚得离谱的《因果干预操作规范》。",
-    "first_sentence_hint": "先接住上一章留下的触探欲望，再让规则书把他按住。"
+    "hook": "林没解释去哪，只把席德的临时徽章往电梯口刷了一下。",
+    "first_sentence_hint": "从‘跟我上去’真正执行开始。"
   },
   "shuangdian_nodes": [
     {
-      "position_hint": "前700字",
-      "type": "bureaucratic_irony",
-      "description": "规则书告诉你先看附录，附录告诉你看专项说明，专项说明又要求你先读完规则书。典型文档内死锁。",
-      "intensity": 5
-    },
-    {
-      "position_hint": "1000-1800字",
+      "position_hint": "前 800 字",
       "type": "systems_insight",
-      "description": "KPI、额度体系、三倍超支利率同时落下来，席德第一次真正理解前任为什么会把自己砸没。",
-      "intensity": 6
+      "description": "观测层打开时，七条文明主脉同时铺开，席德第一次意识到神界的‘世界地图’是活的。",
+      "intensity": 7
     },
     {
-      "position_hint": "1800-2600字",
-      "type": "designer_reads_structure",
-      "description": "规则4.7不是内容异常，而是grammar异常：别的规则讲能做什么，只有它在讲什么理由不能用。",
+      "position_hint": "中段 1400-2200 字",
+      "type": "civilization_paradox",
+      "description": "中华脉最粗，却带着最明显的暗纹。强和有伤并存。",
       "intensity": 8
+    },
+    {
+      "position_hint": "结尾前 500 字",
+      "type": "bureaucratic_irony",
+      "description": "席德终于明白，神界不是管理神的，是管理文明运转数据的。看完七脉，回去先读规则书。",
+      "intensity": 7
     }
   ],
   "dopamine_cycle": {
-    "suppress": "想亲眼去看，却先被一本文档迷宫按在工位上。",
-    "explosion": "规则体系终于被席德读出底层逻辑，4.7的形式异常冒出来。",
-    "harvest": "林给出一个更早操作员的失败事实，然后一句'去看明朝'正式放行。"
+    "suppress": "席德刚入职，甚至连神界到底在做什么都还没完全摸清。",
+    "explosion": "七条主脉铺开，林一句句报出它们的状态，席德迅速把奇观翻译成结构判断。",
+    "harvest": "神界的本质被翻出来：不是神话，是文明数据中心。然后第 6 章规则书压上来。"
   },
   "cliffhanger": {
     "type": "command",
-    "content": "林把答案说完，只留一句：规则学完了。去看明朝。",
-    "scene_location": "四楼林的工位",
-    "next_chapter_hook": "ch6第一次触探，真正去明初线里看那扇门。"
+    "content": "回到工位后，桌上已经放好了三本规则册。林说：看完再碰。",
+    "scene_location": "中华局三楼工位",
+    "next_chapter_hook": "第 6 章进入规则书与干预规程。"
   },
   "scene_plan": [
     {
       "scene_number": 1,
-      "scene_type": "divine_realm_interior",
-      "purpose": "承接触探欲望，规则书压下来",
-      "length_hint": "0-800字",
-      "focus": "笔记里还挂着'触探——亲眼去看'，工位上却先多出规则书。席德翻出文档内死锁，最后决定从第一章硬读。",
+      "scene_type": "action",
+      "purpose": "从三楼进入观测层",
+      "length_hint": "0-900 字",
+      "focus": "电梯、权限、门开后的巨大空场，先做尺度落差。",
       "constraint_check": "是"
     },
     {
       "scene_number": 2,
-      "scene_type": "divine_realm_interior",
-      "purpose": "KPI、额度、三倍利率",
-      "length_hint": "800-1800字",
-      "focus": "五维KPI、因果杠杆、超支利率、文明故事层审批。让席德用游戏信用系统去理解前任的超支逻辑。",
+      "scene_type": "observation_from_above",
+      "purpose": "七脉全景和状态对照",
+      "length_hint": "900-2300 字",
+      "focus": "七条主脉的粗细、亮度、流速、断续感，重点看中华、欧洲、美洲。",
       "constraint_check": "是"
     },
     {
       "scene_number": 3,
-      "scene_type": "divine_realm_interior",
-      "purpose": "4.7形式异常",
-      "length_hint": "1800-2500字",
-      "focus": "席德把4.7读了两遍，再去扫别的规则，确认只有这一条在管申请理由。附录D的日期空白再加一记。",
+      "scene_type": "dialogue",
+      "purpose": "建立神界工作本质",
+      "length_hint": "2300-3000 字",
+      "focus": "林用最少的话解释这里为什么更像数据中心而不是神殿，顺手点出绑定规则。",
       "constraint_check": "是"
     },
     {
       "scene_number": 4,
-      "scene_type": "dialogue",
-      "purpose": "找林核实，带出更早的失败者",
-      "length_hint": "2500-3300字",
-      "focus": "四楼靠窗工位、金属气味、规则书翻到4.7。林说更早的人把分叉概率从70%打到83%，然后消弭。说完就让席德去看明朝。",
+      "scene_type": "divine_realm_interior",
+      "purpose": "落回工位，顺入规则书",
+      "length_hint": "3000-3400 字",
+      "focus": "席德带着七脉认知回到三楼，桌上已经摆好规则册，第 6 章的门被推开。",
       "constraint_check": "是"
     }
   ],
@@ -111,39 +115,93 @@
     {
       "who_knows": "林",
       "who_doesnt": "席德",
-      "what": "4.7背后的完整旧案和那个操作员到底看见了什么",
-      "tension_effect": "席德知道了事实，但不知道那套错误判断是怎么长出来的。"
+      "what": "中华脉暗纹到底是什么，欧洲为什么长得快，美洲为什么快断了",
+      "tension_effect": "林只报状态，不给病历。"
     }
   ],
   "sensory_focus": {
-    "primary": "规则书纸页、订书钉、折角、厚度，都是实物，不是抽象设定。",
-    "secondary": "四楼窗边的银灰外墙和偶尔扫过来的金属气流。",
-    "tactile": "附录D里唯一一行空白日期的视觉突兀。"
+    "primary": "观测层打开时的光压，像整片天花板都被拿掉了。",
+    "secondary": "各条主脉色温不同，中华偏厚重，欧洲偏锐亮，美洲像快熄掉的火。",
+    "tactile": "回到三楼时，纸质规则册的重量和观测层的巨大空感形成反差。"
   },
   "dialogue_tension": {
-    "core_confrontation": "席德拿着4.7去问林：谁写的，因为什么写的。",
-    "subtext": "林不夸他，只确认他问到了最不该问、也最该问的一条。",
+    "core_confrontation": "席德想问为什么，林只肯先报现状。",
+    "subtext": "新人先学会看脉，再学会动手。",
     "bystander_reactions": []
   },
   "character_notes": {
     "席德": {
-      "current_state": "已经接受自己必须先学规则，才能碰那条明初线。",
-      "voice_reminder": "发现异常的方式是句法、结构、设计意图，而不是直觉惊讶。",
-      "goal_this_chapter": "把触探的规矩和不能踩的坑摸清楚。"
+      "current_state": "对神界的认知即将翻面。",
+      "voice_reminder": "先被规模砸住，再马上进入分析。",
+      "goal_this_chapter": "弄明白自己服务的到底是什么系统。"
     },
     "林": {
-      "current_state": "像一个已经看过很多新人死法的人。",
-      "voice_reminder": "不劝，不拦，不做价值判断。",
-      "goal_this_chapter": "让席德知道4.7不是纸面吓唬，而是真死过人。"
+      "current_state": "像值班老员工带新人看核心机房。",
+      "voice_reminder": "不抒情，不神化。",
+      "goal_this_chapter": "让席德知道七脉和自己命是绑着的。"
     }
   },
   "foreshadowing": {
     "plant": [
-      "4.7意味着'防分叉'这套逻辑本身可能是陷阱。",
-      "神界时间线也会不稳定，后面监察和修订会再回来。"
+      "中华脉暗纹会成为前期核心问题。",
+      "规则书不是形式，它关系到席德什么时候能真正碰光脉。"
     ],
     "payoff": [
-      "ch4的'亲眼去看'到这章末尾终于得到执行许可。"
+      "第 2 章第一次看到的暗纹，这章被明确绑到中华脉身上。"
+    ]
+  },
+  "title": "七脉",
+  "min_word_count": 3150,
+  "max_word_count": 4000,
+  "density_requirements": {
+    "chapter_title": "七脉",
+    "target_word_count": 3400,
+    "min_word_count": 3150,
+    "max_word_count": 4000,
+    "minimum_scene_count": 4,
+    "required_micro_layers_per_scene": 3,
+    "minimum_scene_layers": [
+      "动作推进",
+      "物件或环境承托",
+      "人物反应、对话空拍或流程阻碍"
+    ],
+    "expansion_policy": "删解释句不等于删内容。优先补动作、物件、流程、反应层，不用结论句凑字数。",
+    "short_paragraph_guardrail": "避免整章被过多10-30字碎段打散，信息段后要有承托动作或物件。"
+  },
+  "expansion_targets": [
+    "每个场景至少补一层可见承托物，不要只剩结论。",
+    "信息段后必须跟动作、视线、纸张、屏幕、权限、日志或对话空拍中的至少一种。",
+    "场景切换要写桥，角色判断要落在具体操作或身体反应上。"
+  ],
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到‘不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到‘换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到‘他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "‘不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
     ]
   }
 }

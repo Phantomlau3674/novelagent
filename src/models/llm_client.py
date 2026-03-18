@@ -11,6 +11,7 @@ import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
+import httpx
 from openai import AsyncOpenAI
 from openai.types.chat import ChatCompletionMessageParam
 from src.utils.logger import get_logger
@@ -96,16 +97,17 @@ class ModelRegistry:
         return model_name
 
     def get_client(self, alias: str) -> AsyncOpenAI:
-        """Get client by alias."""
+        """Get client by alias (anthropic provider uses httpx directly, not this client)."""
         if alias not in self._model_configs:
             raise ValueError(
                 f"Unknown model alias: {alias}. Available: {list(self._model_configs.keys())}"
             )
 
+        cfg = self._model_configs[alias]
+
         if alias in self._clients:
             return self._clients[alias]
 
-        cfg = self._model_configs[alias]
         api_key = self._resolve_api_key(alias, cfg.api_key)
         api_base = self._normalize_api_base(cfg.api_base)
         timeout = 300.0
@@ -158,11 +160,13 @@ class ModelRegistry:
         client = self.get_client(alias)
         cfg = self.get_config(alias)
 
-        # Use config defaults if not specified
         if max_tokens is None:
             max_tokens = cfg.max_tokens
         if temperature is None:
             temperature = cfg.temperature
+
+        if cfg.provider == "anthropic":
+            return await self._call_anthropic_httpx(cfg, messages, max_tokens, temperature)
 
         response = await client.chat.completions.create(
             model=self._request_model_name(cfg),
@@ -171,22 +175,12 @@ class ModelRegistry:
             temperature=temperature,
         )
 
-        # Extract usage
         inp = response.usage.prompt_tokens if response.usage else 0
         out = response.usage.completion_tokens if response.usage else 0
-
-        # Estimate cost (simplified)
         cost = self._estimate_cost(cfg.model, inp, out)
 
-        # Validate response has choices
         if not response.choices:
-            return LLMResponse(
-                content="",
-                model=cfg.model,
-                input_tokens=inp,
-                output_tokens=out,
-                cost=cost,
-            )
+            return LLMResponse(content="", model=cfg.model, input_tokens=inp, output_tokens=out, cost=cost)
 
         return LLMResponse(
             content=response.choices[0].message.content or "",
@@ -195,6 +189,54 @@ class ModelRegistry:
             output_tokens=out,
             cost=cost,
         )
+
+    async def _call_anthropic_httpx(
+        self,
+        cfg: "ModelConfig",
+        messages: list[dict[str, str]],
+        max_tokens: int,
+        temperature: float,
+    ) -> LLMResponse:
+        """Call Anthropic-compatible endpoint via raw httpx (avoids SDK env-var injection)."""
+        api_key = self._resolve_api_key(cfg.model, cfg.api_key)
+        base_url = (cfg.api_base or "").rstrip("/")
+        url = f"{base_url}/v1/messages"
+
+        system_parts = [m["content"] for m in messages if m["role"] == "system"]
+        user_messages = [m for m in messages if m["role"] != "system"]
+
+        payload: dict[str, Any] = {
+            "model": cfg.model,
+            "max_tokens": max_tokens,
+            "messages": user_messages,
+        }
+        if system_parts:
+            payload["system"] = "\n\n".join(system_parts)
+        if temperature is not None:
+            payload["temperature"] = temperature
+
+        headers = {
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+            "content-type": "application/json",
+        }
+
+        async with httpx.AsyncClient(timeout=300.0) as client:
+            resp = await client.post(url, json=payload, headers=headers)
+            resp.raise_for_status()
+            data = resp.json()
+
+        usage = data.get("usage", {})
+        inp = usage.get("input_tokens", 0)
+        out = usage.get("output_tokens", 0)
+        cost = self._estimate_cost(cfg.model, inp, out)
+
+        content = ""
+        for block in data.get("content", []):
+            if block.get("type") == "text":
+                content += block.get("text", "")
+
+        return LLMResponse(content=content, model=cfg.model, input_tokens=inp, output_tokens=out, cost=cost)
 
     def _estimate_cost(
         self, model: str, input_tokens: int, output_tokens: int

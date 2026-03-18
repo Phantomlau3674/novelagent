@@ -42,6 +42,7 @@ from typing import Any
 
 from src.agents.base_agent import AgentInput
 from src.agents.consistency_checker import ConsistencyCheckerAgent
+from src.agents.disruptor import DisruptorAgent
 from src.agents.emotion_risk_control import EmotionRiskControlAgent
 from src.agents.pacing_optimizer import PacingOptimizerAgent
 from src.agents.plot_designer import PlotDesignerAgent
@@ -112,6 +113,7 @@ class NovelSession:
         self._risk: EmotionRiskControlAgent | None = None
         self._debater: SandboxDebaterAgent | None = None
         self._pacing_optimizer: PacingOptimizerAgent | None = None
+        self._disruptor: DisruptorAgent | None = None
 
         # cached outlines
         self._outlines: list[ChapterOutline] = []
@@ -155,6 +157,7 @@ class NovelSession:
         self._risk = EmotionRiskControlAgent(agents, self._llm_client, novel_id=novel_id)
         self._debater = SandboxDebaterAgent(agents, self._llm_client, novel_id=novel_id)
         self._pacing_optimizer = PacingOptimizerAgent(agents, self._llm_client, novel_id=novel_id)
+        self._disruptor = DisruptorAgent(agents, self._llm_client, novel_id=novel_id)
 
         # Initialize RAG only when a local vector DB is actually present.
         # This keeps the write pipeline usable in environments that have LLM
@@ -224,11 +227,15 @@ class NovelSession:
             lines.append(f"章节标题: {title}")
 
         target_word_count = brief.get("target_word_count")
+        min_word_count = brief.get("min_word_count")
+        max_word_count = brief.get("max_word_count")
         target_tension = brief.get("target_tension")
-        if target_word_count or target_tension:
+        if target_word_count or target_tension or min_word_count or max_word_count:
             meta_parts = []
             if target_word_count:
                 meta_parts.append(f"目标字数 {target_word_count}")
+            if min_word_count and max_word_count:
+                meta_parts.append(f"成稿区间 {min_word_count}-{max_word_count}")
             if target_tension:
                 meta_parts.append(f"目标紧张度 {target_tension}/10")
             lines.append("本章目标: " + "，".join(meta_parts))
@@ -278,6 +285,26 @@ class NovelSession:
                     f"- Scene {scene.get('scene', '?')}: {scene.get('purpose', '')} | "
                     f"长度 {scene.get('length', '')} | 焦点 {scene.get('focus', '')}"
                 )
+
+        density_requirements = brief.get("density_requirements") or {}
+        if density_requirements:
+            lines.append("厚度合同:")
+            if density_requirements.get("required_micro_layers_per_scene"):
+                lines.append(
+                    f"- 每场最少层数: {density_requirements['required_micro_layers_per_scene']}"
+                )
+            if density_requirements.get("minimum_scene_layers"):
+                lines.append("- 每场必须覆盖: " + " / ".join(density_requirements["minimum_scene_layers"]))
+            if density_requirements.get("expansion_policy"):
+                lines.append(f"- 补写原则: {density_requirements['expansion_policy']}")
+            if density_requirements.get("short_paragraph_guardrail"):
+                lines.append(f"- 碎段警戒: {density_requirements['short_paragraph_guardrail']}")
+
+        expansion_targets = brief.get("expansion_targets") or []
+        if expansion_targets:
+            lines.append("补层重点:")
+            for item in expansion_targets:
+                lines.append(f"- {item}")
 
         nodes = brief.get("shuangdian_nodes") or []
         if nodes:
@@ -428,6 +455,20 @@ class NovelSession:
                 for item in ai_trace_avoid:
                     lines.append(f"- {item}")
 
+        anti_ai_contract = brief.get("anti_ai_contract") or {}
+        if anti_ai_contract:
+            lines.append("反AI硬约束（零容忍）:")
+            for item in anti_ai_contract.get("line_level_rewrite_rules") or []:
+                lines.append(f"- {item}")
+            max_counts = anti_ai_contract.get("max_counts") or {}
+            if max_counts:
+                lines.append("- 句式预算:")
+                for name, limit in max_counts.items():
+                    lines.append(f"  - {name}: 最多 {limit} 次")
+            for item in anti_ai_contract.get("extra_patterns") or []:
+                description = item.get("description") or item.get("name") or "自定义模式"
+                lines.append(f"- 额外禁句: {description}")
+
         # ── mechanics_plan: special mechanics (e.g. light_pulse_probe) ──
         # Only present when the chapter uses a special mechanic defined in novel_genre_config.
         # Absent for novels without special_mechanics (e.g. qiewei_v2).
@@ -448,6 +489,49 @@ class NovelSession:
                 lines.append(f"- 退出后第一个动作（不是总结）: {mechanics_plan['post_action']}")
 
         return "\n".join(lines).strip()
+
+    def _load_ai_trace_contract(self, chapter_number: int | None = None) -> dict[str, Any]:
+        """Load anti-AI style constraints from genre config and optional chapter brief."""
+        contract: dict[str, Any] = {
+            "max_counts": {},
+            "line_level_rewrite_rules": [],
+            "extra_patterns": [],
+        }
+
+        if self._storage is not None and self._novel_id:
+            novel_dir = self._storage._novel_dir(self._novel_id)
+            genre_config_path = novel_dir / "novel_genre_config.json"
+            if genre_config_path.exists():
+                try:
+                    genre_config = json.loads(genre_config_path.read_text(encoding="utf-8-sig"))
+                    genre_contract = genre_config.get("anti_ai_contract") or {}
+                    contract["max_counts"].update(genre_contract.get("max_counts") or {})
+                    contract["line_level_rewrite_rules"].extend(
+                        genre_contract.get("line_level_rewrite_rules") or []
+                    )
+                    contract["extra_patterns"].extend(genre_contract.get("extra_patterns") or [])
+                except Exception as exc:
+                    logger.warning("Failed to load anti_ai_contract from genre config: %s", exc)
+
+        if chapter_number is not None and self._storage is not None and self._novel_id:
+            brief_path = (
+                self._storage._novel_dir(self._novel_id)
+                / "briefs"
+                / f"ch_{chapter_number:03d}.brief.json"
+            )
+            if brief_path.exists():
+                try:
+                    brief = json.loads(brief_path.read_text(encoding="utf-8-sig"))
+                    brief_contract = brief.get("anti_ai_contract") or {}
+                    contract["max_counts"].update(brief_contract.get("max_counts") or {})
+                    contract["line_level_rewrite_rules"].extend(
+                        brief_contract.get("line_level_rewrite_rules") or []
+                    )
+                    contract["extra_patterns"].extend(brief_contract.get("extra_patterns") or [])
+                except Exception as exc:
+                    logger.warning("Failed to load anti_ai_contract from brief: %s", exc)
+
+        return contract
 
     def _build_writing_mode_note(self) -> str:
         """Describe the active writing mode in prose for the writer model."""
@@ -481,6 +565,200 @@ class NovelSession:
         if word_hint:
             note = f"{note}{word_hint}"
         return note.strip()
+
+    def _count_story_chars(self, content: str) -> int:
+        if not content:
+            return 0
+        body = re.sub(r"^#.*(?:\r?\n|$)", "", content, count=1).strip()
+        return len(re.sub(r"\s+", "", body))
+
+    def _load_brief_payload(
+        self,
+        chapter_number: int,
+        brief_path: str | None = None,
+    ) -> dict[str, Any]:
+        if self._storage is None:
+            return {}
+
+        brief_file: Path | None = None
+        if brief_path:
+            candidate = Path(brief_path)
+            if candidate.exists():
+                brief_file = candidate
+        if brief_file is None:
+            candidate = self._storage._novel_dir(self._novel_id) / "briefs" / f"ch_{chapter_number:03d}.brief.json"
+            if candidate.exists():
+                brief_file = candidate
+        if brief_file is None:
+            return {}
+
+        try:
+            return json.loads(brief_file.read_text(encoding="utf-8-sig"))
+        except Exception:
+            return {}
+
+    def _resolve_density_contract(
+        self,
+        chapter_number: int,
+        brief_path: str | None = None,
+    ) -> dict[str, Any]:
+        brief = self._load_brief_payload(chapter_number, brief_path=brief_path)
+        density_requirements = brief.get("density_requirements") or {}
+        target_word_count = int(
+            brief.get("target_word_count")
+            or density_requirements.get("target_word_count")
+            or 3200
+        )
+        min_word_count = int(
+            brief.get("min_word_count")
+            or density_requirements.get("min_word_count")
+            or max(3000, target_word_count - 250)
+        )
+        max_word_count = int(
+            brief.get("max_word_count")
+            or density_requirements.get("max_word_count")
+            or max(4000, target_word_count + 400)
+        )
+        underflow_tolerance = int(density_requirements.get("underflow_tolerance") or 80)
+        overflow_tolerance = int(density_requirements.get("overflow_tolerance") or 1200)
+        minimum_scene_count = int(
+            density_requirements.get("minimum_scene_count")
+            or max(3, len(brief.get("scene_plan") or []))
+        )
+        required_micro_layers = int(density_requirements.get("required_micro_layers_per_scene") or 3)
+        minimum_scene_layers = density_requirements.get("minimum_scene_layers") or [
+            "动作推进",
+            "物件或环境承托",
+            "人物反应、对话空拍或流程阻碍",
+        ]
+        expansion_targets = brief.get("expansion_targets") or [
+            "每个场景至少补一层可见承托物，不要只剩结论。",
+            "信息段后必须跟动作、视线、纸张、屏幕、权限、日志或对话空拍中的至少一种。",
+            "场景切换要写桥，角色判断要落在具体操作或身体反应上。",
+        ]
+        return {
+            "target_word_count": target_word_count,
+            "min_word_count": min_word_count,
+            "max_word_count": max_word_count,
+            "underflow_tolerance": underflow_tolerance,
+            "overflow_tolerance": overflow_tolerance,
+            "minimum_scene_count": minimum_scene_count,
+            "required_micro_layers_per_scene": required_micro_layers,
+            "minimum_scene_layers": minimum_scene_layers,
+            "expansion_targets": expansion_targets,
+            "density_requirements": density_requirements,
+        }
+
+    def _audit_density(
+        self,
+        content: str,
+        chapter_number: int,
+        brief_path: str | None = None,
+    ) -> dict[str, Any]:
+        contract = self._resolve_density_contract(chapter_number, brief_path=brief_path)
+        word_count = self._count_story_chars(content)
+        paragraphs = [p.strip() for p in re.split(r"\r?\n\r?\n", content) if p.strip()]
+        body_paragraphs = [p for p in paragraphs if not p.startswith("#")]
+        paragraph_lengths = [len(re.sub(r"\s+", "", p)) for p in body_paragraphs]
+        short_paragraphs = [length for length in paragraph_lengths if length <= 30]
+        short_ratio = (len(short_paragraphs) / len(paragraph_lengths)) if paragraph_lengths else 0.0
+        avg_paragraph_length = (
+            sum(paragraph_lengths) / len(paragraph_lengths) if paragraph_lengths else 0.0
+        )
+
+        findings: list[dict[str, Any]] = []
+        min_effective = max(contract["min_word_count"] - contract.get("underflow_tolerance", 0), 0)
+        max_effective = contract["max_word_count"] + contract.get("overflow_tolerance", 0)
+        if word_count < min_effective:
+            findings.append(
+                {
+                    "name": "word_count_underflow",
+                    "description": "正文长度低于导演要求，容易只剩剧情骨架。",
+                    "current": word_count,
+                    "target": contract["target_word_count"],
+                    "minimum": contract["min_word_count"],
+                    "effective_minimum": min_effective,
+                    "gap": min_effective - word_count,
+                }
+            )
+        if word_count > max_effective:
+            findings.append(
+                {
+                    "name": "word_count_overflow",
+                    "description": "正文长度超过导演上限，节奏可能拖沓。",
+                    "current": word_count,
+                    "maximum": contract["max_word_count"],
+                    "effective_maximum": max_effective,
+                    "excess": word_count - max_effective,
+                }
+            )
+        if (
+            word_count < min_effective
+            and paragraph_lengths
+            and short_ratio > 0.38
+        ):
+            findings.append(
+                {
+                    "name": "short_paragraph_swarm",
+                    "description": "碎段比例过高，像骨架提纲被切成镜头条目，现场承托不足。",
+                    "short_ratio": round(short_ratio, 3),
+                    "average_paragraph_length": round(avg_paragraph_length, 1),
+                    "paragraph_count": len(body_paragraphs),
+                }
+            )
+        minimum_paragraph_budget = max(contract["minimum_scene_count"] * 6, 18)
+        if (
+            word_count < min_effective
+            and len(body_paragraphs) < minimum_paragraph_budget
+        ):
+            findings.append(
+                {
+                    "name": "scene_density_underflow",
+                    "description": "场景承托段数偏少，每场缺少动作、物件、反应的补层。",
+                    "paragraph_count": len(body_paragraphs),
+                    "minimum_expected": minimum_paragraph_budget,
+                }
+            )
+
+        return {
+            "flagged": bool(findings),
+            "word_count": word_count,
+            "paragraph_count": len(body_paragraphs),
+            "short_paragraph_ratio": round(short_ratio, 3),
+            "average_paragraph_length": round(avg_paragraph_length, 1),
+            "contract": contract,
+            "findings": findings,
+        }
+
+    def _build_density_revision_feedback(self, audit: dict[str, Any]) -> str:
+        contract = audit.get("contract") or {}
+        lines = [
+            "执行一次定向扩写，只补厚度，不改剧情顺序、不加新设定、不提前抛后文秘密。",
+            (
+                f"当前正文约 {audit.get('word_count', 0)} 字，导演要求成稿区间 "
+                f"{contract.get('min_word_count', 3000)}-{contract.get('max_word_count', 4000)} 字，"
+                f"目标值约 {contract.get('target_word_count', 3200)} 字。"
+            ),
+            "禁止用解释句、总结句、抒情空转凑字数。",
+            "扩写优先级：动作桥接 > 物件/环境承托 > 人物反应与对话空拍 > 流程细节。",
+            "保留现有章节结构与事件顺序，只在已有场景内部补层。",
+        ]
+        scene_layers = contract.get("minimum_scene_layers") or []
+        if scene_layers:
+            lines.append("每个主要场景至少补足这些层次：")
+            for item in scene_layers:
+                lines.append(f"- {item}")
+        expansion_targets = contract.get("expansion_targets") or []
+        if expansion_targets:
+            lines.append("重点补写：")
+            for item in expansion_targets:
+                lines.append(f"- {item}")
+        if audit.get("findings"):
+            lines.append("本次命中的问题：")
+            for finding in audit["findings"]:
+                lines.append(f"- {finding.get('description', finding.get('name', ''))}")
+        lines.append("返回完整修订后的章节 Markdown。")
+        return "\n".join(lines)
 
     def _match_chapter_meta_line(self, line: str) -> str | None:
         stripped = line.strip()
@@ -567,7 +845,11 @@ class NovelSession:
         logger.warning("Removed chapter meta artifacts from %s: %s", chapter_id, markers)
         return {"changed": True, "removed_markers": markers}
 
-    def _audit_ai_traces(self, content: str) -> dict[str, Any]:
+    def _audit_ai_traces(
+        self,
+        content: str,
+        contract: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Heuristically detect common AI-sounding narrative templates."""
         narrative_lines = [
             line.strip()
@@ -576,38 +858,66 @@ class NovelSession:
         ]
         narrative_text = "\n".join(narrative_lines)
 
-        pattern_specs = [
-            (
-                "self_correcting_contrast",
-                r"不是[^。！？\n]{0,24}[，,]?是",
-                "自我纠正式叙述句，如‘不是X，是Y’",
-            ),
-            (
-                "explanatory_bridge",
-                r"这意味着|换句话说|也就是说|简单来说|说白了",
-                "解释型桥接词，像作者在替读者翻译",
-            ),
-            (
-                "realization_summary",
-                r"他意识到|他明白了|此刻他明白|他终于知道|这就是",
-                "总结式收束，像在替画面下结论",
-            ),
-            (
-                "thesis_lead_in",
-                r"所以问题在这里|原来这个|问题重新定义|本质是|核心是|这只是原因之一",
-                "论点领句过重，像作者在写提纲结论",
-            ),
-            (
-                "dense_metaphor",
-                r"像[^。！？\n]{0,16}像[^。！？\n]{0,16}(?:像|又像)",
-                "连续比喻堆叠，容易显得像模型在抖机灵",
-            ),
+        merged_contract = contract or {}
+        max_counts = merged_contract.get("max_counts") or {}
+
+        pattern_specs: list[dict[str, Any]] = [
+            {
+                "name": "self_correcting_contrast",
+                "pattern": r"不是[^。！？\n]{0,30}[，,]?(?:而)?是",
+                "description": "自我纠正式叙述句，如‘不是X，而是Y’",
+                "max_allowed": max_counts.get("self_correcting_contrast", 0),
+            },
+            {
+                "name": "explanatory_bridge",
+                "pattern": r"这意味着|换句话说|也就是说|简单来说|说白了|准确地说|更准确地说",
+                "description": "解释型桥接词，像作者在替读者翻译",
+                "max_allowed": max_counts.get("explanatory_bridge", 0),
+            },
+            {
+                "name": "realization_summary",
+                "pattern": r"他意识到|他忽然意识到|他明白了|此刻他明白|他终于知道|他终于明白|他知道",
+                "description": "总结式收束，像在替画面下结论",
+                "max_allowed": max_counts.get("realization_summary", 0),
+            },
+            {
+                "name": "thesis_lead_in",
+                "pattern": r"所以问题在这里|原来这个|问题重新定义|本质是|核心是|这只是原因之一",
+                "description": "论点领句过重，像作者在写提纲结论",
+                "max_allowed": max_counts.get("thesis_lead_in", 0),
+            },
+            {
+                "name": "emotion_naming",
+                "pattern": r"他不禁|他感到|他觉得|内心|五味杂陈|心头一紧|眼神复杂",
+                "description": "情绪命名过直，像作者替人物报感受",
+                "max_allowed": max_counts.get("emotion_naming", 0),
+            },
+            {
+                "name": "dense_metaphor",
+                "pattern": r"像[^。！？\n]{0,16}像[^。！？\n]{0,16}(?:像|又像)",
+                "description": "连续比喻堆叠，容易显得像模型在抖机灵",
+                "max_allowed": max_counts.get("dense_metaphor", 0),
+            },
         ]
 
+        for extra in merged_contract.get("extra_patterns") or []:
+            pattern = extra.get("pattern")
+            if not pattern:
+                continue
+            pattern_specs.append(
+                {
+                    "name": extra.get("name", "custom_pattern"),
+                    "pattern": pattern,
+                    "description": extra.get("description", "自定义AI痕迹模式"),
+                    "max_allowed": extra.get("max_allowed", 0),
+                }
+            )
+
         findings: list[dict[str, Any]] = []
-        for name, pattern, description in pattern_specs:
-            matches = list(re.finditer(pattern, narrative_text, flags=re.IGNORECASE))
-            if not matches:
+        for item in pattern_specs:
+            matches = list(re.finditer(item["pattern"], narrative_text, flags=re.IGNORECASE))
+            allowed = int(item.get("max_allowed", 0))
+            if len(matches) <= allowed:
                 continue
             examples = []
             for match in matches[:3]:
@@ -618,16 +928,17 @@ class NovelSession:
                 examples.append({"match": snippet, "context": context})
             findings.append(
                 {
-                    "name": name,
-                    "description": description,
+                    "name": item["name"],
+                    "description": item["description"],
                     "count": len(matches),
+                    "max_allowed": allowed,
                     "examples": examples,
                 }
             )
 
         return {
             "flagged": bool(findings),
-            "finding_count": sum(item["count"] for item in findings),
+            "finding_count": sum(max(item["count"] - item.get("max_allowed", 0), 0) for item in findings),
             "findings": findings,
         }
 
@@ -691,6 +1002,7 @@ class NovelSession:
         self,
         audit: dict[str, Any],
         opening_bridge: dict[str, Any] | None = None,
+        contract: dict[str, Any] | None = None,
     ) -> str:
         """Build targeted polish instructions from AI-trace audit findings."""
         findings = audit.get("findings", [])
@@ -702,6 +1014,8 @@ class NovelSession:
             "执行一次AI痕迹定向清洗，只改句法，不改剧情、不改事实。",
             "重点：把作者替读者解释的句子改成现场动作、感官、阻碍或对白。",
             "如果一句话在下判断、再自我纠正、再总结，拆掉它，只留最具体的一层。",
+            "零容忍句式：‘不是……而是……’、‘换句话说/也就是说’、‘他意识到/他明白了/他知道’。",
+            "允许信息还在，但必须把解释句改成画面句、动作句、物件句或人物口头禅。",
         ]
 
         if bridge_issue.get("flagged"):
@@ -719,9 +1033,15 @@ class NovelSession:
             lines.append("以下模式本章命中较多，优先清理：")
 
         for item in findings:
-            lines.append(f"- {item['description']}：命中 {item['count']} 次")
+            allowed = item.get("max_allowed", 0)
+            lines.append(f"- {item['description']}：命中 {item['count']} 次（允许 {allowed} 次）")
             for example in item.get("examples", [])[:2]:
                 lines.append(f"  例：{example['context']}")
+
+        if contract and contract.get("line_level_rewrite_rules"):
+            lines.append("额外硬约束：")
+            for item in contract["line_level_rewrite_rules"]:
+                lines.append(f"- {item}")
 
         return "\n".join(lines)
 
@@ -734,34 +1054,159 @@ class NovelSession:
         if not content:
             return {"ran": False, "flagged": False, "finding_count": 0, "findings": []}
 
-        initial_audit = self._audit_ai_traces(content)
+        contract = self._load_ai_trace_contract(chapter_number)
+        current_content = content
+        initial_audit = self._audit_ai_traces(current_content, contract)
         opening_bridge = self._audit_opening_bridge(chapter_number, content)
         if not initial_audit["flagged"] and not opening_bridge["flagged"]:
             return {"ran": False, "opening_bridge": opening_bridge, **initial_audit}
 
-        instructions = self._build_ai_trace_cleanup_instructions(initial_audit, opening_bridge)
-        repolish = await self.polish_chapter(chapter_number, instructions=instructions)
-        if not repolish.success:
-            return {
-                "ran": True,
-                "repolish_failed": True,
-                "opening_bridge": opening_bridge,
-                **initial_audit,
-            }
+        latest_audit = initial_audit
+        latest_bridge = opening_bridge
+        passes = 0
+        while passes < 2 and (latest_audit["flagged"] or latest_bridge["flagged"]):
+            instructions = self._build_ai_trace_cleanup_instructions(latest_audit, latest_bridge, contract)
+            repolish = await self.polish_chapter(chapter_number, instructions=instructions)
+            passes += 1
+            if not repolish.success:
+                return {
+                    "ran": True,
+                    "passes": passes,
+                    "repolish_failed": True,
+                    "opening_bridge": latest_bridge,
+                    **latest_audit,
+                }
+            refreshed_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+            current_content = refreshed_content or repolish.content
+            latest_audit = self._audit_ai_traces(current_content, contract)
+            latest_bridge = self._audit_opening_bridge(chapter_number, current_content)
 
-        refreshed_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
-        final_audit = self._audit_ai_traces(refreshed_content or repolish.content)
-        final_bridge = self._audit_opening_bridge(chapter_number, refreshed_content or repolish.content)
         return {
             "ran": True,
+            "passes": passes,
             "before": initial_audit,
-            "after": final_audit,
+            "after": latest_audit,
             "opening_bridge_before": opening_bridge,
-            "opening_bridge_after": final_bridge,
-            "flagged": final_audit["flagged"] or final_bridge["flagged"],
-            "finding_count": final_audit["finding_count"],
-            "findings": final_audit["findings"],
+            "opening_bridge_after": latest_bridge,
+            "flagged": latest_audit["flagged"] or latest_bridge["flagged"],
+            "finding_count": latest_audit["finding_count"],
+            "findings": latest_audit["findings"],
         }
+
+    async def _enforce_density_requirements(
+        self,
+        chapter_number: int,
+        brief_path: str | None = None,
+    ) -> dict[str, Any]:
+        """Expand chapters that fall below director density requirements."""
+        assert self._storage is not None and self._writer is not None
+
+        chapter_id = f"ch_{chapter_number:03d}"
+        content, meta = self._storage.load_chapter(self._novel_id, chapter_id)
+        if not content:
+            return {"ran": False, "flagged": False, "findings": []}
+
+        initial_audit = self._audit_density(content, chapter_number, brief_path=brief_path)
+        if not initial_audit["flagged"]:
+            return {"ran": False, **initial_audit}
+
+        outline = self._get_outline(chapter_number)
+        current_content = content
+        current_meta = meta or {}
+        latest_audit = initial_audit
+        passes = 0
+        while passes < 2 and latest_audit["flagged"]:
+            feedback = self._build_density_revision_feedback(latest_audit)
+            rewrite = await self._writer.revise(current_content, feedback, outline)
+            passes += 1
+            if not rewrite.success:
+                return {
+                    "ran": True,
+                    "passes": passes,
+                    "rewrite_failed": True,
+                    "before": initial_audit,
+                    "after": latest_audit,
+                }
+            self._storage.save_chapter(
+                self._novel_id,
+                chapter_id,
+                rewrite.content,
+                current_meta or rewrite.metadata or {},
+            )
+            self._sanitize_saved_chapter(chapter_number)
+            current_content, current_meta = self._storage.load_chapter(self._novel_id, chapter_id)
+            latest_audit = self._audit_density(
+                current_content or rewrite.content,
+                chapter_number,
+                brief_path=brief_path,
+            )
+
+        return {
+            "ran": True,
+            "passes": passes,
+            "before": initial_audit,
+            "after": latest_audit,
+            "flagged": latest_audit["flagged"],
+        }
+
+    async def lint_ai_traces(self, chapter_number: int) -> SkillResult:
+        """Return the current anti-AI lint report for a saved chapter."""
+        self._ensure_init()
+        assert self._storage is not None
+
+        chapter_id = f"ch_{chapter_number:03d}"
+        content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+        if not content:
+            return SkillResult(success=False, error=f"Chapter {chapter_id} not found.")
+
+        contract = self._load_ai_trace_contract(chapter_number)
+        audit = self._audit_ai_traces(content, contract)
+        bridge = self._audit_opening_bridge(chapter_number, content)
+        return SkillResult(
+            success=True,
+            content=json.dumps(
+                {
+                    "chapter_number": chapter_number,
+                    "audit": audit,
+                    "opening_bridge": bridge,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            data={
+                "chapter_number": chapter_number,
+                "audit": audit,
+                "opening_bridge": bridge,
+                "anti_ai_contract": contract,
+            },
+        )
+
+    async def audit_density(self, chapter_number: int, brief_path: str | None = None) -> SkillResult:
+        """Return the current density audit report for a saved chapter."""
+        self._ensure_init()
+        assert self._storage is not None
+
+        chapter_id = f"ch_{chapter_number:03d}"
+        content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+        if not content:
+            return SkillResult(success=False, error=f"Chapter {chapter_id} not found.")
+
+        audit = self._audit_density(content, chapter_number, brief_path=brief_path)
+        return SkillResult(
+            success=True,
+            content=json.dumps(
+                {
+                    "chapter_number": chapter_number,
+                    "density_audit": audit,
+                },
+                ensure_ascii=False,
+                indent=2,
+            ),
+            data={
+                "chapter_number": chapter_number,
+                "density_audit": audit,
+            },
+        )
 
     # ── status ─────────────────────────────────────────────────────────
 
@@ -913,6 +1358,86 @@ class NovelSession:
 
     # ── chapter writing (full pipeline, mode-aware) ────────────────────────────────
 
+    async def _run_post_draft_pipeline(
+        self,
+        chapter_number: int,
+        draft_content: str,
+        max_consistency_retries: int = 1,
+        brief_path: str | None = None,
+    ) -> SkillResult:
+        """Run the post-draft quality pipeline (consistency, polish, cleanup, risk, memory).
+
+        Called by both write_chapter (after draft_chapter) and write_chapter_scene_mode
+        (after write_by_scenes). Assumes the draft is already saved to disk.
+        """
+        writing_mode = self._config.get_writing_mode()
+        mode_config = self._config.get_writing_mode_config()
+
+        check = None
+        pacing = None
+
+        if writing_mode == "volume":
+            if self._pacing_optimizer and not mode_config.get("skip_polish", True):
+                pacing = await self._pacing_optimizer.optimize(
+                    draft_content, chapter_number, writing_mode
+                )
+                if pacing.success and pacing.content:
+                    chapter_id = f"ch_{chapter_number:03d}"
+                    self._storage.save_chapter(
+                        self._novel_id, chapter_id, pacing.content, pacing.metadata or {}
+                    )
+        else:
+            for attempt in range(max_consistency_retries + 1):
+                check = await self.check_consistency(chapter_number)
+                if check.success and check.data.get("passed", True):
+                    break
+                if attempt < max_consistency_retries:
+                    logger.info("Consistency failed, rewriting (attempt %d)...", attempt + 1)
+                    issues = check.data.get("issues", [])
+                    rewrite = await self._rewrite_for_consistency(chapter_number, issues)
+                    if not rewrite.success:
+                        return rewrite
+
+            if writing_mode == "hybrid" and self._pacing_optimizer:
+                pacing = await self._pacing_optimizer.analyze(
+                    draft_content, chapter_number, writing_mode
+                )
+
+        polish = None
+        if not mode_config.get("skip_polish", False):
+            polish = await self.polish_chapter(chapter_number)
+            if not polish.success:
+                logger.warning("Polish failed, continuing with unpolished draft.")
+
+        cleanup = self._sanitize_saved_chapter(chapter_number)
+        ai_trace_cleanup = await self._enforce_ai_trace_cleanup(chapter_number)
+        density_cleanup = await self._enforce_density_requirements(chapter_number, brief_path=brief_path)
+        if density_cleanup.get("ran"):
+            ai_trace_cleanup = await self._enforce_ai_trace_cleanup(chapter_number)
+
+        risk = await self.assess_risk(chapter_number)
+        if risk.data.get("rewrite_required"):
+            logger.warning("Risk control flagged rewrite: %s", risk.data.get("suggestions"))
+
+        await self.update_memory(chapter_number)
+
+        content, _ = self._storage.load_chapter(self._novel_id, f"ch_{chapter_number:03d}")
+
+        result_data: dict[str, Any] = {
+            "chapter_number": chapter_number,
+            "writing_mode": writing_mode,
+            "consistency": check.data if check else {},
+            "risk": risk.data if risk else {},
+            "word_count": self._count_story_chars(content or ""),
+            "artifact_cleanup": cleanup,
+            "ai_trace_cleanup": ai_trace_cleanup,
+            "density_cleanup": density_cleanup,
+        }
+        if pacing:
+            result_data["pacing"] = pacing.metadata
+
+        return SkillResult(success=True, content=content or "", data=result_data)
+
     async def write_chapter(
         self,
         chapter_number: int,
@@ -933,89 +1458,42 @@ class NovelSession:
         """
         self._ensure_init()
 
-        # Get current writing mode
-        writing_mode = self._config.get_writing_mode()
-        mode_config = self._config.get_writing_mode_config()
-
-        # 1. Draft (always)
         draft = await self.draft_chapter(chapter_number, brief_path=brief_path)
         if not draft.success:
             return draft
 
-        # 2. Mode-specific processing
-        check = None
-        pacing = None
-
-        if writing_mode == "volume":
-            # Volume mode: pacing optimization only (skip polish/consistency_retry)
-            if self._pacing_optimizer and not mode_config.get("skip_polish", True):
-                pacing = await self._pacing_optimizer.optimize(
-                    draft.content, chapter_number, writing_mode
-                )
-                if pacing.success and pacing.content:
-                    # Save optimized content
-                    chapter_id = f"ch_{chapter_number:03d}"
-                    self._storage.save_chapter(
-                        self._novel_id, chapter_id, pacing.content, pacing.metadata or {}
-                    )
-        else:
-            # Quality/Hybrid mode: consistency check
-            for attempt in range(max_consistency_retries + 1):
-                check = await self.check_consistency(chapter_number)
-                if check.success and check.data.get("passed", True):
-                    break
-                if attempt < max_consistency_retries:
-                    logger.info("Consistency failed, rewriting (attempt %d)...", attempt + 1)
-                    issues = check.data.get("issues", [])
-                    rewrite = await self._rewrite_for_consistency(chapter_number, issues)
-                    if not rewrite.success:
-                        return rewrite
-
-            # Hybrid mode: also analyze pacing
-            if writing_mode == "hybrid" and self._pacing_optimizer:
-                pacing = await self._pacing_optimizer.analyze(
-                    draft.content, chapter_number, writing_mode
-                )
-
-        # 3. Polish (skip in volume mode)
-        polish = None
-        if not mode_config.get("skip_polish", False):
-            polish = await self.polish_chapter(chapter_number)
-            if not polish.success:
-                logger.warning("Polish failed, continuing with unpolished draft.")
-
-        cleanup = self._sanitize_saved_chapter(chapter_number)
-        ai_trace_cleanup = await self._enforce_ai_trace_cleanup(chapter_number)
-
-        # 4. Risk assessment (always)
-        risk = await self.assess_risk(chapter_number)
-        if risk.data.get("rewrite_required"):
-            logger.warning("Risk control flagged rewrite: %s", risk.data.get("suggestions"))
-
-        # 5. Memory update (always)
-        await self.update_memory(chapter_number)
-
-        # Load final content
-        content, meta = self._storage.load_chapter(self._novel_id, f"ch_{chapter_number:03d}")
-
-        # Build result data
-        result_data = {
-            "chapter_number": chapter_number,
-            "writing_mode": writing_mode,
-            "consistency": check.data if check else {},
-            "risk": risk.data if risk else {},
-            "word_count": len(content) if content else 0,
-            "artifact_cleanup": cleanup,
-            "ai_trace_cleanup": ai_trace_cleanup,
-        }
-        if pacing:
-            result_data["pacing"] = pacing.metadata
-
-        return SkillResult(
-            success=True,
-            content=content or "",
-            data=result_data,
+        return await self._run_post_draft_pipeline(
+            chapter_number,
+            draft.content,
+            max_consistency_retries=max_consistency_retries,
+            brief_path=brief_path,
         )
+
+    async def write_chapter_scene_mode(
+        self,
+        chapter_number: int,
+        max_consistency_retries: int = 1,
+    ) -> SkillResult:
+        """Write a chapter using scene-split pipeline + post-draft quality passes.
+
+        Pipeline:
+          write_by_scenes (3×scene draft + Disruptor)
+          → consistency_check → polish → AI cleanup → density → risk → memory
+        """
+        self._ensure_init()
+
+        scene_result = await self.write_by_scenes(chapter_number)
+        if not scene_result.success:
+            return scene_result
+
+        post_result = await self._run_post_draft_pipeline(
+            chapter_number,
+            scene_result.content,
+            max_consistency_retries=max_consistency_retries,
+        )
+        if post_result.success:
+            post_result.data["scene_data"] = scene_result.data
+        return post_result
 
     # ── individual pipeline stages ─────────────────────────────────────
 
@@ -1121,6 +1599,205 @@ class NovelSession:
             content=result.content,
             data={"token_usage": result.token_usage, "cost": result.cost},
             error=result.error,
+        )
+
+    async def write_scene_only(
+        self,
+        chapter_number: int,
+        scene_num: int,
+        scene_brief_fragment: str,
+        prev_scene_ending: str = "",
+    ) -> SkillResult:
+        """Write a single scene (~1000 chars) without awareness of other scenes.
+
+        Args:
+            chapter_number: Chapter number (for context assembly).
+            scene_num: Scene index (1, 2, 3).
+            scene_brief_fragment: Scene-specific instructions extracted from the full brief.
+            prev_scene_ending: Last 200 chars of the previous scene (Scene 2+ only).
+        """
+        self._ensure_init()
+        assert self._writer is not None and self._storage is not None and self._context is not None
+
+        outline = self._get_outline(chapter_number)
+        if outline is None:
+            return SkillResult(success=False, error=f"No outline found for chapter {chapter_number}.")
+
+        messages = await self._context.assemble_writer(
+            self._novel_id, outline, focused=True
+        )
+        context_str = "\n\n".join(m["content"] for m in messages if m["role"] == "user")
+
+        bridge_note = ""
+        if prev_scene_ending:
+            bridge_note = f"\n\n前一场景结尾（你只看到这200字，看不到前面的场景整体）：\n{prev_scene_ending}"
+
+        instruction = f"""请只写第{chapter_number}章的第{scene_num}个场景（约900-1100字）。
+
+{scene_brief_fragment}{bridge_note}
+
+重要约束：
+- 你现在只写这一个场景。不要展望后续场景。不要为全章弧线服务。
+- 场景自身结束即可收尾，不要写"过渡句"或"总结句"
+- 你不知道第{scene_num + 1}个场景（如果有）会写什么——不要为它铺垫或制造呼应
+- 目标字数约 900-1100 字
+- 直接输出场景正文，不要标题，不要分节标记"""
+
+        result = await self._writer.process(
+            AgentInput(
+                task_type="scene_writing",
+                context=context_str,
+                instruction=instruction,
+            )
+        )
+
+        return SkillResult(
+            success=result.success,
+            content=result.content,
+            data={"scene_num": scene_num, "token_usage": result.token_usage, "cost": result.cost},
+            error=result.error,
+        )
+
+    async def write_by_scenes(self, chapter_number: int) -> SkillResult:
+        """Write a chapter by composing 3 independent scenes + Disruptor pass.
+
+        Pipeline:
+          Scene 1 (no prior context)
+          Scene 2 (only sees Scene 1's last 200 chars)
+          Scene 3 (only sees Scene 2's last 200 chars)
+          Assembly
+          Disruptor Pass (breaks cross-scene symmetry, plants noise details)
+          Save assembled draft
+
+        Reads the chapter brief to extract per-scene fragments.
+        """
+        self._ensure_init()
+        assert self._storage is not None and self._disruptor is not None
+
+        novel_dir = self._storage._novel_dir(self._novel_id)
+        brief_path = novel_dir / "briefs" / f"ch_{chapter_number:03d}.brief.json"
+        if not brief_path.exists():
+            return SkillResult(
+                success=False,
+                error=f"WritingBrief not found: {brief_path}. Run write_chapter instead.",
+            )
+
+        brief = json.loads(brief_path.read_text(encoding="utf-8-sig"))
+        scene_plan = brief.get("scene_plan") or []
+        disorder_anchors = brief.get("disorder_anchors") or []
+
+        def _scene_fragment(scene_idx: int) -> str:
+            """Extract per-scene instructions from the full brief."""
+            lines: list[str] = []
+            title = brief.get("chapter_title") or brief.get("title") or ""
+            if title:
+                lines.append(f"章节：{title}")
+
+            if scene_plan and scene_idx <= len(scene_plan):
+                scene = scene_plan[scene_idx - 1]
+                lines.append(f"本场景（Scene {scene_idx}）说明：")
+                lines.append(f"- 目的：{scene.get('purpose', '')}")
+                lines.append(f"- 焦点：{scene.get('focus', '')}")
+                if scene.get("length"):
+                    lines.append(f"- 预期长度：{scene['length']}")
+
+            # Include hard_constraints and opening (for scene 1 only)
+            if scene_idx == 1:
+                opening = brief.get("opening") or {}
+                if opening.get("hook"):
+                    lines.append(f"开场画面：{opening['hook']}")
+                if opening.get("first_sentence_hint"):
+                    lines.append(f"首句提示：{opening['first_sentence_hint']}")
+
+            hard_constraints = brief.get("hard_constraints") or []
+            if hard_constraints:
+                lines.append("硬约束：")
+                for c in hard_constraints:
+                    lines.append(f"- {c}")
+
+            # Anti-AI from brief or genre
+            anti_ai = brief.get("anti_ai_contract") or {}
+            if not anti_ai:
+                genre_cfg_path = novel_dir / "novel_genre_config.json"
+                if genre_cfg_path.exists():
+                    try:
+                        anti_ai = (
+                            json.loads(genre_cfg_path.read_text(encoding="utf-8-sig"))
+                            .get("anti_ai_contract") or {}
+                        )
+                    except Exception:
+                        pass
+            if anti_ai.get("line_level_rewrite_rules"):
+                lines.append("反AI规则：")
+                for r in anti_ai["line_level_rewrite_rules"]:
+                    lines.append(f"- {r}")
+            if anti_ai.get("structural_rewrite_rules"):
+                for r in anti_ai["structural_rewrite_rules"]:
+                    lines.append(f"- {r}")
+
+            # Cliffhanger only for last scene
+            if scene_idx == 3:
+                cliffhanger = brief.get("cliffhanger") or {}
+                if isinstance(cliffhanger, dict) and cliffhanger.get("content"):
+                    lines.append(f"结尾卡点（本章最后收尾）：{cliffhanger['content']}")
+                elif cliffhanger:
+                    lines.append(f"结尾卡点：{cliffhanger}")
+
+            return "\n".join(lines)
+
+        # ── Scene 1 ──
+        s1 = await self.write_scene_only(chapter_number, 1, _scene_fragment(1))
+        if not s1.success:
+            return SkillResult(success=False, error=f"Scene 1 failed: {s1.error}")
+
+        # ── Scene 2 ──
+        s1_ending = s1.content[-200:] if s1.content else ""
+        s2 = await self.write_scene_only(chapter_number, 2, _scene_fragment(2), s1_ending)
+        if not s2.success:
+            return SkillResult(success=False, error=f"Scene 2 failed: {s2.error}")
+
+        # ── Scene 3 ──
+        s2_ending = s2.content[-200:] if s2.content else ""
+        s3 = await self.write_scene_only(chapter_number, 3, _scene_fragment(3), s2_ending)
+        if not s3.success:
+            return SkillResult(success=False, error=f"Scene 3 failed: {s3.error}")
+
+        # ── Assembly ──
+        chapter_title = brief.get("chapter_title") or brief.get("title") or f"第{chapter_number}章"
+        assembled = f"# {chapter_title}\n\n{s1.content.strip()}\n\n{s2.content.strip()}\n\n{s3.content.strip()}"
+
+        # ── Disruptor Pass ──
+        import json as _json
+        disorder_anchors_str = _json.dumps(disorder_anchors, ensure_ascii=False) if disorder_anchors else ""
+        disrupt_result = await self._disruptor.process(
+            AgentInput(
+                task_type="structural_disruption",
+                context=assembled,
+                instruction=disorder_anchors_str,
+            )
+        )
+
+        final_content = disrupt_result.content if disrupt_result.success and disrupt_result.content else assembled
+        if not disrupt_result.success:
+            logger.warning("Disruptor pass failed (%s), using assembled draft.", disrupt_result.error)
+
+        # ── Save ──
+        chapter_id = f"ch_{chapter_number:03d}"
+        self._storage.save_chapter(self._novel_id, chapter_id, final_content, {})
+
+        return SkillResult(
+            success=True,
+            content=final_content,
+            data={
+                "chapter_number": chapter_number,
+                "scene_word_counts": [
+                    self._count_story_chars(s1.content),
+                    self._count_story_chars(s2.content),
+                    self._count_story_chars(s3.content),
+                ],
+                "total_word_count": self._count_story_chars(final_content),
+                "disruptor_ran": disrupt_result.success,
+            },
         )
 
     async def check_consistency(self, chapter_number: int) -> SkillResult:

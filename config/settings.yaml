@@ -65,6 +65,15 @@ llm:
       max_tokens: 4096
       temperature: 0.7
 
+    # 阿里云 Coding Plan - Kimi K2.5 (Anthropic-compatible)
+    kimi-k25:
+      model: "kimi-k2.5"
+      api_key: "${ALIYUN_KIMI_KEY}"
+      api_base: "https://coding.dashscope.aliyuncs.com/apps/anthropic"
+      max_tokens: 8192
+      temperature: 0.7
+      provider: "anthropic"
+
     # 备用模型
     gpt-4o:
       model: "openai/gpt-4o"
@@ -83,8 +92,8 @@ agents:
     max_tokens: 4096
 
   writer:
-    model: "deepseek-v3-2-sf"
-    max_tokens: 8192
+      model: "kimi-k25"
+      max_tokens: 8192
 
   # 节奏优化器（通用，原 fanqie_optimizer）
   pacing_optimizer:
@@ -100,20 +109,20 @@ agents:
     npc_concurrent: true
 
   consistency_checker:
-    model: "hunter-alpha"
-    max_tokens: 4096
+      model: "deepseek-chat"
+      max_tokens: 4096
 
   style_polisher:
-    model: "deepseek-v3-2-sf"
-    max_tokens: 4096
+      model: "deepseek-chat"
+      max_tokens: 4096
 
   emotion_risk_control:
-    model: "hunter-alpha"
-    max_tokens: 4096
+      model: "deepseek-chat"
+      max_tokens: 4096
 
   summarizer:
-    model: "hunter-alpha"
-    max_tokens: 2048
+      model: "deepseek-chat"
+      max_tokens: 2048
 
 # RAG 配置
 rag:
