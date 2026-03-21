@@ -17,6 +17,7 @@ build/
 .pytest_cache/
 logs/
 .sisyphus/
+.worktrees/
 *.log
 .mypy_cache/
 sm_state.json

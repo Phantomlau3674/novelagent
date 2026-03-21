@@ -374,6 +374,75 @@ class DirectorModeRebuildTests(unittest.TestCase):
         self.assertNotIn("BAD_LEGACY_SCENE", dumped)
         self.assertNotIn("BAD_LEGACY_QUESTION", dumped)
 
+    def test_split_halves_nonfinal_segment_gets_relaxed_length_budget(self) -> None:
+        session = NovelSession()
+        packet = {
+            "chapter_number": 2,
+            "draft_mode": "split_halves",
+            "segment_index": 1,
+            "segment_count": 4,
+            "ending_hook": "席德跟着引路人往中华文明局走，视线还挂在那道暗纹上",
+            "segment": {
+                "segment_role": "hook",
+                "target_words": 1020,
+            },
+            "stage_contract": {
+                "reveal_blacklist": [],
+                "hard_stop_cues": [],
+            },
+        }
+
+        text = "甲" * 1363
+        hits = session._segment_hard_violations(packet, text)
+
+        self.assertNotIn("__segment_length_overrun__", hits)
+
+    def test_middle_segment_can_mention_ending_hook_without_hard_fail(self) -> None:
+        session = NovelSession()
+        packet = {
+            "chapter_number": 3,
+            "draft_mode": "split_halves",
+            "segment_index": 2,
+            "segment_count": 4,
+            "ending_hook": "评估员说：去三楼报到吧。",
+            "segment": {
+                "segment_role": "procedure",
+                "target_words": 1046,
+            },
+            "stage_contract": {
+                "reveal_blacklist": [],
+                "hard_stop_cues": ["评估员说：去三楼报到吧。"],
+            },
+        }
+
+        hits = session._segment_hard_violations(packet, "评估员说：去三楼报到吧。")
+
+        self.assertNotIn("__premature_boundary_cue__", hits)
+        self.assertNotIn("__premature_ending_hook__", hits)
+
+    def test_split_halves_first_segment_can_touch_hook_without_premature_fail(self) -> None:
+        session = NovelSession()
+        packet = {
+            "chapter_number": 3,
+            "draft_mode": "split_halves",
+            "segment_index": 1,
+            "segment_count": 4,
+            "ending_hook": "评估员说：去三楼报到吧。",
+            "segment": {
+                "segment_role": "hook",
+                "target_words": 1048,
+            },
+            "stage_contract": {
+                "reveal_blacklist": [],
+                "hard_stop_cues": ["评估员说：去三楼报到吧。"],
+            },
+        }
+
+        hits = session._segment_hard_violations(packet, "评估员说：去三楼报到吧。")
+
+        self.assertNotIn("__premature_boundary_cue__", hits)
+        self.assertNotIn("__premature_ending_hook__", hits)
+
     def test_write_by_scenes_uses_runtime_hooks_instead_of_legacy_brief_fields(self) -> None:
         session = NovelSession()
         session._initialized = True
@@ -1122,6 +1191,7 @@ class DirectorModeRebuildTests(unittest.TestCase):
         session = NovelSession()
         hits = session._segment_hard_violations(
             {
+                "draft_mode": "single_pass",
                 "segment": {"segment_id": "seg_01", "target_words": 1000},
                 "segment_index": 1,
                 "segment_count": 3,
@@ -1140,8 +1210,9 @@ class DirectorModeRebuildTests(unittest.TestCase):
         session = NovelSession()
         hits = session._segment_hard_violations(
             {
-                "segment": {"segment_id": "seg_02", "target_words": 1000},
-                "segment_index": 2,
+                "draft_mode": "single_pass",
+                "segment": {"segment_id": "seg_01", "target_words": 1000},
+                "segment_index": 1,
                 "segment_count": 3,
                 "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来",
                 "stage_contract": {
@@ -1607,6 +1678,84 @@ class DirectorModeRebuildTests(unittest.TestCase):
         self.assertTrue(result.data["consistency"]["passed"])
         self.assertTrue(saved_status["consistency"]["passed"])
         self.assertEqual(stored_content["value"], "前文。\n\n意识熄灭前，投影幕布上的文明树亮了起来")
+
+    def test_run_post_draft_pipeline_rejects_blocking_final_consistency(self) -> None:
+        session = NovelSession()
+        session._novel_id = "demo"
+
+        saved_status: dict[str, object] = {}
+        saved_chapter_calls: list[tuple] = []
+        rejected_attempts: list[dict[str, object]] = []
+
+        storage = SimpleNamespace(
+            load_runtime_brief=lambda novel_id, chapter_id: {
+                "stage_contract": {
+                    "hard_stop_at_outline_hook": False,
+                    "hard_stop_cues": [],
+                    "forbidden_spaces": [],
+                    "forbidden_actions": [],
+                    "forbidden_institutions": [],
+                    "forbidden_terms": [],
+                    "reveal_blacklist": [],
+                },
+                "ending_hook": "",
+            },
+            save_rejected_attempt=lambda novel_id, chapter_id, payload: rejected_attempts.append(payload) or Path("reviews/rejected/ch_001.attempt.json"),
+            save_chapter_status=lambda novel_id, chapter_id, payload: saved_status.update(payload),
+            save_chapter=lambda *args, **kwargs: saved_chapter_calls.append((args, kwargs)),
+            load_chapter=lambda novel_id, chapter_id: (None, None),
+        )
+        session._storage = storage
+        session._config = SimpleNamespace(
+            get_writing_mode=lambda: "quality",
+            get_writing_mode_config=lambda: {"skip_polish": True},
+        )
+        session._risk = SimpleNamespace(process=lambda *_args, **_kwargs: None)
+        session._get_director_constraints = lambda: {  # type: ignore[method-assign]
+            "preserve_segment_boundaries": True,
+            "postprocess_mode": "audit_only",
+            "allow_consistency_rewrite": False,
+            "disable_disruptor_reflow": True,
+        }
+        session._sanitize_saved_chapter = lambda chapter_number: {"changed": False, "removed_markers": []}  # type: ignore[method-assign]
+        session._audit_reveal = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_economy = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_depth = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_voice = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_humanness = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_style_canon = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._enforce_ai_trace_cleanup = lambda chapter_number: asyncio.sleep(0, result={"ran": False, "flagged": False, "finding_count": 0, "findings": []})  # type: ignore[method-assign]
+        session._enforce_density_requirements = lambda chapter_number, brief_path=None: asyncio.sleep(0, result={"ran": False, "flagged": False, "findings": []})  # type: ignore[method-assign]
+        session.update_memory = lambda chapter_number: asyncio.sleep(0, result=None)  # type: ignore[method-assign]
+        session.assess_risk = lambda chapter_number: asyncio.sleep(0, result=SimpleNamespace(success=True, data={}, content="", error=""))  # type: ignore[method-assign]
+
+        async def fake_check(chapter_number: int, content: str):
+            return SimpleNamespace(
+                success=True,
+                data={
+                    "passed": False,
+                    "issues": [
+                        {"severity": "high", "description": "chapter still overruns outline boundary"},
+                    ],
+                },
+                content="",
+                error="",
+            )
+
+        session._check_consistency_on_content = fake_check  # type: ignore[method-assign]
+
+        result = asyncio.run(
+            session._run_post_draft_pipeline(
+                1,
+                "正文还带着越界尾巴。",
+            )
+        )
+
+        self.assertFalse(result.success)
+        self.assertEqual(saved_status.get("status"), "rejected")
+        self.assertFalse(saved_status.get("trusted_summary"))
+        self.assertEqual(len(saved_chapter_calls), 0)
+        self.assertEqual(len(rejected_attempts), 1)
 
     def test_run_post_draft_pipeline_applies_selective_humanness_cleanup_in_audit_only_mode(self) -> None:
         session = NovelSession()

@@ -1040,6 +1040,7 @@ class NovelSession:
         segment = segment_packet.get("segment") or {}
         contract = segment_packet.get("stage_contract") or {}
         is_final_segment = int(segment_packet.get("segment_index") or 0) == int(segment_packet.get("segment_count") or 0)
+        is_first_segment = int(segment_packet.get("segment_index") or 0) <= 1
         hits: list[str] = []
         for group in ("reveal_blacklist",):
             for term in contract.get(group) or []:
@@ -1047,15 +1048,17 @@ class NovelSession:
                     hits.append(term)
         ending_hook = str(segment_packet.get("ending_hook") or "").strip()
         stop_cues = [str(item).strip() for item in (contract.get("hard_stop_cues") or []) if str(item).strip()]
-        if not is_final_segment:
+        draft_mode = str(segment_packet.get("draft_mode") or "")
+        enforce_premature_hook_guard = draft_mode != "split_halves"
+        if enforce_premature_hook_guard and is_first_segment and not is_final_segment:
             for cue in stop_cues:
                 if cue in text:
                     hits.append("__premature_boundary_cue__")
                     break
-        if ending_hook and not is_final_segment and ending_hook in text:
+        if ending_hook and enforce_premature_hook_guard and is_first_segment and not is_final_segment and ending_hook in text:
             hits.append("__premature_ending_hook__")
         target_words = int(segment.get("target_words") or 0)
-        if target_words:
+        if target_words and draft_mode != "split_halves":
             segment_role = str(segment.get("segment_role") or "")
             if is_final_segment and segment_role == "ending_hook":
                 max_chars = max(420, int(target_words * 1.6))
@@ -3946,6 +3949,44 @@ class NovelSession:
         final_check = check
         if writing_mode != "volume":
             final_check = await self._check_consistency_on_content(chapter_number, final_content)
+        if final_check and self._consistency_has_blocking_issues(final_check.data):
+            blocking_codes = self._infer_hard_fail_codes(
+                final_content,
+                chapter_number,
+                stage_contract,
+                final_check.data,
+            )
+            if not blocking_codes:
+                blocking_codes = ["blocking_consistency_error"]
+            rejected_payload = {
+                "chapter_id": chapter_id,
+                "chapter_number": chapter_number,
+                "status": "rejected",
+                "hard_fail_codes": blocking_codes,
+                "consistency": final_check.data,
+                "stage_contract": stage_contract,
+                "writer_packet_path": f"briefs/{chapter_id}.runtime.json",
+                "attempt_content": final_content,
+            }
+            rejected_path = self._storage.save_rejected_attempt(self._novel_id, chapter_id, rejected_payload)
+            status_payload = self._save_chapter_status(
+                chapter_number,
+                "rejected",
+                hard_fail_codes=blocking_codes,
+                rejected_attempt_path=str(rejected_path),
+                consistency=final_check.data,
+            )
+            return SkillResult(
+                success=False,
+                error=f"Consistency gate rejected {chapter_id}: {', '.join(blocking_codes)}",
+                data={
+                    "chapter_number": chapter_number,
+                    "hard_fail_codes": blocking_codes,
+                    "consistency": final_check.data,
+                    "chapter_status": status_payload,
+                    "rejected_attempt_path": str(rejected_path),
+                },
+            )
         reveal_audit = self._audit_reveal(final_content, chapter_number)
         economy_audit = self._audit_economy(final_content, chapter_number)
         depth_rule_audit = self._audit_depth(final_content, chapter_number)

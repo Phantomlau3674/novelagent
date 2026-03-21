@@ -94,42 +94,6 @@ class ContextAssembler:
         outline_json = chapter_outline.model_dump_json()
         key_scenes = self._format_key_scenes(chapter_outline)
 
-        if focused:
-            if runtime_packet:
-                packet_json = json.dumps(runtime_packet, ensure_ascii=False, indent=2)
-                compact_sections = [
-                    ("运行时导演包（优先级最高）", packet_json),
-                    ("角色状态", character_statuses),
-                    ("开场桥接合同（先承接，再起势）", opening_bridge),
-                    ("上一章结尾（必须承接）", previous_ending),
-                    ("最近章节摘要（只保留连续性关键信息）", recent_summaries),
-                    ("相关史料", rag_references),
-                ]
-            else:
-                compact_sections = [
-                    ("世界观摘要", world_brief),
-                    ("本章摘要", chapter_outline.summary or "详见导演简报。"),
-                    ("关键场景", key_scenes),
-                    ("硬事实锁（回顾旧事不得改写）", fact_lock),
-                    ("角色状态", character_statuses),
-                    ("开场桥接合同（先承接，再起势）", opening_bridge),
-                    ("上一章结尾（必须承接）", previous_ending),
-                    ("最近章节摘要（只保留连续性关键信息）", recent_summaries),
-                    ("相关史料", rag_references),
-                    ("辩论结果", debate_results),
-                ]
-            compact_context = "\n\n".join(
-                f"{title}:\n{content}"
-                for title, content in compact_sections
-                if content
-                and not str(content).startswith("暂无")
-                and str(content) != "无辩论需求。"
-            )
-            return [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": compact_context},
-            ]
-
         return [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"世界观摘要:\n{world_brief}"},

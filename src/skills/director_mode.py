@@ -231,8 +231,8 @@ class DirectorMode:
         target_word_count = int(brief.get("target_word_count") or 3200)
         min_word_count = int(brief.get("min_word_count") or max(3000, target_word_count - 250))
         max_word_count = int(brief.get("max_word_count") or max(4000, target_word_count + 400))
-        scene_plan = brief.get("scene_plan") or []
-        minimum_scene_count = max(3, len(scene_plan) if isinstance(scene_plan, list) else 0)
+        segment_plan = brief.get("segment_plan") or []
+        minimum_scene_count = max(3, len(segment_plan) if isinstance(segment_plan, list) else 0)
         chapter_title = brief.get("title") or (outline or {}).get("title") or f"Chapter {chapter_num}"
         return {
             "chapter_title": chapter_title,
