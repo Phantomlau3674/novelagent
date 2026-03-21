@@ -33,6 +33,95 @@ class _FakeSession:
 
 
 class DirectorModeRebuildTests(unittest.TestCase):
+    def test_director_brief_payload_omits_legacy_writer_fields(self) -> None:
+        director = DirectorMode()
+        director._initialized = True
+        director._novel_id = "demo"
+        director._novel_dir = Path(".")
+        director._outline = {
+            "chapters": [
+                {
+                    "chapter_number": 3,
+                    "title": "面试",
+                    "summary": "席德被带去做评估。",
+                    "cliffhanger": "评估员说：去三楼报到吧。",
+                    "involved_characters": ["席德", "评估员"],
+                }
+            ]
+        }
+        director.collect_context = lambda chapter_num: {"summary": "context"}  # type: ignore[method-assign]
+        director._load_chapter_shape = lambda chapter_num: {  # type: ignore[method-assign]
+            "chapter_type": "procedure",
+            "shape_signature": "sig",
+            "segment_plan": [
+                {"segment_id": "seg_01", "segment_role": "hook", "segment_goal": "先承接", "conflict_payload": "带去评估", "target_words": 900},
+                {"segment_id": "seg_02", "segment_role": "procedure", "segment_goal": "落流程", "conflict_payload": "扫描评估", "target_words": 1100},
+                {"segment_id": "seg_03", "segment_role": "dialogue_pressure", "segment_goal": "压问答", "conflict_payload": "信息不对称", "target_words": 900},
+                {"segment_id": "seg_04", "segment_role": "ending_hook", "segment_goal": "收在报到", "conflict_payload": "给下章接口", "target_words": 260},
+            ],
+            "transition_rules": [{"tone_shift": "cool->hard"}],
+            "detail_ledger": {},
+        }
+        director._get_discussion_entry = lambda chapter_num: {  # type: ignore[method-assign]
+            "true_conflict": "系统先量他够不够资格留下。",
+            "chapter_type": "procedure",
+            "ending_interface": {"target_hook": "评估员说：去三楼报到吧。"},
+        }
+        director._get_reveal_rule = lambda chapter_num: {  # type: ignore[method-assign]
+            "chapter_mission": "席德被带去做一次冷测压式评估。",
+            "surface_conflict": "被量资格。",
+            "deep_contradiction": "被录用不等于被信任。",
+            "unsaid_truth": "真正的问题还不会让他碰。",
+            "depth_carrier": "流程压力",
+            "allowed_reveals": [],
+            "forbidden_reveals": ["1793"],
+        }
+        director._load_brief = lambda chapter_num: {}  # type: ignore[method-assign]
+        director._load_summary = lambda chapter_num: None  # type: ignore[method-assign]
+        director._load_chapter = lambda chapter_num: None  # type: ignore[method-assign]
+        director._build_bridge_contract = lambda chapter_num, outline, previous_ending, previous_summary, previous_brief: {  # type: ignore[method-assign]
+            "required": True,
+            "bridge_source_mode": "outline_first",
+            "authoritative_previous_hook": "席德跟着引路人继续往前。",
+            "entry_action": "席德被带去做一次冷测压式评估。",
+            "opening_questions": ["上一章动作怎么接进来"],
+        }
+        director._build_default_density_requirements = lambda chapter_num, brief, outline: {"target_word_count": 3300}  # type: ignore[method-assign]
+        director._build_default_dialogue_tension = lambda chapter_num, reveal_rule, discussion: {}  # type: ignore[method-assign]
+        director._build_default_character_notes = lambda chapter_num, reveal_rule: {}  # type: ignore[method-assign]
+        director._build_novel_constraints = lambda chapter_num, outline, reveal_rule: {}  # type: ignore[method-assign]
+        director._build_anti_ai_contract = lambda chapter_num, outline: {}  # type: ignore[method-assign]
+        director._build_style_anchor = lambda chapter_num: {}  # type: ignore[method-assign]
+        director._build_context_control = lambda chapter_num: {}  # type: ignore[method-assign]
+        director._build_mechanics_plan = lambda chapter_num, outline, reveal_rule: {}  # type: ignore[method-assign]
+        director._build_expansion_targets = lambda chapter_num, outline, reveal_rule: []  # type: ignore[method-assign]
+        director._infer_depth_bundle = lambda **kwargs: (  # type: ignore[method-assign]
+            "席德被带去做一次冷测压式评估。",
+            "被量资格。",
+            "被录用不等于被信任。",
+            "流程压力",
+        )
+        director._load_json = lambda filename: {"style_canon": {"label": "general_story_first"}} if filename == "director_profile.json" else {}  # type: ignore[method-assign]
+
+        brief = director._build_brief_payload(3)
+
+        for legacy_field in (
+            "opening",
+            "cliffhanger",
+            "scene_plan",
+            "scene_question",
+            "scene_block",
+            "scene_turn",
+            "scene_aftertaste",
+            "dopamine_cycle",
+            "shuangdian_nodes",
+        ):
+            self.assertNotIn(legacy_field, brief)
+        self.assertEqual(brief["chapter_title"], "面试")
+        self.assertEqual(brief["ending_hook"], "评估员说：去三楼报到吧。")
+        self.assertIn("bridge_contract", brief)
+        self.assertIn("segment_plan", brief)
+
     def test_project_writer_prompt_uses_packet_only_terms(self) -> None:
         prompt_path = Path("config/prompts/writer_wenming_zhilun_001.txt")
         prompt = prompt_path.read_text(encoding="utf-8-sig")
@@ -192,6 +281,98 @@ class DirectorModeRebuildTests(unittest.TestCase):
         )
         self.assertNotIn("voice_bible", packet["voice_anchor"])
         self.assertLessEqual(len(packet["required_details"]), 5)
+
+    def test_runtime_packet_ignores_legacy_brief_writer_fields(self) -> None:
+        session = NovelSession()
+        session._novel_id = "demo"
+        session._storage = object()
+
+        outline = type(
+            "Outline",
+            (),
+            {
+                "title": "面试",
+                "summary": "席德被带去评估。",
+                "involved_characters": ["席德", "评估员"],
+                "key_scenes": [],
+                "cliffhanger": "评估员说：去三楼报到吧。",
+            },
+        )()
+        session._get_outline = lambda chapter: outline  # type: ignore[method-assign]
+        session._ensure_director_profile = lambda: {  # type: ignore[method-assign]
+            "voice_bible": {"席德": {"speech_pattern": "短句", "sentence_length": "medium", "emotional_expression": "suppressed"}},
+            "segment_style_cards": session._default_segment_style_cards(),
+        }
+        session._get_reveal_rule = lambda chapter: {  # type: ignore[method-assign]
+            "chapter_mission": "席德被带去做一次冷测压式评估。",
+            "surface_conflict": "被量资格。",
+            "deep_contradiction": "被录用不等于被信任。",
+            "unsaid_truth": "真正的问题还不会让他碰。",
+            "depth_carrier": "流程压力",
+            "allowed_reveals": [],
+            "forbidden_reveals": ["1793"],
+        }
+        session._load_chapter_shape = lambda chapter: {  # type: ignore[method-assign]
+            "shape_signature": "sig",
+            "segment_plan": [
+                {"segment_id": "seg_01", "segment_role": "hook", "target_words": 900},
+                {"segment_id": "seg_02", "segment_role": "procedure", "target_words": 1100},
+                {"segment_id": "seg_03", "segment_role": "dialogue_pressure", "target_words": 900},
+                {"segment_id": "seg_04", "segment_role": "ending_hook", "target_words": 260},
+            ],
+            "detail_ledger": {"must_use_details": [], "allowed_details": [], "segment_details": {}, "forbidden_details": []},
+        }
+        session._get_director_constraints = lambda: {  # type: ignore[method-assign]
+            "previous_segment_tail_chars": 180,
+            "preserve_segment_boundaries": True,
+            "postprocess_mode": "audit_only",
+        }
+        session._get_stage_contract = lambda chapter: {  # type: ignore[method-assign]
+            "protagonist_form": "observer",
+            "allowed_spaces": ["录用司"],
+            "forbidden_spaces": ["工位"],
+            "allowed_interactions": ["评估"],
+            "forbidden_actions": ["报到"],
+            "allowed_institutions": ["录用司"],
+            "forbidden_institutions": [],
+            "reveal_blacklist": ["1793"],
+            "forbidden_terms": [],
+        }
+        session._brief_staleness_report = lambda chapter, brief=None: {"stale": False}  # type: ignore[method-assign]
+        session._outline_hook = lambda chapter, fallback_to_summary=False: "评估员说：去三楼报到吧。" if chapter == 3 else "席德跟着引路人继续往前。"  # type: ignore[method-assign]
+
+        packet = session._compile_runtime_brief_payload(
+            3,
+            {
+                "chapter_title": "面试",
+                "chapter_mission": "席德被带去做一次冷测压式评估。",
+                "chapter_boundary": "评估员说：去三楼报到吧。",
+                "ending_hook": "评估员说：去三楼报到吧。",
+                "bridge_contract": {
+                    "authoritative_previous_hook": "席德跟着引路人继续往前。",
+                    "must_answer": ["上一章动作怎么接进来"],
+                    "entry_action": "席德被带去做一次冷测压式评估。",
+                },
+                "segment_plan": [
+                    {"segment_id": "seg_01", "segment_role": "hook", "target_words": 900},
+                    {"segment_id": "seg_02", "segment_role": "procedure", "target_words": 1100},
+                    {"segment_id": "seg_03", "segment_role": "dialogue_pressure", "target_words": 900},
+                    {"segment_id": "seg_04", "segment_role": "ending_hook", "target_words": 260},
+                ],
+                "required_details": [{"detail_key": "d1", "content": "录用司门口", "source": "outline"}],
+                "voice_anchor": {"pov_voice": {"name": "席德"}},
+                "opening": {"hook": "BAD_LEGACY_OPEN"},
+                "cliffhanger": {"content": "BAD_LEGACY_END"},
+                "scene_plan": [{"purpose": "BAD_LEGACY_SCENE"}],
+                "scene_question": ["BAD_LEGACY_QUESTION"],
+            },
+        )
+
+        dumped = json.dumps(packet, ensure_ascii=False)
+        self.assertNotIn("BAD_LEGACY_OPEN", dumped)
+        self.assertNotIn("BAD_LEGACY_END", dumped)
+        self.assertNotIn("BAD_LEGACY_SCENE", dumped)
+        self.assertNotIn("BAD_LEGACY_QUESTION", dumped)
 
     def test_write_by_scenes_uses_runtime_hooks_instead_of_legacy_brief_fields(self) -> None:
         session = NovelSession()

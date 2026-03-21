@@ -691,11 +691,11 @@ class NovelSession:
             brief.get("bridge_contract") or {},
             outline,
         )
-        cliffhanger = brief.get("cliffhanger") or {}
         current_outline_hook = self._outline_hook(chapter_number, fallback_to_summary=False)
         ending_hook = self._minimal_hook_text(
             current_outline_hook
-            or (cliffhanger.get("content") if isinstance(cliffhanger, dict) else str(cliffhanger))
+            or brief.get("ending_hook")
+            or brief.get("chapter_boundary")
         )
         allowed_reveals = brief.get("allowed_reveals") or reveal_rule.get("allowed_reveals") or []
         forbidden_reveals = brief.get("forbidden_reveals") or reveal_rule.get("forbidden_reveals") or []

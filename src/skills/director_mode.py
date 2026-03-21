@@ -356,10 +356,6 @@ class DirectorMode:
                 "must_attach_to_scene": True,
             }
         normalized.setdefault("cutlist", [])
-        normalized.setdefault("scene_question", [])
-        normalized.setdefault("scene_block", [])
-        normalized.setdefault("scene_turn", [])
-        normalized.setdefault("scene_aftertaste", [])
         return normalized
 
     def _get_reveal_rule(self, chapter_num: int) -> dict[str, Any]:
@@ -598,43 +594,9 @@ class DirectorMode:
                     "segment_roles": discussion.get("segment_roles") or [scene.get("scene_type") for scene in scene_plan],
                     "reasoning": discussion.get("true_conflict") or summary,
                 },
-                "opening": {
-                    "style": first_segment.get("style_slot") or "cool_narration",
-                    "hook": opening_hook,
-                    "first_sentence_hint": bridge_contract.get("enforcement_note") or "首段先接住前态，再立当前压力。",
-                },
-                "shuangdian_nodes": [
-                    {
-                        "position_hint": "前段",
-                        "type": first_segment.get("segment_role") or "hook",
-                        "description": first_segment.get("segment_goal") or opening_hook,
-                        "intensity": 6,
-                    },
-                    {
-                        "position_hint": "中段",
-                        "type": "pressure_turn",
-                        "description": "把本章必须知道的机制或关系压力落到现场。",
-                        "intensity": 7,
-                    },
-                    {
-                        "position_hint": "结尾",
-                        "type": last_segment.get("segment_role") or "ending_hook",
-                        "description": last_segment.get("segment_goal") or next_hook,
-                        "intensity": 8,
-                    },
-                ],
-                "dopamine_cycle": {
-                    "suppress": previous_hook or "先让当前困境压住人物。",
-                    "explosion": discussion.get("true_conflict") or summary,
-                    "harvest": next_hook,
-                },
-                "cliffhanger": {
-                    "type": "ending_hook",
-                    "content": current_outline_hook or last_segment.get("segment_goal") or next_hook,
-                    "scene_location": "",
-                    "next_chapter_hook": next_hook,
-                },
-                "scene_plan": scene_plan,
+                "chapter_boundary": current_outline_hook or last_segment.get("segment_goal") or next_hook,
+                "ending_hook": current_outline_hook or last_segment.get("segment_goal") or next_hook,
+                "segment_plan": shape.get("segment_plan") or [],
                 "stage_contract": stage_contract,
                 "information_asymmetry": [
                     {
@@ -674,10 +636,6 @@ class DirectorMode:
                     "不要用长段自我解释补充深意。",
                     "不要把角色对白写成作者讲义。",
                 ],
-                "scene_question": [str(scene.get("segment_goal") or "") for scene in (shape.get("segment_plan") or []) if scene.get("segment_goal")],
-                "scene_block": [str(scene.get("conflict_payload") or "") for scene in (shape.get("segment_plan") or []) if scene.get("conflict_payload")],
-                "scene_turn": [str(rule.get("tone_shift") or "") for rule in (shape.get("transition_rules") or []) if rule.get("tone_shift")],
-                "scene_aftertaste": [str(last_segment.get("segment_goal") or next_hook)],
                 "novel_constraints": novel_constraints,
                 "anti_ai_contract": anti_ai_contract,
                 "ai_trace_avoidance": [
@@ -691,11 +649,6 @@ class DirectorMode:
                     "writer_forbidden_sources": ["docs/new_civilization_novel_handoff.md"],
                     "preferred_packet": ["writer_packet"],
                 },
-                "micro_hooks": [
-                    opening_hook,
-                    previous_hook or unsaid_truth,
-                    next_hook,
-                ],
                 "mechanics_plan": {
                     "chapter_shape": chapter_type or "dynamic",
                     "segment_count": len(shape.get("segment_plan") or []),
@@ -703,6 +656,19 @@ class DirectorMode:
                 },
             }
         )
+        for legacy_field in (
+            "opening",
+            "cliffhanger",
+            "scene_plan",
+            "scene_question",
+            "scene_block",
+            "scene_turn",
+            "scene_aftertaste",
+            "dopamine_cycle",
+            "shuangdian_nodes",
+            "micro_hooks",
+        ):
+            brief.pop(legacy_field, None)
         return brief
 
     def _refresh_generation_freeze_after_rebuild(
@@ -1051,17 +1017,13 @@ class DirectorMode:
         if brief.get("chapter_number") != chapter_num:
             issues.append({"code": "chapter_number_mismatch", "message": "chapter_number does not match file index."})
             recommendations.append("Fix chapter_number to avoid loading wrong brief.")
-        if chapter_num > 1 and not (brief.get("bridge_contract") or brief.get("opening_bridge")):
+        if chapter_num > 1 and not brief.get("bridge_contract"):
             issues.append({"code": "missing_bridge_contract", "message": "Missing opening bridge contract."})
             recommendations.append("Add bridge_contract and enforce opening handoff.")
-        opening = brief.get("opening") or {}
-        if not opening.get("hook"):
-            issues.append({"code": "missing_opening_hook", "message": "opening.hook is missing."})
-            recommendations.append("Add opening.hook and first sentence handoff.")
-        scene_plan = brief.get("scene_plan")
-        if not isinstance(scene_plan, list) or not scene_plan:
-            issues.append({"code": "missing_scene_plan", "message": "scene_plan is missing."})
-            recommendations.append("Provide at least 3 scenes with clear turns.")
+        segment_plan = brief.get("segment_plan")
+        if not isinstance(segment_plan, list) or not segment_plan:
+            issues.append({"code": "missing_segment_plan", "message": "segment_plan is missing."})
+            recommendations.append("Provide a segment_plan with clear chapter turns.")
         for field_name in ["target_word_count", "min_word_count", "max_word_count"]:
             if not brief.get(field_name):
                 issues.append({"code": f"missing_{field_name}", "message": f"{field_name} is missing."})
@@ -1070,11 +1032,13 @@ class DirectorMode:
         for field_name in ["chapter_mission", "surface_conflict", "deep_contradiction", "unsaid_truth", "allowed_reveals", "forbidden_reveals"]:
             if field_name not in brief:
                 issues.append({"code": f"missing_{field_name}", "message": f"{field_name} is missing."})
-        if not brief.get("cliffhanger"):
-            issues.append({"code": "missing_cliffhanger", "message": "cliffhanger is missing."})
+        if not brief.get("chapter_boundary"):
+            issues.append({"code": "missing_chapter_boundary", "message": "chapter_boundary is missing."})
+        if not brief.get("ending_hook"):
+            issues.append({"code": "missing_ending_hook", "message": "ending_hook is missing."})
 
         status = "ok"
-        blocking_codes = {"missing_brief", "outline_title_mismatch", "chapter_number_mismatch", "missing_bridge_contract", "missing_scene_plan"}
+        blocking_codes = {"missing_brief", "outline_title_mismatch", "chapter_number_mismatch", "missing_bridge_contract", "missing_segment_plan", "missing_chapter_boundary", "missing_ending_hook"}
         if any(issue["code"] in blocking_codes for issue in issues):
             status = "rewrite_recommended"
         elif issues:
