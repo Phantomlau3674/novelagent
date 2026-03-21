@@ -1,0 +1,62 @@
+{
+  "generated_by": "director_5_canonical",
+  "writing_mode": "quality",
+  "stage_contract": {
+    "protagonist_form": "observer",
+    "allowed_spaces": [
+      "录用司",
+      "评估区"
+    ],
+    "forbidden_spaces": [
+      "工位",
+      "档案柜",
+      "工作台",
+      "办公室"
+    ],
+    "allowed_interactions": [
+      "灵魂评估",
+      "分配结果",
+      "记住警告"
+    ],
+    "forbidden_actions": [
+      "正式报到",
+      "领取工位",
+      "开始任务",
+      "查看档案",
+      "阅读绿色档案"
+    ],
+    "allowed_institutions": [
+      "录用司",
+      "中华文明局",
+      "监察司"
+    ],
+    "forbidden_institutions": [],
+    "forbidden_terms": [
+      "工位号",
+      "等待任务分配",
+      "绿色档案",
+      "黄河改道",
+      "权限不足",
+      "光幕墙",
+      "档案柜",
+      "右手边走廊",
+      "左转",
+      "一楼",
+      "上不去",
+      "只能到一楼",
+      "你的上级在一楼"
+    ],
+    "reveal_blacklist": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "历史决定论"
+    ],
+    "hard_stop_at_outline_hook": true,
+    "hard_stop_cues": [
+      "去三楼报到吧",
+      "你的上级在等你",
+      "那道暗纹和那个年份还压在心口"
+    ]
+  }
+}

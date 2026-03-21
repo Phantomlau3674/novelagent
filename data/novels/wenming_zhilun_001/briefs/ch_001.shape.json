@@ -1,0 +1,195 @@
+{
+  "chapter_number": 1,
+  "chapter_title": "最后一局",
+  "chapter_type": "wonder_contact",
+  "shape_signature": "wonder_contact:hook-conflict_turn-ending_hook:24f4b4e0",
+  "true_conflict": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+  "reveal_cap": 1,
+  "opening_interface": {
+    "previous_state": "",
+    "entry_action": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+    "must_answer_in_first_segment": []
+  },
+  "ending_interface": {
+    "must_deliver_next_hook": true,
+    "target_hook": "意识熄灭前，投影幕布上的文明树亮了起来"
+  },
+  "segment_plan": [
+    {
+      "segment_id": "seg_01",
+      "segment_role": "hook",
+      "segment_goal": "承接上章状态，迅速建立本章第一压力面。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定",
+        "不要写成模板开场"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1570,
+      "entry_state": "",
+      "exit_state": "hook_done_1",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_1"
+      ]
+    },
+    {
+      "segment_id": "seg_02",
+      "segment_role": "conflict_turn",
+      "segment_goal": "让当前冲突真正转弯，不要只加一句解释。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "pressure_turn",
+      "target_words": 1570,
+      "entry_state": "hook_done_1",
+      "exit_state": "conflict_turn_done_2",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_3"
+      ]
+    },
+    {
+      "segment_id": "seg_03",
+      "segment_role": "ending_hook",
+      "segment_goal": "明确交出下一章接口。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "aftertaste",
+      "target_words": 260,
+      "entry_state": "conflict_turn_done_2",
+      "exit_state": "ending_hook_done_3",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "outline_cliffhanger"
+      ]
+    }
+  ],
+  "transition_rules": [
+    {
+      "from_segment_id": "seg_01",
+      "to_segment_id": "seg_02",
+      "carry_state": "hook_done_1",
+      "must_answer": [],
+      "tone_shift": "cool_narration->pressure_turn"
+    },
+    {
+      "from_segment_id": "seg_02",
+      "to_segment_id": "seg_03",
+      "carry_state": "conflict_turn_done_2",
+      "must_answer": [],
+      "tone_shift": "pressure_turn->aftertaste"
+    }
+  ],
+  "anti_template_notes": [],
+  "detail_ledger": {
+    "chapter_number": 1,
+    "chapter_title": "最后一局",
+    "must_use_details": [
+      {
+        "detail_key": "summary_1",
+        "detail_type": "process",
+        "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "summary_2",
+        "detail_type": "concept",
+        "content": "死亡正在发生，但他还在讲 AI 的走位逻辑",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "entry_action",
+        "detail_type": "process",
+        "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+        "source": "bridge",
+        "pressure_role": "opening_pressure",
+        "reusable": true
+      }
+    ],
+    "allowed_details": [
+      {
+        "detail_key": "summary_3",
+        "detail_type": "concept",
+        "content": "台下出现一个他认不出来的 VP，用席德自己生造的参数名词接话",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "outline_cliffhanger",
+        "detail_type": "process",
+        "content": "意识熄灭前，投影幕布上的文明树亮了起来。",
+        "source": "outline",
+        "pressure_role": "ending_state",
+        "reusable": false
+      }
+    ],
+    "forbidden_details": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "路径依赖",
+      "共同虚构"
+    ],
+    "segment_details": {
+      "seg_01": [
+        {
+          "detail_key": "summary_1",
+          "detail_type": "process",
+          "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边",
+          "source": "outline",
+          "pressure_role": "chapter_summary",
+          "reusable": true
+        }
+      ],
+      "seg_02": [
+        {
+          "detail_key": "summary_3",
+          "detail_type": "concept",
+          "content": "台下出现一个他认不出来的 VP，用席德自己生造的参数名词接话",
+          "source": "outline",
+          "pressure_role": "chapter_summary",
+          "reusable": true
+        }
+      ],
+      "seg_03": [
+        {
+          "detail_key": "outline_cliffhanger",
+          "detail_type": "process",
+          "content": "意识熄灭前，投影幕布上的文明树亮了起来。",
+          "source": "outline",
+          "pressure_role": "ending_state",
+          "reusable": false
+        }
+      ]
+    },
+    "max_new_details_per_segment": 2,
+    "max_new_named_nouns_per_segment": 1
+  }
+}

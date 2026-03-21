@@ -1,0 +1,357 @@
+{
+  "chapter_number": 2,
+  "title": "光脉",
+  "chapter_title": "光脉",
+  "target_word_count": 3300,
+  "min_word_count": 3050,
+  "max_word_count": 4000,
+  "chapter_mission": "席德醒来，看到无数光线交织的异界——第一眼以为是游戏 bug 画面",
+  "surface_conflict": "席德醒来，看到无数光线交织的异界——第一眼以为是游戏 bug 画面",
+  "deep_contradiction": "那条暗纹不是自然噪点，它指向一段人人都知道却没人当场说破的历史伤口。",
+  "unsaid_truth": "那道暗纹背后的年份，席德心里已经认出来了。",
+  "depth_carrier": "旧伤识别",
+  "allowed_reveals": [],
+  "forbidden_reveals": [
+    "1793",
+    "鸦片战争",
+    "明初海禁",
+    "路径依赖",
+    "共同虚构",
+    "文明基因",
+    "历史决定论"
+  ],
+  "target_tension": 7,
+  "narrative_rhythm": {
+    "chapter_type": "wonder_contact",
+    "shape_signature": "wonder_contact:hook-observation-mechanism_drop-ending_hook:218b0377",
+    "segment_roles": [
+      "hook",
+      "observation",
+      "mechanism_drop",
+      "ending_hook"
+    ],
+    "reasoning": "席德醒来，看到无数光线交织的异界——第一眼以为是游戏 bug 画面"
+  },
+  "chapter_boundary": "席德跟着引路人往中华文明局走，视线还挂在那道暗纹上。",
+  "ending_hook": "席德跟着引路人往中华文明局走，视线还挂在那道暗纹上。",
+  "segment_plan": [
+    {
+      "segment_id": "seg_01",
+      "segment_role": "hook",
+      "segment_goal": "承接上章状态，迅速建立本章第一压力面。",
+      "conflict_payload": "席德醒来，看到无数光线交织的异界，第一眼以为是游戏 bu",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定",
+        "不要写成模板开场"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1280,
+      "entry_state": "意识熄灭前，投影幕布上的文明树亮了起来。",
+      "exit_state": "hook_done_1",
+      "bridge_questions": [
+        "意识熄灭前，投影幕布上的文明树亮了起来。"
+      ],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_1"
+      ]
+    },
+    {
+      "segment_id": "seg_02",
+      "segment_role": "observation",
+      "segment_goal": "让人物在观察中获取信息，但不要把观察写成说明书。",
+      "conflict_payload": "席德醒来，看到无数光线交织的异界，第一眼以为是游戏 bu",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1080,
+      "entry_state": "hook_done_1",
+      "exit_state": "observation_done_2",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_3"
+      ]
+    },
+    {
+      "segment_id": "seg_03",
+      "segment_role": "mechanism_drop",
+      "segment_goal": "只投放本章必须知道的机制，不提前讲远期结论。",
+      "conflict_payload": "席德醒来，看到无数光线交织的异界，第一眼以为是游戏 bu",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "hard_procedure",
+      "target_words": 760,
+      "entry_state": "observation_done_2",
+      "exit_state": "mechanism_drop_done_3",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 1,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "chapter_mission"
+      ]
+    },
+    {
+      "segment_id": "seg_04",
+      "segment_role": "ending_hook",
+      "segment_goal": "明确交出下一章接口。",
+      "conflict_payload": "席德醒来，看到无数光线交织的异界，第一眼以为是游戏 bu",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "aftertaste",
+      "target_words": 280,
+      "entry_state": "mechanism_drop_done_3",
+      "exit_state": "ending_hook_done_4",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "outline_cliffhanger"
+      ]
+    }
+  ],
+  "stage_contract": {
+    "protagonist_form": "consciousness_observer",
+    "allowed_spaces": [
+      "光脉观测场",
+      "异界观测层"
+    ],
+    "forbidden_spaces": [
+      "工位",
+      "办公室",
+      "培训室"
+    ],
+    "allowed_interactions": [
+      "观察",
+      "被引导",
+      "识别暗纹"
+    ],
+    "forbidden_actions": [
+      "实体行走",
+      "工位入职",
+      "实体接触",
+      "返回人间"
+    ],
+    "allowed_institutions": [
+      "文明局",
+      "欧洲局",
+      "美洲原生局",
+      "监察司",
+      "录用司"
+    ],
+    "forbidden_institutions": [
+      "培训部",
+      "新人工位"
+    ],
+    "forbidden_terms": [],
+    "reveal_blacklist": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "历史决定论"
+    ]
+  },
+  "information_asymmetry": [
+    {
+      "who_knows": "引路人",
+      "who_doesnt": "席德",
+      "what": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "tension_effect": "信息差通过流程、对白和权限差压出来，不靠旁白解释。"
+    }
+  ],
+  "sensory_focus": {
+    "primary": "让感知跟着现场承托物走，不要空讲意义。",
+    "secondary": "奇观之后 1-2 段内必须落回动作、物件、制度或风险。",
+    "tactile": "关键认知通过动作中断、视线停顿、权限受阻来体现。"
+  },
+  "dialogue_tension": {
+    "core_confrontation": "席德醒来，看到无数光线交织的异界——第一眼以为是游戏 bug 画面",
+    "subtext": "那道暗纹背后的年份，席德心里已经认出来了。",
+    "bystander_reactions": []
+  },
+  "character_notes": {
+    "席德": {
+      "current_state": "position:中华局新人；power_level:低；political_status:无派系核心地位，暂时受上级保护；psychology:兴奋、警觉、自信但尚未被历史教育",
+      "voice_reminder": "短句，逻辑强，常用系统设计和概率语言理解问题；['这不是结果问题，是结构问题', '先看反馈回路']；scholarly；medium；suppressed",
+      "goal_this_chapter": "迅速理解神界规则"
+    },
+    "引路人": {
+      "current_state": "第 2 章出场角色",
+      "voice_reminder": "对白按关系和压力走，不替作者解释意义。",
+      "goal_this_chapter": "推动本章冲突。"
+    }
+  },
+  "foreshadowing": {
+    "plant": [
+      "那道暗纹背后的年份，席德心里已经认出来了。"
+    ],
+    "payoff": []
+  },
+  "bridge_contract": {
+    "required": true,
+    "bridge_source_mode": "outline_first",
+    "previous_end_excerpt": "",
+    "previous_outline_hook": "意识熄灭前，投影幕布上的文明树亮了起来。",
+    "previous_hook": "意识熄灭前，投影幕布上的文明树亮了起来。",
+    "authoritative_previous_hook": "意识熄灭前，投影幕布上的文明树亮了起来。",
+    "previous_brief_hook": "",
+    "summary_hook": "",
+    "current_outline_focus": "席德醒来，看到无数光线交织的异界——第一眼以为是游戏 bug 画面。光线在流动、在呼吸，像活的一样。有人告诉他：这是光脉，七条文明的光谱。他顺着其中一条最粗的光脉看，发现上面有暗纹——像旧伤留下的钙化线。",
+    "opening_questions": [
+      "How does the opening inherit previous-ending state?",
+      "If scene/time jumps, what action bridges the jump?",
+      "Which prior hook is answered in the first 120-180 chars?"
+    ],
+    "enforcement_note": "Bridge first, then rise."
+  },
+  "reflection_budget": {
+    "max_points": 2,
+    "max_chars_per_point": 90,
+    "must_attach_to_scene": true
+  },
+  "cutlist": [
+    "不要把本章写成设定导览。",
+    "不要用长段自我解释补充深意。",
+    "不要把角色对白写成作者讲义。"
+  ],
+  "novel_constraints": {
+    "genre": "director_runtime",
+    "scene_hard_constraints": [
+      "席德本人永远在神界，不物理进入人间、不穿越、不以实体形式出现在古代场景中",
+      "人间场景有两种呈现模式：①神界俯视视角（席德是观察者）；②触探模式（席德通过文明数据节点短暂感受某个历史人物的感官，但无法控制对方，触探结束后强制退出）",
+      "光脉触探的写法要求：触探时镜头跟着被触探者，席德的内心反应作为旁白层；退出触探后必须回到神界视角",
+      "每章结尾必须收回神界视角，不能停在触探状态中",
+      "禁止席德在人间场景中做出实体互动（对话、触碰、被人看见）",
+      "文明谱系不等于地理大陆：凡写到美洲原生文明链，不得自动等同于现代美国；凡写到现代美国，默认视为欧洲文明链外殖支系在北美的延伸"
+    ],
+    "character_voice_reminders": {}
+  },
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "structural_max_counts": {
+      "parallel_inventory_same_template": 0,
+      "symmetric_paragraph_arc": 1,
+      "organized_sensory_sequence": 0,
+      "hedged_sensation": 0,
+      "explanatory_emdash": 0,
+      "triple_modifier": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到’不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到’换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到’他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "structural_rewrite_rules": [
+      "三项并列时，至少让一项在长度或句型上和其他两项不同，或用动作/打断代替第三项",
+      "段落遇到’事实→解释→含义’三层满结构，把推导层换成动作、对话或物件阻碍",
+      "感官序列不写教科书顺序（触觉→视觉→听觉），只取最强两感，允许顺序颠倒",
+      "遇到’感觉……但那种感觉很模糊’，改写成后半句的确定结果：’根本感觉不到凉’",
+      "破折号后面如果是注释或定义，删掉整个破折号短语，前句独立收尾",
+      "两个对立概念同时描述时，不给它们相同的叙事分量，让一方更具体（数字/姿态），另一方更模糊"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "’不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
+    ]
+  },
+  "ai_trace_avoidance": [
+    "不要使用“不是……而是……”式修正句。",
+    "不要用破折号后接整段定义解释。",
+    "解释句后面必须跟动作、物件、权限或对话承托。"
+  ],
+  "style_anchor": "general_story_first",
+  "context_control": {
+    "runtime_only": true,
+    "writer_forbidden_sources": [
+      "docs/new_civilization_novel_handoff.md"
+    ],
+    "preferred_packet": [
+      "writer_packet"
+    ]
+  },
+  "mechanics_plan": {
+    "chapter_shape": "wonder_contact",
+    "segment_count": 4,
+    "reveal_cap": 1
+  },
+  "density_requirements": {
+    "chapter_title": "光脉",
+    "target_word_count": 3300,
+    "min_word_count": 3050,
+    "max_word_count": 4000,
+    "underflow_tolerance": 80,
+    "overflow_tolerance": 1200,
+    "minimum_scene_count": 3,
+    "required_micro_layers_per_scene": 3,
+    "minimum_scene_layers": [
+      "action progression",
+      "object or environment anchor",
+      "reaction or dialogue pressure"
+    ],
+    "expansion_policy": "Expand existing scenes instead of adding new events when chapter is thin.",
+    "short_paragraph_guardrail": "Avoid too many consecutive micro fragments."
+  },
+  "expansion_targets": [
+    "Add one concrete object anchor per major scene.",
+    "Follow explanation with action or dialogue pressure.",
+    "Use visible transition actions on scene/time/location shift."
+  ],
+  "disorder_anchors": [
+    {
+      "anchor_type": "paragraph_length_break",
+      "scene_hint": "after any long paragraph",
+      "instruction": "insert one short concrete action line (4-8 chars)"
+    },
+    {
+      "anchor_type": "unanswered_line",
+      "scene_hint": "dialogue scene",
+      "instruction": "leave one key line unanswered and cut to action"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "generated_by": "director_5_canonical",
+  "writing_mode": "quality",
+  "stage_contract": {
+    "protagonist_form": "consciousness_observer",
+    "allowed_spaces": [
+      "光脉观测场",
+      "异界观测层"
+    ],
+    "forbidden_spaces": [
+      "工位",
+      "办公室",
+      "培训室"
+    ],
+    "allowed_interactions": [
+      "观察",
+      "被引导",
+      "识别暗纹"
+    ],
+    "forbidden_actions": [
+      "实体行走",
+      "工位入职",
+      "实体接触",
+      "返回人间"
+    ],
+    "allowed_institutions": [
+      "文明局",
+      "欧洲局",
+      "美洲原生局",
+      "监察司",
+      "录用司"
+    ],
+    "forbidden_institutions": [
+      "培训部",
+      "新人工位"
+    ],
+    "forbidden_terms": [],
+    "reveal_blacklist": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "历史决定论"
+    ]
+  }
+}

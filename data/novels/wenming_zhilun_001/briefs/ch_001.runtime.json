@@ -1,0 +1,425 @@
+{
+  "chapter_number": 1,
+  "chapter_title": "最后一局",
+  "chapter_mission": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边",
+  "chapter_boundary": "意识熄灭前，投影幕布上的文明树亮了起来",
+  "draft_mode": "single_pass",
+  "primary_conflict": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边，死亡正在发",
+  "deep_contradiction": "有人比席德更早知道，他会在这一刻被系统接走",
+  "unsaid_truth": "有人提前知道席德会在这一刻掉线",
+  "depth_carrier": "死亡压力",
+  "allowed_reveals": [],
+  "forbidden_reveals": [
+    "1793",
+    "鸦片战争",
+    "明初海禁",
+    "路径依赖",
+    "共同虚构",
+    "文明基因",
+    "历史决定论"
+  ],
+  "voice_anchor": {
+    "pov_voice": {
+      "name": "席德",
+      "speech_pattern": "短句，逻辑强，常用系统设计和概率语言理解问题",
+      "sentence_length": "medium",
+      "emotional_expression": "suppressed"
+    },
+    "scene_voice_reminders": {
+      "席德": ""
+    }
+  },
+  "required_details": [
+    {
+      "detail_key": "summary_1",
+      "detail_type": "process",
+      "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边",
+      "source": "outline",
+      "pressure_role": "chapter_summary",
+      "reusable": true
+    },
+    {
+      "detail_key": "summary_2",
+      "detail_type": "concept",
+      "content": "死亡正在发生，但他还在讲 AI 的走位逻辑",
+      "source": "outline",
+      "pressure_role": "chapter_summary",
+      "reusable": true
+    },
+    {
+      "detail_key": "entry_action",
+      "detail_type": "process",
+      "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边，死亡正在发生，但他还在讲",
+      "source": "bridge",
+      "pressure_role": "opening_pressure",
+      "reusable": true
+    },
+    {
+      "detail_key": "summary_3",
+      "detail_type": "concept",
+      "content": "台下出现一个他认不出来的 VP，用席德自己生造的参数名词接话",
+      "source": "outline",
+      "pressure_role": "chapter_summary",
+      "reusable": true
+    },
+    {
+      "detail_key": "outline_cliffhanger",
+      "detail_type": "process",
+      "content": "意识熄灭前，投影幕布上的文明树亮了起来",
+      "source": "outline",
+      "pressure_role": "ending_state",
+      "reusable": false
+    }
+  ],
+  "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来",
+  "bridge_contract": {
+    "authoritative_previous_hook": "",
+    "must_answer": [],
+    "entry_action": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野"
+  },
+  "segment_plan": [
+    {
+      "segment_id": "seg_01",
+      "segment_role": "hook",
+      "segment_goal": "承接上章状态，迅速建立本章第一压力面。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定",
+        "不要写成模板开场"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1570,
+      "entry_state": "",
+      "exit_state": "hook_done_1",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_1"
+      ]
+    },
+    {
+      "segment_id": "seg_02",
+      "segment_role": "conflict_turn",
+      "segment_goal": "让当前冲突真正转弯，不要只加一句解释。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "pressure_turn",
+      "target_words": 1570,
+      "entry_state": "hook_done_1",
+      "exit_state": "conflict_turn_done_2",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_3"
+      ]
+    },
+    {
+      "segment_id": "seg_03",
+      "segment_role": "ending_hook",
+      "segment_goal": "明确交出下一章接口。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "aftertaste",
+      "target_words": 260,
+      "entry_state": "conflict_turn_done_2",
+      "exit_state": "ending_hook_done_3",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "outline_cliffhanger"
+      ]
+    }
+  ],
+  "segment_style_cards": {
+    "cool_narration": {
+      "style_slot": "cool_narration",
+      "tone": "cool",
+      "goals": [
+        "冷静叙述当前场面",
+        "奇观后尽快回到制度、工位、动作或风险"
+      ],
+      "hard_limits": {
+        "max_metaphor_markers": 3,
+        "max_emdash_pairs": 2,
+        "max_reflection_points": 1
+      },
+      "preferred_moves": [
+        "动作承托",
+        "物件落地",
+        "短反思"
+      ],
+      "forbidden_moves": [
+        "长篇解释",
+        "报告腔总括"
+      ]
+    },
+    "plain_dialogue": {
+      "style_slot": "plain_dialogue",
+      "tone": "plain_spoken",
+      "goals": [
+        "对白有活人感和角色差分",
+        "用关系和压力推进信息，不把对白写成讲义"
+      ],
+      "hard_limits": {
+        "max_explanation_lines": 1,
+        "max_emdash_pairs": 1
+      },
+      "preferred_moves": [
+        "短句",
+        "打断",
+        "留白"
+      ],
+      "forbidden_moves": [
+        "标准答案式对白",
+        "连续意义解释"
+      ]
+    },
+    "hard_procedure": {
+      "style_slot": "hard_procedure",
+      "tone": "procedural",
+      "goals": [
+        "把流程、权限、岗位和制度写硬",
+        "抽象设定必须落在表格、门禁、档案、日志等承托物上"
+      ],
+      "hard_limits": {
+        "max_metaphor_markers": 1,
+        "max_reflection_points": 0
+      },
+      "preferred_moves": [
+        "流程阻碍",
+        "物件细节",
+        "工位感"
+      ],
+      "forbidden_moves": [
+        "宏大抒情",
+        "长句铺陈"
+      ]
+    },
+    "pressure_turn": {
+      "style_slot": "pressure_turn",
+      "tone": "compressed",
+      "goals": [
+        "句长收紧",
+        "让冲突在动作和对白里转弯"
+      ],
+      "hard_limits": {
+        "max_explanation_lines": 0,
+        "max_emdash_pairs": 1
+      },
+      "preferred_moves": [
+        "短动作",
+        "短对白",
+        "硬转折"
+      ],
+      "forbidden_moves": [
+        "总结句",
+        "价值判断先行"
+      ]
+    },
+    "aftertaste": {
+      "style_slot": "aftertaste",
+      "tone": "restrained",
+      "goals": [
+        "只留下短余味",
+        "让下一章接口清楚，但不预讲主题答案"
+      ],
+      "hard_limits": {
+        "max_reflection_points": 1,
+        "max_chars_per_reflection": 60
+      },
+      "preferred_moves": [
+        "余味",
+        "动作收口",
+        "钩子"
+      ],
+      "forbidden_moves": [
+        "长解释",
+        "哲理总结"
+      ]
+    }
+  },
+  "shape_signature": "wonder_contact:hook-conflict_turn-ending_hook:24f4b4e0",
+  "detail_ledger": {
+    "must_use_details": [
+      {
+        "detail_key": "summary_1",
+        "detail_type": "process",
+        "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "summary_2",
+        "detail_type": "concept",
+        "content": "死亡正在发生，但他还在讲 AI 的走位逻辑",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "entry_action",
+        "detail_type": "process",
+        "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+        "source": "bridge",
+        "pressure_role": "opening_pressure",
+        "reusable": true
+      }
+    ],
+    "allowed_details": [
+      {
+        "detail_key": "summary_3",
+        "detail_type": "concept",
+        "content": "台下出现一个他认不出来的 VP，用席德自己生造的参数名词接话",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "outline_cliffhanger",
+        "detail_type": "process",
+        "content": "意识熄灭前，投影幕布上的文明树亮了起来。",
+        "source": "outline",
+        "pressure_role": "ending_state",
+        "reusable": false
+      }
+    ],
+    "forbidden_details": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "路径依赖",
+      "共同虚构"
+    ],
+    "segment_details": {
+      "seg_01": [
+        {
+          "detail_key": "summary_1",
+          "detail_type": "process",
+          "content": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边",
+          "source": "outline",
+          "pressure_role": "chapter_summary",
+          "reusable": true
+        }
+      ],
+      "seg_02": [
+        {
+          "detail_key": "summary_3",
+          "detail_type": "concept",
+          "content": "台下出现一个他认不出来的 VP，用席德自己生造的参数名词接话",
+          "source": "outline",
+          "pressure_role": "chapter_summary",
+          "reusable": true
+        }
+      ],
+      "seg_03": [
+        {
+          "detail_key": "outline_cliffhanger",
+          "detail_type": "process",
+          "content": "意识熄灭前，投影幕布上的文明树亮了起来。",
+          "source": "outline",
+          "pressure_role": "ending_state",
+          "reusable": false
+        }
+      ]
+    },
+    "max_new_details_per_segment": 2,
+    "max_new_named_nouns_per_segment": 1
+  },
+  "stage_contract": {
+    "protagonist_form": "dying_human",
+    "allowed_spaces": [
+      "年会会场",
+      "舞台",
+      "投影幕布"
+    ],
+    "forbidden_spaces": [
+      "工位",
+      "中华文明局",
+      "办公室"
+    ],
+    "allowed_interactions": [
+      "发言",
+      "观察异常VP",
+      "死亡前最后感知"
+    ],
+    "forbidden_actions": [
+      "正式入职",
+      "实体探索神界",
+      "长篇解释神界规则",
+      "意识上传",
+      "系统弹窗",
+      "身份确认",
+      "工位分配",
+      "返回人间"
+    ],
+    "allowed_institutions": [],
+    "forbidden_institutions": [
+      "录用司",
+      "文明局",
+      "中华局",
+      "监察司",
+      "工位"
+    ],
+    "forbidden_terms": [
+      "网格",
+      "预检",
+      "观测者",
+      "录用流程",
+      "行政侧",
+      "客户端",
+      "系统弹窗",
+      "状态栏",
+      "身份确认",
+      "账号",
+      "绑定账号",
+      "确认对接",
+      "旋转了九十度",
+      "环的形状"
+    ],
+    "reveal_blacklist": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "历史决定论"
+    ],
+    "hard_stop_at_outline_hook": true,
+    "hard_stop_cues": [
+      "???????????????????",
+      "?????????????",
+      "???????"
+    ]
+  },
+  "director_constraints": {
+    "preserve_segment_boundaries": true,
+    "postprocess_mode": "audit_only",
+    "allow_consistency_rewrite": false,
+    "disable_disruptor_reflow": true,
+    "bridge_source_mode": "outline_first",
+    "strict_detail_ledger": true,
+    "max_new_details_per_segment": 2,
+    "max_new_named_nouns_per_segment": 1,
+    "previous_segment_tail_chars": 180,
+    "recent_summary_count": 2
+  },
+  "brief_stale": false
+}

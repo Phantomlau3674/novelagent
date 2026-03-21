@@ -1,0 +1,128 @@
+{
+  "novel_id": "wenming_zhilun_001",
+  "chapter_range": [
+    1,
+    5
+  ],
+  "chapters": [
+    {
+      "chapter_number": 1,
+      "chapter_title": "最后一局",
+      "true_conflict": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+      "chapter_type": "wonder_contact",
+      "shape_signature": "wonder_contact:hook-conflict_turn-ending_hook:24f4b4e0",
+      "reveal_cap": 1,
+      "ending_interface": {
+        "must_deliver_next_hook": true,
+        "target_hook": "意识熄灭前，投影幕布上的文明树亮了起来"
+      },
+      "segment_roles": [
+        "hook",
+        "conflict_turn",
+        "ending_hook"
+      ],
+      "easy_to_over_explain": false,
+      "should_compress": false
+    },
+    {
+      "chapter_number": 2,
+      "chapter_title": "光脉",
+      "true_conflict": "席德醒来，看到无数光线交织的异界——第一眼以为是游戏 bug 画面",
+      "chapter_type": "wonder_contact",
+      "shape_signature": "wonder_contact:hook-observation-mechanism_drop-ending_hook:218b0377",
+      "reveal_cap": 1,
+      "ending_interface": {
+        "must_deliver_next_hook": true,
+        "target_hook": "席德跟着引路人往中华文明局走，视线还挂在那道暗纹上"
+      },
+      "segment_roles": [
+        "hook",
+        "observation",
+        "mechanism_drop",
+        "ending_hook"
+      ],
+      "easy_to_over_explain": false,
+      "should_compress": false
+    },
+    {
+      "chapter_number": 3,
+      "chapter_title": "面试",
+      "true_conflict": "席德被带到'录用司'，经历一次冷测压式的灵魂评估",
+      "chapter_type": "procedure",
+      "shape_signature": "procedure:hook-procedure-dialogue_pressure-ending_hook:a26447f8",
+      "reveal_cap": 1,
+      "ending_interface": {
+        "must_deliver_next_hook": true,
+        "target_hook": "评估员说：去三楼报到吧"
+      },
+      "segment_roles": [
+        "hook",
+        "procedure",
+        "dialogue_pressure",
+        "ending_hook"
+      ],
+      "easy_to_over_explain": true,
+      "should_compress": false
+    },
+    {
+      "chapter_number": 4,
+      "chapter_title": "新人报到",
+      "true_conflict": "席德进入中华文明局三楼，见到直属上级林",
+      "chapter_type": "procedure",
+      "shape_signature": "procedure:hook-procedure-dialogue_pressure-ending_hook:a26447f8",
+      "reveal_cap": 1,
+      "ending_interface": {
+        "must_deliver_next_hook": true,
+        "target_hook": "席德翻开规则书，第一页写着：因果干预操作规范"
+      },
+      "segment_roles": [
+        "hook",
+        "procedure",
+        "dialogue_pressure",
+        "ending_hook"
+      ],
+      "easy_to_over_explain": true,
+      "should_compress": false
+    },
+    {
+      "chapter_number": 5,
+      "chapter_title": "七脉",
+      "true_conflict": "林带席德参观神界全貌——七条文明光脉在虚空中流转",
+      "chapter_type": "observation",
+      "shape_signature": "observation:hook-observation-dialogue_pressure-ending_hook:25470e36",
+      "reveal_cap": 1,
+      "ending_interface": {
+        "must_deliver_next_hook": true,
+        "target_hook": "参观结束，林说：明天开始看规则书"
+      },
+      "segment_roles": [
+        "hook",
+        "observation",
+        "dialogue_pressure",
+        "ending_hook"
+      ],
+      "easy_to_over_explain": false,
+      "should_compress": false
+    }
+  ],
+  "repeated_shape_risks": [
+    {
+      "shape_signature": "procedure:hook-procedure-dialogue_pressure-ending_hook:a26447f8",
+      "chapters": [
+        3,
+        4
+      ]
+    }
+  ],
+  "over_exposition_risks": [
+    {
+      "chapter_number": 3,
+      "reason": "流程段缺少冲突转折，容易只剩规则说明"
+    },
+    {
+      "chapter_number": 4,
+      "reason": "流程段缺少冲突转折，容易只剩规则说明"
+    }
+  ],
+  "compression_candidates": []
+}

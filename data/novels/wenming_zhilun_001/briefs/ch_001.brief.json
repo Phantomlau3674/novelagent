@@ -1,0 +1,336 @@
+{
+  "chapter_number": 1,
+  "title": "最后一局",
+  "chapter_title": "最后一局",
+  "target_word_count": 3200,
+  "min_word_count": 3000,
+  "max_word_count": 3600,
+  "chapter_mission": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+  "surface_conflict": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+  "deep_contradiction": "有人比席德更早知道，他会在这一刻被系统接走。",
+  "unsaid_truth": "有人提前知道席德会在这一刻掉线。",
+  "depth_carrier": "死亡压力",
+  "allowed_reveals": [],
+  "forbidden_reveals": [
+    "1793",
+    "鸦片战争",
+    "明初海禁",
+    "路径依赖",
+    "共同虚构",
+    "文明基因",
+    "历史决定论"
+  ],
+  "target_tension": 7,
+  "narrative_rhythm": {
+    "chapter_type": "wonder_contact",
+    "shape_signature": "wonder_contact:hook-conflict_turn-ending_hook:24f4b4e0",
+    "segment_roles": [
+      "hook",
+      "conflict_turn",
+      "ending_hook"
+    ],
+    "reasoning": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑"
+  },
+  "chapter_boundary": "意识熄灭前，投影幕布上的文明树亮了起来。",
+  "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来。",
+  "segment_plan": [
+    {
+      "segment_id": "seg_01",
+      "segment_role": "hook",
+      "segment_goal": "承接上章状态，迅速建立本章第一压力面。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定",
+        "不要写成模板开场"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1570,
+      "entry_state": "",
+      "exit_state": "hook_done_1",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_1"
+      ]
+    },
+    {
+      "segment_id": "seg_02",
+      "segment_role": "conflict_turn",
+      "segment_goal": "让当前冲突真正转弯，不要只加一句解释。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "pressure_turn",
+      "target_words": 1570,
+      "entry_state": "hook_done_1",
+      "exit_state": "conflict_turn_done_2",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_3"
+      ]
+    },
+    {
+      "segment_id": "seg_03",
+      "segment_role": "ending_hook",
+      "segment_goal": "明确交出下一章接口。",
+      "conflict_payload": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "aftertaste",
+      "target_words": 260,
+      "entry_state": "conflict_turn_done_2",
+      "exit_state": "ending_hook_done_3",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "outline_cliffhanger"
+      ]
+    }
+  ],
+  "stage_contract": {
+    "protagonist_form": "dying_human",
+    "allowed_spaces": [
+      "年会会场",
+      "舞台",
+      "投影幕布"
+    ],
+    "forbidden_spaces": [
+      "工位",
+      "中华文明局",
+      "办公室"
+    ],
+    "allowed_interactions": [
+      "发言",
+      "观察异常VP",
+      "死亡前最后感知"
+    ],
+    "forbidden_actions": [
+      "正式入职",
+      "实体探索神界",
+      "长篇解释神界规则",
+      "意识上传",
+      "系统弹窗",
+      "身份确认",
+      "工位分配",
+      "返回人间"
+    ],
+    "allowed_institutions": [],
+    "forbidden_institutions": [
+      "录用司",
+      "文明局",
+      "中华局",
+      "监察司",
+      "工位"
+    ],
+    "forbidden_terms": [
+      "网格",
+      "预检",
+      "观测者",
+      "录用流程",
+      "行政侧",
+      "客户端",
+      "系统弹窗",
+      "状态栏",
+      "身份确认",
+      "账号",
+      "绑定账号",
+      "确认对接",
+      "旋转了九十度",
+      "环的形状"
+    ],
+    "reveal_blacklist": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "历史决定论"
+    ],
+    "hard_stop_at_outline_hook": true,
+    "hard_stop_cues": [
+      "???????????????????",
+      "?????????????",
+      "???????"
+    ]
+  },
+  "information_asymmetry": [
+    {
+      "who_knows": "系统",
+      "who_doesnt": "席德",
+      "what": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "tension_effect": "信息差通过流程、对白和权限差压出来，不靠旁白解释。"
+    }
+  ],
+  "sensory_focus": {
+    "primary": "让感知跟着现场承托物走，不要空讲意义。",
+    "secondary": "奇观之后 1-2 段内必须落回动作、物件、制度或风险。",
+    "tactile": "关键认知通过动作中断、视线停顿、权限受阻来体现。"
+  },
+  "dialogue_tension": {
+    "core_confrontation": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+    "subtext": "有人提前知道席德会在这一刻掉线。",
+    "bystander_reactions": []
+  },
+  "character_notes": {
+    "席德": {
+      "current_state": "position:中华局新人；power_level:低；political_status:无派系核心地位，暂时受上级保护；psychology:兴奋、警觉、自信但尚未被历史教育",
+      "voice_reminder": "短句，逻辑强，常用系统设计和概率语言理解问题；['这不是结果问题，是结构问题', '先看反馈回路']；scholarly；medium；suppressed",
+      "goal_this_chapter": "迅速理解神界规则"
+    }
+  },
+  "foreshadowing": {
+    "plant": [
+      "有人提前知道席德会在这一刻掉线。"
+    ],
+    "payoff": []
+  },
+  "bridge_contract": {
+    "required": false,
+    "note": "Chapter 1 does not need a previous-episode bridge."
+  },
+  "reflection_budget": {
+    "max_points": 2,
+    "max_chars_per_point": 90,
+    "must_attach_to_scene": true
+  },
+  "cutlist": [
+    "不要把本章写成设定导览。",
+    "不要用长段自我解释补充深意。",
+    "不要把角色对白写成作者讲义。"
+  ],
+  "novel_constraints": {
+    "genre": "director_runtime",
+    "scene_hard_constraints": [
+      "席德本人永远在神界，不物理进入人间、不穿越、不以实体形式出现在古代场景中",
+      "人间场景有两种呈现模式：①神界俯视视角（席德是观察者）；②触探模式（席德通过文明数据节点短暂感受某个历史人物的感官，但无法控制对方，触探结束后强制退出）",
+      "光脉触探的写法要求：触探时镜头跟着被触探者，席德的内心反应作为旁白层；退出触探后必须回到神界视角",
+      "每章结尾必须收回神界视角，不能停在触探状态中",
+      "禁止席德在人间场景中做出实体互动（对话、触碰、被人看见）",
+      "文明谱系不等于地理大陆：凡写到美洲原生文明链，不得自动等同于现代美国；凡写到现代美国，默认视为欧洲文明链外殖支系在北美的延伸"
+    ],
+    "character_voice_reminders": {}
+  },
+  "anti_ai_contract": {
+    "max_counts": {
+      "self_correcting_contrast": 0,
+      "explanatory_bridge": 0,
+      "realization_summary": 0,
+      "thesis_lead_in": 0,
+      "emotion_naming": 0,
+      "dense_metaphor": 1
+    },
+    "structural_max_counts": {
+      "parallel_inventory_same_template": 0,
+      "symmetric_paragraph_arc": 1,
+      "organized_sensory_sequence": 0,
+      "hedged_sensation": 0,
+      "explanatory_emdash": 0,
+      "triple_modifier": 1
+    },
+    "line_level_rewrite_rules": [
+      "遇到’不是……而是……’，删掉前半句，直接把信息落到动作、物件或判断里。",
+      "遇到’换句话说/也就是说/准确地说’，整句重写，不允许保留桥接词。",
+      "遇到’他意识到/他明白了/他知道’，改成外显动作、卡顿、视线、手势、对白或物理感受。",
+      "段尾禁止作者替读者总结意义。收尾只能停在动作、对白、物件、阻碍或下一步压力上。",
+      "如果一句话同时承担解释、定义、判断三个功能，拆掉，只保留最具体的一层。"
+    ],
+    "structural_rewrite_rules": [
+      "三项并列时，至少让一项在长度或句型上和其他两项不同，或用动作/打断代替第三项",
+      "段落遇到’事实→解释→含义’三层满结构，把推导层换成动作、对话或物件阻碍",
+      "感官序列不写教科书顺序（触觉→视觉→听觉），只取最强两感，允许顺序颠倒",
+      "遇到’感觉……但那种感觉很模糊’，改写成后半句的确定结果：’根本感觉不到凉’",
+      "破折号后面如果是注释或定义，删掉整个破折号短语，前句独立收尾",
+      "两个对立概念同时描述时，不给它们相同的叙事分量，让一方更具体（数字/姿态），另一方更模糊"
+    ],
+    "extra_patterns": [
+      {
+        "name": "self_correcting_ershi",
+        "pattern": "不是[^。！？\\n]{0,30}[，,]?(?:而)?是",
+        "description": "’不是……而是……’式自我纠正",
+        "max_allowed": 0
+      },
+      {
+        "name": "author_translation",
+        "pattern": "这意味着|换句话说|也就是说|准确地说|更准确地说",
+        "description": "作者替读者翻译",
+        "max_allowed": 0
+      }
+    ]
+  },
+  "ai_trace_avoidance": [
+    "不要使用“不是……而是……”式修正句。",
+    "不要用破折号后接整段定义解释。",
+    "解释句后面必须跟动作、物件、权限或对话承托。"
+  ],
+  "style_anchor": "general_story_first",
+  "context_control": {
+    "runtime_only": true,
+    "writer_forbidden_sources": [
+      "docs/new_civilization_novel_handoff.md"
+    ],
+    "preferred_packet": [
+      "writer_packet"
+    ]
+  },
+  "mechanics_plan": {
+    "chapter_shape": "wonder_contact",
+    "segment_count": 3,
+    "reveal_cap": 1
+  },
+  "density_requirements": {
+    "chapter_title": "最后一局",
+    "target_word_count": 3200,
+    "min_word_count": 3000,
+    "max_word_count": 3600,
+    "underflow_tolerance": 80,
+    "overflow_tolerance": 1200,
+    "minimum_scene_count": 3,
+    "required_micro_layers_per_scene": 3,
+    "minimum_scene_layers": [
+      "action progression",
+      "object or environment anchor",
+      "reaction or dialogue pressure"
+    ],
+    "expansion_policy": "Expand existing scenes instead of adding new events when chapter is thin.",
+    "short_paragraph_guardrail": "Avoid too many consecutive micro fragments."
+  },
+  "expansion_targets": [
+    "Add one concrete object anchor per major scene.",
+    "Follow explanation with action or dialogue pressure.",
+    "Use visible transition actions on scene/time/location shift."
+  ],
+  "disorder_anchors": [
+    {
+      "anchor_type": "paragraph_length_break",
+      "scene_hint": "after any long paragraph",
+      "instruction": "insert one short concrete action line (4-8 chars)"
+    },
+    {
+      "anchor_type": "unanswered_line",
+      "scene_hint": "dialogue scene",
+      "instruction": "leave one key line unanswered and cut to action"
+    }
+  ]
+}
