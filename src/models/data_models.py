@@ -155,6 +155,8 @@ class ChapterOutline(BaseModel):
     chapter_number: int
     title: str
     summary: str = ""
+    cliffhanger: str = ""
+    tone: str = ""
     key_scenes: List[Scene] = Field(default_factory=list)
     involved_characters: List[str] = Field(default_factory=list)
     historical_events: List[str] = Field(default_factory=list)
@@ -368,9 +370,29 @@ class WritingBrief(BaseModel):
     # 节奏指令
     target_tension: int = 5
     sensory_focus: str = ""
+    target_word_count: int = 3200
+    min_word_count: int = 3000
+    max_word_count: int = 4000
 
     # 信息不对称（REQUIREMENTS.md 8.5）
     information_asymmetry: List[str] = Field(default_factory=list)
+    density_requirements: Dict[str, Any] = Field(default_factory=dict)
+    expansion_targets: List[str] = Field(default_factory=list)
+    anti_ai_contract: Dict[str, Any] = Field(default_factory=dict)
+    chapter_mission: str = ""
+    surface_conflict: str = ""
+    deep_contradiction: str = ""
+    unsaid_truth: str = ""
+    depth_carrier: str = ""
+    allowed_reveals: List[str] = Field(default_factory=list)
+    forbidden_reveals: List[str] = Field(default_factory=list)
+    stage_contract: Dict[str, Any] = Field(default_factory=dict)
+    reflection_budget: Dict[str, Any] = Field(default_factory=dict)
+    cutlist: List[str] = Field(default_factory=list)
+    scene_question: List[str] = Field(default_factory=list)
+    scene_block: List[str] = Field(default_factory=list)
+    scene_turn: List[str] = Field(default_factory=list)
+    scene_aftertaste: List[str] = Field(default_factory=list)
 
 
 class QAFocus(BaseModel):
@@ -425,6 +447,200 @@ class CharacterVoice(BaseModel):
     vocabulary_level: str = "common"  # crude | elegant | scholarly | colloquial
     sentence_length: str = "medium"  # very_short | short | medium | long
     emotional_expression: str = "neutral"  # reserved | expressive | suppressed
+    forbidden_phrases: List[str] = Field(default_factory=list)
+    relation_deltas: Dict[str, str] = Field(default_factory=dict)
+    stress_variants: Dict[str, str] = Field(default_factory=dict)
+
+
+class DialogueIntent(BaseModel):
+    """对话意图单"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    scene_label: str = ""
+    pressure_flow: str = ""
+    avoidance_flow: str = ""
+    unfinished_lines: List[str] = Field(default_factory=list)
+    must_leave_unsaid: List[str] = Field(default_factory=list)
+    lines_that_cannot_explain: List[str] = Field(default_factory=list)
+
+
+class SegmentStyleCard(BaseModel):
+    """Style constraints for one segment role."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    style_slot: str
+    tone: str = ""
+    goals: List[str] = Field(default_factory=list)
+    hard_limits: Dict[str, Any] = Field(default_factory=dict)
+    preferred_moves: List[str] = Field(default_factory=list)
+    forbidden_moves: List[str] = Field(default_factory=list)
+
+
+class DetailAnchor(BaseModel):
+    """A concrete detail that a segment may use or must avoid drifting away from."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    detail_key: str
+    detail_type: str = "object"  # object | place | body | relation | process | concept
+    content: str = ""
+    source: str = ""  # outline | bridge | recent_summary | reveal_rule | profile
+    pressure_role: str = ""  # why this detail carries conflict/weight in the scene
+    reusable: bool = True
+
+
+class DetailLedger(BaseModel):
+    """Director-owned detail contract to stop free-floating detail drift."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    chapter_number: int
+    chapter_title: str = ""
+    must_use_details: List[DetailAnchor] = Field(default_factory=list)
+    allowed_details: List[DetailAnchor] = Field(default_factory=list)
+    forbidden_details: List[str] = Field(default_factory=list)
+    segment_details: Dict[str, List[DetailAnchor]] = Field(default_factory=dict)
+    max_new_details_per_segment: int = 2
+    max_new_named_nouns_per_segment: int = 1
+
+
+class SegmentPlan(BaseModel):
+    """Dynamic segment plan compiled from outline and continuity."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    segment_id: str
+    segment_role: str
+    segment_goal: str = ""
+    conflict_payload: str = ""
+    allowed_exposition: List[str] = Field(default_factory=list)
+    forbidden_moves: List[str] = Field(default_factory=list)
+    style_slot: str = ""
+    target_words: int = 0
+    entry_state: str = ""
+    exit_state: str = ""
+    bridge_questions: List[str] = Field(default_factory=list)
+    exposition_budget: Dict[str, Any] = Field(default_factory=dict)
+    detail_focus: List[str] = Field(default_factory=list)
+
+
+class ShapeTransitionRule(BaseModel):
+    """Transition contract between adjacent segments."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    from_segment_id: str
+    to_segment_id: str
+    carry_state: str = ""
+    must_answer: List[str] = Field(default_factory=list)
+    tone_shift: str = ""
+
+
+class ChapterShape(BaseModel):
+    """Director-compiled chapter shape with dynamic segment count."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    chapter_number: int
+    chapter_title: str = ""
+    chapter_type: str = ""
+    shape_signature: str = ""
+    true_conflict: str = ""
+    reveal_cap: int = 1
+    opening_interface: Dict[str, Any] = Field(default_factory=dict)
+    ending_interface: Dict[str, Any] = Field(default_factory=dict)
+    segment_plan: List[SegmentPlan] = Field(default_factory=list)
+    transition_rules: List[ShapeTransitionRule] = Field(default_factory=list)
+    anti_template_notes: List[str] = Field(default_factory=list)
+    detail_ledger: Dict[str, Any] = Field(default_factory=dict)
+
+
+class OutlineDiscussionPacket(BaseModel):
+    """Discussion-only packet used before rewriting."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    novel_id: str
+    chapter_range: List[int] = Field(default_factory=list)
+    chapters: List[Dict[str, Any]] = Field(default_factory=list)
+    repeated_shape_risks: List[Dict[str, Any]] = Field(default_factory=list)
+    over_exposition_risks: List[Dict[str, Any]] = Field(default_factory=list)
+    compression_candidates: List[int] = Field(default_factory=list)
+
+
+class GenerationReadinessReport(BaseModel):
+    """Generation gate report before draft writing is allowed."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    chapter_number: int
+    ready: bool = False
+    checks: Dict[str, bool] = Field(default_factory=dict)
+    blocking_reasons: List[str] = Field(default_factory=list)
+    stale_brief_reasons: List[str] = Field(default_factory=list)
+    recommended_actions: List[str] = Field(default_factory=list)
+    previous_chapter_status: str = ""
+    previous_summary_trusted: bool = False
+
+
+class WriterPacket(BaseModel):
+    """Writer 运行时导演包"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    chapter_number: int
+    chapter_title: str = ""
+    chapter_mission: str = ""
+    chapter_boundary: str = ""
+    draft_mode: str = "single_pass"
+    primary_conflict: str = ""
+    deep_contradiction: str = ""
+    unsaid_truth: str = ""
+    depth_carrier: str = ""
+    allowed_reveals: List[str] = Field(default_factory=list)
+    forbidden_reveals: List[str] = Field(default_factory=list)
+    voice_anchor: Dict[str, Any] = Field(default_factory=dict)
+    required_details: List[Dict[str, Any]] = Field(default_factory=list)
+    ending_hook: str = ""
+    bridge_contract: Dict[str, Any] = Field(default_factory=dict)
+    segment_plan: List[SegmentPlan] = Field(default_factory=list)
+    segment_style_cards: Dict[str, SegmentStyleCard] = Field(default_factory=dict)
+    shape_signature: str = ""
+    detail_ledger: Dict[str, Any] = Field(default_factory=dict)
+    stage_contract: Dict[str, Any] = Field(default_factory=dict)
+    director_constraints: Dict[str, Any] = Field(default_factory=dict)
+    brief_stale: bool = False
+
+
+class StyleCanon(BaseModel):
+    """项目级风格 canon"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    label: str = ""
+    narrative_temperature: str = ""
+    descriptive_pressure: List[str] = Field(default_factory=list)
+    reflection_rules: List[str] = Field(default_factory=list)
+    dialogue_rules: List[str] = Field(default_factory=list)
+    metaphor_rules: List[str] = Field(default_factory=list)
+    scenic_return_rules: List[str] = Field(default_factory=list)
+
+
+class RevealRule(BaseModel):
+    """章节露出规则"""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    chapter_number: int
+    chapter_title: str = ""
+    allowed_reveals: List[str] = Field(default_factory=list)
+    forbidden_reveals: List[str] = Field(default_factory=list)
+    chapter_mission: str = ""
+    deep_contradiction: str = ""
+    unsaid_truth: str = ""
+    depth_carrier: str = ""
 
 
 class StoryThread(BaseModel):

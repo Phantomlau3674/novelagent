@@ -46,6 +46,20 @@ class ContextAssembler:
         **kwargs: Any,
     ) -> list[dict]:
         system_prompt = await self._load_prompt("writer.txt")
+        runtime_packet = kwargs.get("runtime_packet") or {}
+
+        if focused:
+            minimal_packet = runtime_packet or {
+                "chapter_number": chapter_outline.chapter_number,
+                "chapter_title": chapter_outline.title,
+                "chapter_mission": chapter_outline.summary or "",
+                "segment_plan": [],
+            }
+            packet_json = json.dumps(minimal_packet, ensure_ascii=False, indent=2)
+            return [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": f"WriterPacket:\n{packet_json}"},
+            ]
 
         world_brief = await asyncio.to_thread(self._summarize_world, novel_id)
         character_statuses = await asyncio.to_thread(
@@ -81,18 +95,29 @@ class ContextAssembler:
         key_scenes = self._format_key_scenes(chapter_outline)
 
         if focused:
-            compact_sections = [
-                ("世界观摘要", world_brief),
-                ("本章摘要", chapter_outline.summary or "详见导演简报。"),
-                ("关键场景", key_scenes),
-                ("硬事实锁（回顾旧事不得改写）", fact_lock),
-                ("角色状态", character_statuses),
-                ("开场桥接合同（先承接，再起势）", opening_bridge),
-                ("上一章结尾（必须承接）", previous_ending),
-                ("最近章节摘要（只保留连续性关键信息）", recent_summaries),
-                ("相关史料", rag_references),
-                ("辩论结果", debate_results),
-            ]
+            if runtime_packet:
+                packet_json = json.dumps(runtime_packet, ensure_ascii=False, indent=2)
+                compact_sections = [
+                    ("运行时导演包（优先级最高）", packet_json),
+                    ("角色状态", character_statuses),
+                    ("开场桥接合同（先承接，再起势）", opening_bridge),
+                    ("上一章结尾（必须承接）", previous_ending),
+                    ("最近章节摘要（只保留连续性关键信息）", recent_summaries),
+                    ("相关史料", rag_references),
+                ]
+            else:
+                compact_sections = [
+                    ("世界观摘要", world_brief),
+                    ("本章摘要", chapter_outline.summary or "详见导演简报。"),
+                    ("关键场景", key_scenes),
+                    ("硬事实锁（回顾旧事不得改写）", fact_lock),
+                    ("角色状态", character_statuses),
+                    ("开场桥接合同（先承接，再起势）", opening_bridge),
+                    ("上一章结尾（必须承接）", previous_ending),
+                    ("最近章节摘要（只保留连续性关键信息）", recent_summaries),
+                    ("相关史料", rag_references),
+                    ("辩论结果", debate_results),
+                ]
             compact_context = "\n\n".join(
                 f"{title}:\n{content}"
                 for title, content in compact_sections
@@ -251,7 +276,12 @@ class ContextAssembler:
                 chapter_num = int(path.stem.split("_")[1])
             except (IndexError, ValueError):
                 continue
-            if chapter_num < before_chapter_number:
+            chapter_id = f"ch_{chapter_num:03d}"
+            status = self.storage.load_chapter_status(novel_id, chapter_id) or {}
+            if (
+                chapter_num < before_chapter_number
+                and str(status.get("status") or "") == "accepted"
+            ):
                 eligible.append((chapter_num, path))
 
         selected = [path for _, path in eligible[-n:]]
@@ -285,6 +315,27 @@ class ContextAssembler:
         """Create a writer-facing opening handoff contract from prior chapter state."""
         if current_chapter_number <= 1:
             return "首章无需承接上章，但前300字内仍要建立场景、人物和当前冲突。"
+
+        current_brief = self._load_brief_json(novel_id, current_chapter_number)
+        current_contract = (current_brief or {}).get("bridge_contract") or {}
+        authoritative_hook = str(current_contract.get("authoritative_previous_hook") or current_contract.get("previous_hook") or "").strip()
+        summary_hook = str(current_contract.get("summary_hook") or "").strip()
+        previous_ending_excerpt = str(current_contract.get("previous_end_excerpt") or "").strip()
+
+        if current_contract:
+            lines = [
+                "开头优先级：承接 > 起势。",
+                "前120-180字必须先回答：上一章最后一个状态，怎么变成了本章第一场？",
+                "如果发生了时间/地点切换，必须写出桥接动作、加载点、带路人或明确时间差。",
+                "不要为了漂亮开头，直接跳成另一个场而不交代过桥。",
+            ]
+            if authoritative_hook:
+                lines.append(f"上章明确留下的权威接口：{authoritative_hook}")
+            if summary_hook and summary_hook != authoritative_hook:
+                lines.append(f"读者当前挂着的问题：{summary_hook}")
+            if previous_ending_excerpt:
+                lines.append(f"上章结尾原文摘录：{self._compact_fact(previous_ending_excerpt, 110)}")
+            return "\n".join(lines)
 
         previous_ending = self._get_chapter_ending(novel_id, current_chapter_number, limit=220)
         previous_summary = self.storage.load_summary(
@@ -428,7 +479,11 @@ class ContextAssembler:
             return "暂无上一章结尾。"
 
         previous_path = chapters_dir / f"ch_{current_chapter_number - 1:03d}.md"
+        previous_chapter_id = f"ch_{current_chapter_number - 1:03d}"
+        status = self.storage.load_chapter_status(novel_id, previous_chapter_id) or {}
         if current_chapter_number <= 1 or not previous_path.exists():
+            return "暂无上一章结尾。"
+        if str(status.get("status") or "") != "accepted":
             return "暂无上一章结尾。"
 
         content = previous_path.read_text("utf-8")

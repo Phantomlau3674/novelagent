@@ -152,6 +152,16 @@ class NovelStorage:
         path = self._novel_dir(novel_id) / "world_setting.json"
         return self._load_json(path)
 
+    def save_director_profile(self, novel_id: str, profile: dict[str, object]) -> None:
+        """Save project-level director profile to director_profile.json."""
+        path = self._novel_dir(novel_id) / "director_profile.json"
+        self._save_json(path, profile)
+
+    def load_director_profile(self, novel_id: str) -> dict[str, object] | None:
+        """Load project-level director profile from director_profile.json."""
+        path = self._novel_dir(novel_id) / "director_profile.json"
+        return self._load_json(path)
+
     def save_chapter(
         self,
         novel_id: str,
@@ -169,6 +179,45 @@ class NovelStorage:
         # Save metadata as JSON
         metadata_path = novel_dir / "chapters" / f"{chapter_id}.meta.json"
         self._save_json(metadata_path, metadata)
+
+    def save_rejected_attempt(
+        self,
+        novel_id: str,
+        chapter_id: str,
+        payload: dict[str, object],
+    ) -> Path:
+        """Save a rejected draft attempt outside canonical chapter storage."""
+        path = self._novel_dir(novel_id) / "reviews" / "rejected" / f"{chapter_id}.attempt.json"
+        self._save_json(path, payload)
+        return path
+
+    def load_rejected_attempt(
+        self,
+        novel_id: str,
+        chapter_id: str,
+    ) -> dict[str, object] | None:
+        """Load a rejected draft attempt payload."""
+        path = self._novel_dir(novel_id) / "reviews" / "rejected" / f"{chapter_id}.attempt.json"
+        return self._load_json(path)
+
+    def save_chapter_status(
+        self,
+        novel_id: str,
+        chapter_id: str,
+        status: dict[str, object],
+    ) -> None:
+        """Persist acceptance status for one chapter."""
+        path = self._novel_dir(novel_id) / "reviews" / "status" / f"{chapter_id}.status.json"
+        self._save_json(path, status)
+
+    def load_chapter_status(
+        self,
+        novel_id: str,
+        chapter_id: str,
+    ) -> dict[str, object] | None:
+        """Load acceptance status for one chapter."""
+        path = self._novel_dir(novel_id) / "reviews" / "status" / f"{chapter_id}.status.json"
+        return self._load_json(path)
 
     def load_chapter(
         self, novel_id: str, chapter_id: str
@@ -244,6 +293,86 @@ class NovelStorage:
     def load_summary(self, novel_id: str, chapter_id: str) -> dict[str, object] | None:
         """Load summary from summaries/{chapter_id}.json."""
         path = self._novel_dir(novel_id) / "summaries" / f"{chapter_id}.json"
+        return self._load_json(path)
+
+    def save_runtime_brief(
+        self, novel_id: str, chapter_id: str, runtime_brief: dict[str, object]
+    ) -> None:
+        """Save runtime writer packet to briefs/{chapter_id}.runtime.json."""
+        path = self._novel_dir(novel_id) / "briefs" / f"{chapter_id}.runtime.json"
+        self._save_json(path, runtime_brief)
+
+    def load_runtime_brief(
+        self, novel_id: str, chapter_id: str
+    ) -> dict[str, object] | None:
+        """Load runtime writer packet from briefs/{chapter_id}.runtime.json."""
+        path = self._novel_dir(novel_id) / "briefs" / f"{chapter_id}.runtime.json"
+        return self._load_json(path)
+
+    def save_chapter_shape(
+        self, novel_id: str, chapter_id: str, chapter_shape: dict[str, object]
+    ) -> None:
+        """Save compiled chapter shape to briefs/{chapter_id}.shape.json."""
+        path = self._novel_dir(novel_id) / "briefs" / f"{chapter_id}.shape.json"
+        self._save_json(path, chapter_shape)
+
+    def load_chapter_shape(
+        self, novel_id: str, chapter_id: str
+    ) -> dict[str, object] | None:
+        """Load compiled chapter shape from briefs/{chapter_id}.shape.json."""
+        path = self._novel_dir(novel_id) / "briefs" / f"{chapter_id}.shape.json"
+        return self._load_json(path)
+
+    def save_outline_discussion_packet(
+        self, novel_id: str, packet: dict[str, object]
+    ) -> None:
+        """Save outline discussion packet for pre-generation review."""
+        path = self._novel_dir(novel_id) / "outline_discussion_packet.json"
+        self._save_json(path, packet)
+
+    def load_outline_discussion_packet(
+        self, novel_id: str
+    ) -> dict[str, object] | None:
+        """Load outline discussion packet."""
+        path = self._novel_dir(novel_id) / "outline_discussion_packet.json"
+        return self._load_json(path)
+
+    def save_generation_readiness(
+        self, novel_id: str, chapter_id: str, readiness: dict[str, object]
+    ) -> None:
+        """Save generation readiness report to briefs/{chapter_id}.readiness.json."""
+        path = self._novel_dir(novel_id) / "briefs" / f"{chapter_id}.readiness.json"
+        self._save_json(path, readiness)
+
+    def load_generation_readiness(
+        self, novel_id: str, chapter_id: str
+    ) -> dict[str, object] | None:
+        """Load generation readiness report."""
+        path = self._novel_dir(novel_id) / "briefs" / f"{chapter_id}.readiness.json"
+        return self._load_json(path)
+
+    def save_generation_freeze(
+        self, novel_id: str, manifest: dict[str, object]
+    ) -> None:
+        """Save generation freeze / stale-brief manifest."""
+        path = self._novel_dir(novel_id) / "generation_freeze.json"
+        self._save_json(path, manifest)
+
+    def load_generation_freeze(self, novel_id: str) -> dict[str, object] | None:
+        """Load generation freeze / stale-brief manifest."""
+        path = self._novel_dir(novel_id) / "generation_freeze.json"
+        return self._load_json(path)
+
+    def save_cleanup_dry_run(
+        self, novel_id: str, manifest: dict[str, object]
+    ) -> None:
+        """Save cleanup dry-run manifest without deleting files."""
+        path = self._novel_dir(novel_id) / "cleanup_dry_run.json"
+        self._save_json(path, manifest)
+
+    def load_cleanup_dry_run(self, novel_id: str) -> dict[str, object] | None:
+        """Load cleanup dry-run manifest."""
+        path = self._novel_dir(novel_id) / "cleanup_dry_run.json"
         return self._load_json(path)
 
     def save_continuity_ledger(

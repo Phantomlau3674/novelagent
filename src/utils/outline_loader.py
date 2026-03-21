@@ -132,6 +132,8 @@ def _outline_from_dict(data: object) -> list[ChapterOutline]:
             or ""
         )
         people = chapter.get("involved_characters") or chapter.get("出场人物") or []
+        cliffhanger = chapter.get("cliffhanger") or chapter.get("鍗￠挬") or ""
+        tone = chapter.get("tone") or chapter.get("椋庢牸") or ""
         if isinstance(people, str):
             people = _parse_people(people)
         if not isinstance(people, list):
@@ -143,6 +145,8 @@ def _outline_from_dict(data: object) -> list[ChapterOutline]:
                 chapter_number=num,
                 title=str(title),
                 summary=str(summary),
+                cliffhanger=str(cliffhanger),
+                tone=str(tone),
                 involved_characters=[str(x) for x in people if str(x).strip()],
             )
         )
@@ -166,6 +170,16 @@ def _outline_from_text(text: str) -> list[ChapterOutline]:
                 summary = summary_match.group(1).strip()
                 break
 
+        cliffhanger = ""
+        cliffhanger_match = re.search(r'"(?:cliffhanger|鍗￠挬)"\s*:\s*"([^"]*)"', window)
+        if cliffhanger_match:
+            cliffhanger = cliffhanger_match.group(1).strip()
+
+        tone = ""
+        tone_match = re.search(r'"(?:tone|椋庢牸)"\s*:\s*"([^"]*)"', window)
+        if tone_match:
+            tone = tone_match.group(1).strip()
+
         people: list[str] = []
         people_match = re.search(r'"(?:出场人物|involved_characters)"\s*:\s*"([^"]*)"', window)
         if people_match:
@@ -177,6 +191,8 @@ def _outline_from_text(text: str) -> list[ChapterOutline]:
                 chapter_number=num,
                 title=title,
                 summary=summary,
+                cliffhanger=cliffhanger,
+                tone=tone,
                 involved_characters=people,
             )
         )
