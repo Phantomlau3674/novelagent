@@ -676,6 +676,73 @@ class DirectorModeRebuildTests(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(result.content.strip(), "意识熄灭前，投影幕布上的文明树亮了起来。")
 
+    def test_write_scene_only_rejects_non_final_segment_that_uses_outline_hook(self) -> None:
+        class _WriterResult:
+            def __init__(self, content: str) -> None:
+                self.success = True
+                self.content = content
+                self.token_usage = {}
+                self.cost = 0
+                self.error = ""
+
+        class _FakeWriter:
+            async def process(self, _input):
+                return _WriterResult(
+                    "席德抬头看着投影幕布。意识熄灭前，投影幕布上的文明树亮了起来。可台下还在说话。"
+                )
+
+        session = NovelSession()
+        session._initialized = True
+        session._writer = _FakeWriter()
+        session._storage = object()
+        session._context = object()
+        session._ensure_init = lambda: None  # type: ignore[method-assign]
+        session._get_outline = lambda chapter: {"chapter_number": chapter, "title": "Chapter 1"}  # type: ignore[method-assign]
+
+        async def _fake_readiness(chapter: int):
+            return type("Result", (), {"success": True, "data": {"ready": True}, "content": "", "error": ""})()
+
+        session.get_generation_readiness = _fake_readiness  # type: ignore[method-assign]
+
+        runtime_packet = {
+            "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来。",
+            "stage_contract": {
+                "hard_stop_at_outline_hook": True,
+                "hard_stop_cues": ["文明树亮了起来", "投影幕布上的文明树"],
+                "forbidden_spaces": [],
+                "forbidden_actions": [],
+                "forbidden_institutions": [],
+                "reveal_blacklist": [],
+                "forbidden_terms": [],
+            },
+            "segment_plan": [
+                {"segment_id": "seg_01", "segment_role": "hook", "target_words": 1000},
+                {"segment_id": "seg_02", "segment_role": "observation", "target_words": 1000},
+                {"segment_id": "seg_03", "segment_role": "ending_hook", "target_words": 260},
+            ],
+        }
+        segment_packet = {
+            "segment": runtime_packet["segment_plan"][0],
+            "segment_index": 1,
+            "segment_count": 3,
+            "stage_contract": runtime_packet["stage_contract"],
+            "ending_hook": runtime_packet["ending_hook"],
+        }
+
+        session._load_runtime_packet = lambda _chapter: runtime_packet  # type: ignore[method-assign]
+        session._build_segment_packet = lambda chapter, runtime, idx, prev_segment_ending="", extra_notes="": segment_packet  # type: ignore[method-assign]
+
+        async def fake_ctx(chapter, runtime, segment):
+            return "ctx"
+
+        session._build_segment_writer_context = fake_ctx  # type: ignore[method-assign]
+        session._build_segment_instruction = lambda segment: "inst"  # type: ignore[method-assign]
+
+        result = asyncio.run(session.write_scene_only(1, 1, runtime_packet=runtime_packet))
+
+        self.assertFalse(result.success)
+        self.assertIn("__premature_ending_hook__", result.error)
+
     def test_warning_only_consistency_issue_does_not_infer_institution_hard_fail(self) -> None:
         session = NovelSession()
         codes = session._infer_hard_fail_codes(
@@ -699,6 +766,16 @@ class DirectorModeRebuildTests(unittest.TestCase):
 
         self.assertNotIn("institution_invention", codes)
 
+    def test_consistency_high_severity_counts_as_blocking(self) -> None:
+        session = NovelSession()
+        check_data = {
+            "passed": False,
+            "issues": [
+                {"severity": "high", "description": "章节内容严重不足，仅为骨架稿。"},
+            ],
+        }
+
+        self.assertTrue(session._consistency_has_blocking_issues(check_data))
 
     def test_outline_boundary_fail_codes_detect_missing_exact_hook(self) -> None:
         session = NovelSession()
@@ -716,6 +793,204 @@ class DirectorModeRebuildTests(unittest.TestCase):
         )
 
         self.assertIn("outline_boundary_missing", codes)
+
+    def test_clamp_to_outline_hook_trims_suffix_after_cue(self) -> None:
+        session = NovelSession()
+        runtime_packet = {
+            "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来",
+            "stage_contract": {
+                "hard_stop_at_outline_hook": True,
+                "hard_stop_cues": ["文明树亮了起来"],
+            },
+        }
+
+        clamped = session._clamp_to_outline_hook(
+            1,
+            "前文。意识熄灭前，投影幕布上的文明树亮了起来。后文越界。",
+            runtime_packet,
+        )
+
+        self.assertEqual(clamped, "前文。\n\n意识熄灭前，投影幕布上的文明树亮了起来")
+
+    def test_infer_hard_fail_codes_ignores_forbidden_space_terms_without_structural_violation(self) -> None:
+        session = NovelSession()
+
+        codes = session._infer_hard_fail_codes(
+            1,
+            "席德盯着那排工位，没动。",
+            issues=[],
+            stage_contract={
+                "forbidden_spaces": ["工位"],
+                "forbidden_terms": ["观测者"],
+                "forbidden_actions": [],
+                "forbidden_institutions": [],
+                "reveal_blacklist": [],
+            },
+        )
+
+        self.assertEqual(codes, [])
+
+    def test_infer_hard_fail_codes_ignores_forbidden_institution_terms_without_consistency_issue(self) -> None:
+        session = NovelSession()
+
+        codes = session._infer_hard_fail_codes(
+            1,
+            "门上写着中华文明局，席德只是看了一眼。",
+            issues=[],
+            stage_contract={
+                "forbidden_spaces": [],
+                "forbidden_terms": [],
+                "forbidden_actions": [],
+                "forbidden_institutions": ["中华文明局"],
+                "reveal_blacklist": [],
+            },
+        )
+
+        self.assertEqual(codes, [])
+
+    def test_segment_hard_violations_ignores_forbidden_space_and_term_hits(self) -> None:
+        session = NovelSession()
+        hits = session._segment_hard_violations(
+            {
+                "segment": {"segment_id": "seg_02", "target_words": 1000},
+                "segment_index": 2,
+                "segment_count": 3,
+                "stage_contract": {
+                    "forbidden_spaces": ["工位"],
+                    "forbidden_terms": ["客户端", "状态栏"],
+                    "forbidden_actions": [],
+                    "forbidden_institutions": [],
+                    "reveal_blacklist": [],
+                },
+            },
+            "他盯着客户端界面的状态栏，又看了一眼工位那边。",
+        )
+
+        self.assertEqual(hits, [])
+
+    def test_segment_hard_violations_ignore_forbidden_institution_terms(self) -> None:
+        session = NovelSession()
+        generic_hits = session._segment_hard_violations(
+            {
+                "segment": {"segment_id": "seg_02", "target_words": 1000},
+                "segment_index": 2,
+                "segment_count": 3,
+                "stage_contract": {
+                    "forbidden_actions": [],
+                    "forbidden_institutions": ["工位", "中华文明局"],
+                    "reveal_blacklist": [],
+                },
+            },
+            "他扶着工位边缘站稳了。",
+        )
+        institution_hits = session._segment_hard_violations(
+            {
+                "segment": {"segment_id": "seg_02", "target_words": 1000},
+                "segment_index": 2,
+                "segment_count": 3,
+                "stage_contract": {
+                    "forbidden_actions": [],
+                    "forbidden_institutions": ["工位", "中华文明局"],
+                    "reveal_blacklist": [],
+                },
+            },
+            "门上写着中华文明局。",
+        )
+
+        self.assertEqual(generic_hits, [])
+        self.assertEqual(institution_hits, [])
+
+    def test_segment_hard_violations_flag_final_ending_segment_for_length_overrun(self) -> None:
+        session = NovelSession()
+        hits = session._segment_hard_violations(
+            {
+                "segment": {"segment_id": "seg_03", "target_words": 260},
+                "segment_index": 3,
+                "segment_count": 3,
+                "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来。",
+                "stage_contract": {
+                    "forbidden_actions": [],
+                    "reveal_blacklist": [],
+                    "hard_stop_at_outline_hook": True,
+                    "hard_stop_cues": ["文明树亮了起来"],
+                },
+            },
+            ("他还在台上说话。" * 120) + "意识熄灭前，投影幕布上的文明树亮了起来。",
+        )
+
+        self.assertIn("__segment_length_overrun__", hits)
+
+    def test_segment_hard_violations_flag_non_final_length_overrun(self) -> None:
+        session = NovelSession()
+        hits = session._segment_hard_violations(
+            {
+                "segment": {"segment_id": "seg_01", "target_words": 1000},
+                "segment_index": 1,
+                "segment_count": 3,
+                "stage_contract": {
+                    "forbidden_actions": [],
+                    "reveal_blacklist": [],
+                },
+            },
+            "他还在讲。" * 400,
+        )
+
+        self.assertIn("__segment_length_overrun__", hits)
+
+    def test_segment_hard_violations_flag_premature_ending_hook_on_non_final_segment(self) -> None:
+        session = NovelSession()
+        hits = session._segment_hard_violations(
+            {
+                "segment": {"segment_id": "seg_01", "target_words": 1000},
+                "segment_index": 1,
+                "segment_count": 3,
+                "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来",
+                "stage_contract": {
+                    "forbidden_actions": [],
+                    "reveal_blacklist": [],
+                },
+            },
+            "席德刚抬头，就看见意识熄灭前，投影幕布上的文明树亮了起来。",
+        )
+
+        self.assertIn("__premature_ending_hook__", hits)
+
+    def test_segment_hard_violations_flag_premature_boundary_cue_on_non_final_segment(self) -> None:
+        session = NovelSession()
+        hits = session._segment_hard_violations(
+            {
+                "segment": {"segment_id": "seg_02", "target_words": 1000},
+                "segment_index": 2,
+                "segment_count": 3,
+                "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来",
+                "stage_contract": {
+                    "forbidden_actions": [],
+                    "reveal_blacklist": [],
+                    "hard_stop_cues": ["文明树亮了起来", "投影幕布上的文明树"],
+                },
+            },
+            "他看见投影幕布上的文明树开始亮了起来，但还没到本章结尾。",
+        )
+
+        self.assertIn("__premature_boundary_cue__", hits)
+
+    def test_segment_max_tokens_scales_with_target_words(self) -> None:
+        session = NovelSession()
+        limit = session._segment_max_tokens(
+            {
+                "segment": {"segment_role": "hook", "target_words": 1470},
+            }
+        )
+        self.assertEqual(limit, 2352)
+
+    def test_segment_max_tokens_keeps_ending_hook_tight(self) -> None:
+        session = NovelSession()
+        limit = session._segment_max_tokens(
+            {
+                "segment": {"segment_role": "ending_hook", "target_words": 260},
+            }
+        )
+        self.assertEqual(limit, 420)
 
     def test_build_segment_instruction_avoids_managerial_dump(self) -> None:
         session = NovelSession()
@@ -756,6 +1031,113 @@ class DirectorModeRebuildTests(unittest.TestCase):
         self.assertNotIn("forbidden_moves", instruction)
         self.assertNotIn("stage_contract=", instruction)
         self.assertLess(len(instruction), 900)
+
+    def test_build_segment_instruction_final_segment_bans_simile_and_emdash(self) -> None:
+        session = NovelSession()
+        instruction = session._build_segment_instruction(
+            {
+                "chapter_number": 1,
+                "segment_index": 3,
+                "segment_count": 3,
+                "segment": {
+                    "segment_id": "seg_03",
+                    "segment_role": "ending_hook",
+                    "segment_goal": "收在文明树亮起。",
+                    "conflict_payload": "死亡在发生，但不能滑进下章。",
+                    "target_words": 260,
+                },
+                "style_card": {
+                    "style_slot": "aftertaste",
+                    "tone": "restrained",
+                },
+                "detail_ledger_summary": {
+                    "max_new_details_per_segment": 2,
+                    "max_new_named_nouns_per_segment": 1,
+                },
+                "stage_contract": {
+                    "hard_stop_at_outline_hook": True,
+                    "hard_stop_cues": ["文明树亮了起来"],
+                },
+                "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来",
+                "segment_details": [],
+            }
+        )
+
+        self.assertIn("不要用比喻", instruction)
+        self.assertIn("不要用破折号", instruction)
+        self.assertIn("不要排比", instruction)
+
+    def test_build_segment_instruction_non_final_segment_mentions_boundary_cues(self) -> None:
+        session = NovelSession()
+        instruction = session._build_segment_instruction(
+            {
+                "chapter_number": 1,
+                "segment_index": 1,
+                "segment_count": 3,
+                "segment": {
+                    "segment_id": "seg_01",
+                    "segment_role": "hook",
+                    "segment_goal": "先立住宴会厅和身体异常。",
+                    "conflict_payload": "年会演示，手发麻。",
+                    "target_words": 1470,
+                },
+                "style_card": {
+                    "style_slot": "cool_narration",
+                    "tone": "cool",
+                },
+                "detail_ledger_summary": {
+                    "max_new_details_per_segment": 2,
+                    "max_new_named_nouns_per_segment": 1,
+                },
+                "stage_contract": {
+                    "hard_stop_at_outline_hook": True,
+                    "hard_stop_cues": ["文明树亮了起来", "文明树的光"],
+                },
+                "segment_details": [],
+            }
+        )
+
+        self.assertIn("本段还没到章末状态", instruction)
+        self.assertIn("文明树亮了起来", instruction)
+
+    def test_audit_humanness_flags_contrast_formula_overuse(self) -> None:
+        session = NovelSession()
+        audit = session._audit_humanness(
+            "他不是紧张，而是在硬撑。\n\n"
+            "这不是疼，而是麻。\n\n"
+            "这不是黑，而是边缘在收。",
+            1,
+        )
+
+        finding = next((item for item in audit["findings"] if item.get("name") == "contrast_formula_overuse"), None)
+        self.assertIsNotNone(finding)
+        self.assertEqual(finding.get("count"), 3)
+
+    def test_build_humanness_cleanup_instructions_targets_dashes_and_metaphors(self) -> None:
+        session = NovelSession()
+        instructions = session._build_humanness_cleanup_instructions(
+            {
+                "flagged": True,
+                "findings": [
+                    {"name": "emdash_overuse", "count": 9},
+                    {"name": "metaphor_overuse", "count": 14},
+                    {"name": "contrast_formula_overuse", "count": 4},
+                ],
+            }
+        )
+
+        self.assertIn("AI", instructions)
+        self.assertIn("5%", instructions)
+        self.assertIn("X", instructions)
+        self.assertIn("Y", instructions)
+        self.assertGreater(len(instructions.splitlines()), 6)
+
+    def test_writer_prompt_does_not_repeat_contrast_formula(self) -> None:
+        prompt_path = Path("config/prompts/writer_wenming_zhilun_001.txt")
+        content = prompt_path.read_text(encoding="utf-8")
+
+        self.assertNotIn("不是……而是……", content)
+        self.assertLessEqual(content.count("不是"), 3)
 
     def test_build_required_detail_list_deduplicates_content_echoes(self) -> None:
         session = NovelSession()
@@ -842,6 +1224,47 @@ class DirectorModeRebuildTests(unittest.TestCase):
         self.assertGreaterEqual(total, 3000)
         self.assertLessEqual(total, 4000)
 
+    def test_build_detail_ledger_splits_summary_and_feeds_ending_hook_segment(self) -> None:
+        session = NovelSession()
+        session._ensure_director_profile = lambda: {}  # type: ignore[method-assign]
+        outline = type(
+            "Outline",
+            (),
+            {
+                "title": "最后一局",
+                "summary": (
+                    "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边。"
+                    "台下出现一个他认不出来的 VP，用席德自己生造的参数名词接话。"
+                    "席德意识到这人不对劲的时候，已经撑不住了。"
+                    "意识熄灭前，投影幕布上的文明树亮了起来。"
+                ),
+                "cliffhanger": "意识熄灭前，投影幕布上的文明树亮了起来。",
+                "key_scenes": [],
+            },
+        )()
+        reveal_rule = {
+            "chapter_mission": "席德在台上撑到最后",
+            "deep_contradiction": "有人比他更早知道这一刻",
+            "forbidden_reveals": [],
+        }
+        bridge_interface = {"entry_action": "席德在公司年会的宴会厅演示《文明之轮》"}
+        ledger = session._build_detail_ledger(
+            1,
+            outline,
+            reveal_rule,
+            bridge_interface,
+            ["hook", "ending_hook"],
+        )
+
+        must_use = ledger["must_use_details"]
+        allowed = ledger["allowed_details"]
+        ending_segment = ledger["segment_details"]["seg_02"]
+
+        self.assertEqual(must_use[0]["content"], "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边")
+        self.assertIn("台下出现一个他认不出来的 VP", must_use[1]["content"])
+        self.assertTrue(any(item["detail_key"] == "outline_cliffhanger" for item in allowed))
+        self.assertEqual(ending_segment[0]["detail_key"], "outline_cliffhanger")
+
     def test_skills_core_keeps_only_one_active_segment_writer_definition(self) -> None:
         source = Path(r"C:\docker\novelagent\src\skills_core.py").read_text(encoding="utf-8", errors="replace")
         self.assertEqual(source.count("async def write_scene_only("), 1)
@@ -909,6 +1332,189 @@ class DirectorModeRebuildTests(unittest.TestCase):
         self.assertFalse(saved_status.get("trusted_summary"))
         self.assertEqual(len(saved_chapter_calls), 0)
         self.assertEqual(len(rejected_attempts), 1)
+
+    def test_run_post_draft_pipeline_rechecks_consistency_on_final_clamped_content(self) -> None:
+        session = NovelSession()
+        session._novel_id = "demo"
+
+        saved_status: dict[str, object] = {}
+        saved_chapter_calls: list[tuple] = []
+        stored_content = {"value": ""}
+
+        def save_chapter(novel_id, chapter_id, content, meta):
+            stored_content["value"] = content
+            saved_chapter_calls.append((novel_id, chapter_id, content, meta))
+
+        storage = SimpleNamespace(
+            load_runtime_brief=lambda novel_id, chapter_id: {
+                "stage_contract": {
+                    "hard_stop_at_outline_hook": True,
+                    "hard_stop_cues": ["文明树亮了起来"],
+                    "forbidden_spaces": [],
+                    "forbidden_actions": [],
+                    "forbidden_institutions": [],
+                    "forbidden_terms": [],
+                    "reveal_blacklist": [],
+                },
+                "ending_hook": "意识熄灭前，投影幕布上的文明树亮了起来",
+            },
+            save_rejected_attempt=lambda *args, **kwargs: Path("reviews/rejected/ch_001.attempt.json"),
+            save_chapter_status=lambda novel_id, chapter_id, payload: saved_status.update(payload),
+            save_chapter=save_chapter,
+            load_chapter=lambda novel_id, chapter_id: (stored_content["value"], {}),
+        )
+        session._storage = storage
+        session._config = SimpleNamespace(
+            get_writing_mode=lambda: "quality",
+            get_writing_mode_config=lambda: {"skip_polish": True},
+        )
+        session._risk = SimpleNamespace(process=lambda *_args, **_kwargs: None)
+        session._get_director_constraints = lambda: {  # type: ignore[method-assign]
+            "preserve_segment_boundaries": True,
+            "postprocess_mode": "audit_only",
+            "allow_consistency_rewrite": False,
+            "disable_disruptor_reflow": True,
+        }
+        session._sanitize_saved_chapter = lambda chapter_number: {"changed": False, "removed_markers": []}  # type: ignore[method-assign]
+        session._audit_reveal = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_economy = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_depth = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_voice = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_humanness = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_style_canon = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._enforce_ai_trace_cleanup = lambda chapter_number: asyncio.sleep(0, result={"ran": False, "flagged": False, "finding_count": 0, "findings": []})  # type: ignore[method-assign]
+        session._enforce_density_requirements = lambda chapter_number, brief_path=None: asyncio.sleep(0, result={"ran": False, "flagged": False, "findings": []})  # type: ignore[method-assign]
+
+        async def fake_risk(chapter_number: int):
+            return SimpleNamespace(success=True, data={})
+
+        async def fake_update_memory(chapter_number: int):
+            return None
+
+        checks: list[str] = []
+
+        async def fake_check(chapter_number: int, content: str):
+            checks.append(content)
+            if content.endswith("意识熄灭前，投影幕布上的文明树亮了起来"):
+                return SimpleNamespace(success=True, data={"passed": True, "issues": []}, content="", error="")
+            return SimpleNamespace(
+                success=True,
+                data={
+                    "passed": False,
+                    "issues": [
+                        {"severity": "warning", "description": "章节结尾严重偏离大纲和世界观边界。"},
+                    ],
+                },
+                content="",
+                error="",
+            )
+
+        session.assess_risk = fake_risk  # type: ignore[method-assign]
+        session.update_memory = fake_update_memory  # type: ignore[method-assign]
+        session._check_consistency_on_content = fake_check  # type: ignore[method-assign]
+
+        result = asyncio.run(
+            session._run_post_draft_pipeline(
+                1,
+                "前文。意识熄灭前，投影幕布上的文明树亮了起来。后文越界。",
+            )
+        )
+
+        self.assertTrue(result.success)
+        self.assertGreaterEqual(len(checks), 2)
+        self.assertEqual(checks[-1], "前文。\n\n意识熄灭前，投影幕布上的文明树亮了起来")
+        self.assertTrue(result.data["consistency"]["passed"])
+        self.assertTrue(saved_status["consistency"]["passed"])
+        self.assertEqual(stored_content["value"], "前文。\n\n意识熄灭前，投影幕布上的文明树亮了起来")
+
+    def test_run_post_draft_pipeline_applies_selective_humanness_cleanup_in_audit_only_mode(self) -> None:
+        session = NovelSession()
+        session._novel_id = "demo"
+
+        stored_content = {"value": ""}
+        polish_calls: list[str] = []
+
+        def save_chapter(novel_id: str, chapter_id: str, content: str, meta: dict) -> None:
+            stored_content["value"] = content
+
+        storage = SimpleNamespace(
+            load_runtime_brief=lambda novel_id, chapter_id: {
+                "segment_plan": [{"segment_id": "seg_01"}],
+                "stage_contract": {
+                    "hard_stop_at_outline_hook": True,
+                    "hard_stop_cues": ["????????????????????"],
+                    "forbidden_spaces": [],
+                    "forbidden_actions": [],
+                    "forbidden_institutions": [],
+                    "forbidden_terms": [],
+                    "reveal_blacklist": [],
+                },
+                "ending_hook": "????????????????????",
+            },
+            save_rejected_attempt=lambda *args, **kwargs: Path("reviews/rejected/ch_001.attempt.json"),
+            save_chapter_status=lambda novel_id, chapter_id, payload: None,
+            save_chapter=save_chapter,
+            load_chapter=lambda novel_id, chapter_id: (stored_content["value"], {}),
+        )
+        session._storage = storage
+        session._config = SimpleNamespace(
+            get_writing_mode=lambda: "quality",
+            get_writing_mode_config=lambda: {"skip_polish": True},
+        )
+        session._get_director_constraints = lambda: {  # type: ignore[method-assign]
+            "preserve_segment_boundaries": True,
+            "postprocess_mode": "audit_only",
+        }
+        session._sanitize_saved_chapter = lambda chapter_number: {"changed": False, "removed_markers": []}  # type: ignore[method-assign]
+        session._audit_reveal = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_economy = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_depth = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_voice = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._audit_style_canon = lambda content, chapter_number: {"flagged": False, "findings": []}  # type: ignore[method-assign]
+        session._enforce_ai_trace_cleanup = lambda chapter_number: asyncio.sleep(0, result={"ran": False, "flagged": False, "finding_count": 0, "findings": []})  # type: ignore[method-assign]
+        session._enforce_density_requirements = lambda chapter_number, brief_path=None: asyncio.sleep(0, result={"ran": False, "flagged": False, "findings": []})  # type: ignore[method-assign]
+        session._infer_hard_fail_codes = lambda *args, **kwargs: []  # type: ignore[method-assign]
+        session.update_memory = lambda chapter_number: asyncio.sleep(0, result=None)  # type: ignore[method-assign]
+
+        async def fake_check(chapter_number: int, content: str):
+            return SimpleNamespace(success=True, data={"passed": True, "issues": []}, content="", error="")
+
+        async def fake_risk(chapter_number: int):
+            return SimpleNamespace(success=True, data={}, content="", error="")
+
+        def fake_audit_humanness(content: str, chapter_number: int):
+            if "BADTRACE" in content:
+                return {
+                    "flagged": True,
+                    "findings": [
+                        {"name": "emdash_overuse", "count": 8},
+                        {"name": "metaphor_overuse", "count": 12},
+                    ],
+                }
+            return {"flagged": False, "findings": []}
+
+        async def fake_polish(chapter_number: int, instructions: str = ""):
+            polish_calls.append(instructions)
+            stored_content["value"] = "clean body\n\n????????????????????"
+            return SimpleNamespace(success=True, content=stored_content["value"], data={}, error="")
+
+        session._check_consistency_on_content = fake_check  # type: ignore[method-assign]
+        session.assess_risk = fake_risk  # type: ignore[method-assign]
+        session._audit_humanness = fake_audit_humanness  # type: ignore[method-assign]
+        session.polish_chapter = fake_polish  # type: ignore[method-assign]
+
+        result = asyncio.run(
+            session._run_post_draft_pipeline(
+                1,
+                "BADTRACE\n\n????????????????????",
+            )
+        )
+
+        self.assertTrue(result.success, result.error)
+        self.assertEqual(len(polish_calls), 1)
+        self.assertTrue(result.data["humanness_cleanup"]["ran"])
+        self.assertFalse(result.data["humanness_cleanup"]["after"]["flagged"])
+        self.assertEqual(result.data["word_count"], session._count_story_chars(stored_content["value"]))
 
 
 if __name__ == "__main__":

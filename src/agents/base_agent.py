@@ -22,6 +22,7 @@ class AgentInput(BaseModel):
     task_type: str = ""
     context: str = ""
     instruction: str = ""
+    max_tokens_override: int | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

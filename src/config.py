@@ -81,6 +81,9 @@ class AgentsConfig(BaseModel):
     writer: AgentConfig
     pacing_optimizer: PacingOptimizerAgentConfig
     consistency_checker: AgentConfig
+    economy_editor: AgentConfig
+    depth_reviewer: AgentConfig
+    voice_keeper: AgentConfig
     style_polisher: AgentConfig
     emotion_risk_control: AgentConfig
     sandbox_debater: DebaterAgentConfig

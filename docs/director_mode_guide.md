@@ -1,162 +1,153 @@
-# Director 模式使用指南
+# Director Mode Guide
 
-## 快速启动
+## Purpose
 
-```python
-from src.skills.director_mode import director_mode
-import asyncio
+Director mode is the serialized-novel production path for `novelagent`.
 
-async def main():
-    # 1. 激活 Director 模式
-    report = await director_mode.activate("qiewei_v2")
+Use it when you need to:
 
-    # 2. 查看导演报告
-    print(f"已写章节：{report.written_chapters}")
-    print(f"节奏分析：{report.rhythm_analysis}")
-    print(f"伏笔状态：{report.foreshadowing_status}")
+- rebuild chapter briefs and runtime packets
+- write chapters against a locked outline
+- reject non-canon drafts instead of letting them pollute summaries
+- keep style cleanup narrow and controlled
 
-    # 3. 生成第 11 章写作简报
-    brief = await director_mode.generate_writing_brief(11)
-    print(f"目标紧张度：{brief.target_tension}")
-    print(f"需要回收的伏笔：{brief.foreshadowing_payoff}")
+Director mode is now in **production freeze**:
 
-    # 4. 写作
-    result = await director_mode.write_chapter(11, auto_review=True)
+- one truth source for chapter boundaries: `outline`
+- one full planning document: `WritingBrief`
+- one writer-facing runtime view: `WriterPacket`
+- one acceptance path: `hard gate -> accepted/rejected`
 
-asyncio.run(main())
-```
+Do not add parallel bridge layers, duplicate runtime notes, or whole-chapter rewrite passes.
 
-## CLI 用法
+## Canonical Flow
+
+The canonical path is:
+
+`outline/profile -> brief -> writer_view -> segment draft -> hard gate -> accepted/rejected`
+
+Definitions:
+
+- `outline/profile`: project truth source
+- `brief`: full director judgment for the chapter
+- `writer_view` / `WriterPacket`: minimal writer-facing packet compiled from the brief
+- `segment draft`: elastic chapter drafting in a few writing units
+- `hard gate`: outline boundary, reveal, stage, continuity blocking checks
+- `accepted/rejected`: only accepted content may update canon summaries and memory
+
+## What Stays
+
+Keep these layers:
+
+- `outline`
+- `director_profile`
+- `WritingBrief`
+- `WriterPacket`
+- elastic segment drafting
+- hard gate
+- accepted/rejected status
+- continuity/memory fed only by accepted canon
+
+## What Is Frozen
+
+Do not add new parallel systems for:
+
+- opening bridge
+- chapter shape naming
+- scene-plan prompts
+- legacy recap blocks
+- whole-chapter post-polish rewrites
+
+Bridge stays single-source:
+
+- current chapter end hook comes from current outline `cliffhanger`
+- opening bridge comes from previous outline `cliffhanger`
+
+## Writer Rules
+
+Writer sees only `WriterPacket`.
+
+That packet should stay slim:
+
+- chapter title
+- chapter mission
+- chapter boundary
+- minimal bridge contract
+- segment plan
+- required details
+- current voice reminders
+- ending hook
+- stage contract
+- draft mode
+
+Writer should not directly receive:
+
+- raw previous chapter tail
+- raw recent summaries
+- full brief
+- extra opening bridge prose
+- legacy scene plan scaffolding
+
+## Style Rules
+
+Project style for `wenming_zhilun_001` is frozen to:
+
+- follow outline first
+- less explanation
+- fewer em dashes
+- fewer weak metaphors
+- fewer `不是X，而是Y`
+- more protagonist action
+- more plain narration
+- more scene-bearing objects, logs, permissions, obstacles
+
+Cleanup is narrow:
+
+- allowed: selective humanness cleanup for em dashes, weak metaphors, repeated contrast formulas
+- not allowed: broad whole-chapter rewrite that changes structure or plot
+
+## Acceptance Rules
+
+Only two outcomes exist:
+
+- `accepted`
+- `rejected`
+
+Rejected drafts:
+
+- must go to `reviews/rejected/`
+- must not update `summaries/`
+- must not update `continuity_ledger.json`
+- must not update memory as canon
+
+## Commands
 
 ```bash
-# 查看状态
-python -m src.skills.director_mode qiewei_v2 status
-
-# 写一章
-python -m src.skills.director_mode qiewei_v2 write 11
-
-# 批量写
-python -m src.skills.director_mode qiewei_v2 batch 11 15
-
-# 导演报告
-python -m src.skills.director_mode qiewei_v2 report
+python -m src.skills.director_mode <novel_id> collect-context <chapter_number>
+python -m src.skills.director_mode <novel_id> build-outline-discussion <start> <end>
+python -m src.skills.director_mode <novel_id> rebuild-brief <chapter_number>
+python -m src.skills.director_mode <novel_id> rebuild-briefs <start> <end>
+python -m src.skills.director_mode <novel_id> generation-readiness <chapter_number>
+python -m src.skills.director_mode <novel_id> write-with-brief <chapter_number>
 ```
 
-## Director 核心功能
+## Production Use
 
-### 1. 伏笔账本 (ForeshadowingLedger)
+For the next 20 chapters, treat Director mode as **production software**, not an R&D sandbox.
 
-**自动追踪伏笔的埋设和回收**
+Allowed changes during production:
 
-```python
-# 埋设伏笔
-memory.long_term.add_foreshadow(
-    foreshadow_id="ch01_foreshadow_1",
-    description="猎户家中遗留的硝石、硫磺",
-    planted_chapter=1,
-    expected_payoff_range=[3, 5],  # 预期在第 3-5 章回收
-    importance="major"
-)
+- real bug fixes
+- boundary / acceptance fixes
+- word-count thickness tuning
+- narrow style-threshold tuning
 
-# 查询到期伏笔
-due = memory.long_term.get_due_foreshadowing(current_chapter=4)
-# 返回：[{foreshadow_id, description, is_overdue, ...}]
-```
+Disallowed changes during production:
 
-**Director 自动在 WritingBrief 中包含伏笔指令**：
-- `foreshadowing_plant`: 需要埋设的伏笔
-- `foreshadowing_payoff`: 需要回收的伏笔（含到期警告）
+- new orchestration layers
+- new parallel agent roles for the same job
+- new duplicate packet fields
+- new fallback truth sources
 
-### 2. 节奏追踪 (RhythmTracker)
-
-**记录每章紧张度 (1-10)，分析全局节奏**
-
-```python
-# 记录紧张度
-memory.long_term.record_tension(chapter_id=4, tension_score=9)
-
-# 节奏分析
-analysis = memory.long_term.get_rhythm_analysis()
-# 返回：{
-#   "recent_tensions": [9, 5, 7],
-#   "trend": "falling",  # rising | falling | flat | volatile
-#   "suggestion": "连续高潮后需要回落"
-# }
-```
-
-**Director 自动根据节奏设定目标紧张度**：
-- 连续 3 章高潮 (avg>7) → 目标紧张度 4
-- 连续 3 章平淡 (avg<4) → 目标紧张度 7
-- 正常 → 目标紧张度 5
-
-### 3. 多线叙事 (StoryThreads)
-
-**追踪多条故事线的进展**
-
-```python
-# 添加故事线
-memory.long_term.add_story_thread(
-    thread_id="main_plot",
-    name="主角崛起线",
-    pov_character="李曜",
-    arc="从猎户到权臣的崛起"
-)
-
-# 更新进展
-memory.long_term.update_thread_progress("main_plot", chapter_id=10)
-
-# 检查是否有线程被遗忘
-warnings = memory.long_term.get_thread_gap_warning(max_gap=5)
-# 返回：[{thread_id, name, issue: "已 7 章未出现"}]
-```
-
-### 4. WritingBrief（写作简报）
-
-**Director 每章开写前生成的精炼指令**
-
-```python
-WritingBrief:
-  chapter_outline: str          # 本章大纲
-  opening_hook: str             # 上章悬念
-  closing_hook: str             # 本章结尾悬念
-  foreshadowing_plant: []       # 需要埋设的伏笔
-  foreshadowing_payoff: []      # 需要回收的伏笔
-  characters: []                # 出场角色简报
-  scenes: []                    # 场景约束
-  target_tension: int           # 目标紧张度 (1-10)
-  sensory_focus: str            # 感官描写重点
-  information_asymmetry: []     # 信息不对称表
-```
-
-## 已记录的状态（《窃魏》前 6 章）
-
-### 节奏序列
-| 章节 | 1 | 2 | 3 | 4 | 5 | 6 |
-|------|---|---|---|---|---|---|
-| 紧张度 | 6 | 7 | 8 | 9 | 5 | 7 |
-
-**分析**：第 4 章高潮后已回落，第 6 章开始新的上升
-
-### 伏笔账本
-| ID | 描述 | 埋设章 | 预期回收 | 状态 |
-|----|------|--------|----------|------|
-| ch01_foreshadow_1 | 硝石、硫磺 | 1 | 3-5 | 已超期 |
-| ch02_foreshadow_1 | 元玉奴身世 | 2 | 5-8 | 已超期 |
-| ch06_foreshadow_1 | 崔孝芬救援 | 6 | 7-10 | 待回收 |
-
-**建议**：前两个伏笔已回收（火药首秀、身世揭露），可标记为 `paid_off`
-
-## 下一步
-
-1. **标记已回收的伏笔**：
-   ```python
-   memory.long_term.mark_foreshadow_paid_off("ch01_foreshadow_1", payoff_chapter=4)
-   memory.long_term.mark_foreshadow_paid_off("ch02_foreshadow_1", payoff_chapter=6)
-   ```
-
-2. **写第 11 章**：
-   ```python
-   result = await director_mode.write_chapter(11)
-   ```
-
-3. **完善 CharacterVoice**：为每个角色添加语音卡，让对话更有区分度
+If a chapter fails, fix the chapter or a real bug.
+Do not redesign Director mode in the middle of chapter production.

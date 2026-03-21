@@ -54,7 +54,7 @@ class WriterAgent(BaseAgent):
             response = await self._call_llm(
                 messages=messages,
                 model=self.writer_config.model,
-                max_tokens=self.writer_config.max_tokens,
+                max_tokens=input_data.max_tokens_override or self.writer_config.max_tokens,
                 temperature=0.7,
                 agent_id="writer",
             )

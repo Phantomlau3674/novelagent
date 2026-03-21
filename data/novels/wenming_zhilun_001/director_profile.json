@@ -1,0 +1,871 @@
+{
+  "style_canon": {
+    "label": "general_story_first",
+    "narrative_temperature": "cool",
+    "descriptive_pressure": [
+      "奇观之后尽快回到机制、制度、工位、风险或人物动作",
+      "深意优先长在冲突和代价里，不长在讲解里"
+    ],
+    "reflection_rules": [
+      "反思要短、晚、少，不连续解释",
+      "反思必须贴着动作、物件、对白或流程阻碍"
+    ],
+    "dialogue_rules": [
+      "对白保留活人感，不修成标准答案",
+      "角色说话有差分，不要统一成作者腔"
+    ],
+    "metaphor_rules": [
+      "比喻从简，优先尺度感和物理感"
+    ],
+    "scenic_return_rules": [
+      "每个奇观点后 1-2 段必须回到现场承托物"
+    ],
+    "world_clarity_rules": [
+      "文明谱系不等于地理大陆",
+      "美洲原生文明链不等于现代美国",
+      "北美书写默认视为多文明叠压冲突场"
+    ]
+  },
+  "voice_bible": {
+    "席德": {
+      "speech_pattern": "短句，逻辑强，常用系统设计和概率语言理解问题",
+      "verbal_tics": [
+        "这不是结果问题，是结构问题",
+        "先看反馈回路"
+      ],
+      "vocabulary_level": "scholarly",
+      "sentence_length": "medium",
+      "emotional_expression": "suppressed",
+      "forbidden_phrases": [],
+      "relation_deltas": {},
+      "stress_variants": {}
+    },
+    "上级": {
+      "speech_pattern": "冷静、简洁、像老师但不说教",
+      "verbal_tics": [
+        "先看代价",
+        "不要以为你比历史聪明"
+      ],
+      "vocabulary_level": "elegant",
+      "sentence_length": "short",
+      "emotional_expression": "reserved",
+      "forbidden_phrases": [],
+      "relation_deltas": {},
+      "stress_variants": {}
+    },
+    "欧洲局对手": {
+      "speech_pattern": "带讽刺，节奏快，喜欢逼问",
+      "verbal_tics": [
+        "你们总想缝起来",
+        "没有竞争，哪来创造"
+      ],
+      "vocabulary_level": "scholarly",
+      "sentence_length": "medium",
+      "emotional_expression": "expressive",
+      "forbidden_phrases": [],
+      "relation_deltas": {},
+      "stress_variants": {}
+    },
+    "美洲原生局朋友": {
+      "speech_pattern": "温和，慢，常从人的痛苦出发",
+      "verbal_tics": [
+        "他们也只是想活下去",
+        "别只看制度，也看看人"
+      ],
+      "vocabulary_level": "common",
+      "sentence_length": "medium",
+      "emotional_expression": "expressive",
+      "forbidden_phrases": [],
+      "relation_deltas": {},
+      "stress_variants": {}
+    },
+    "监察司使者": {
+      "speech_pattern": "极短句，判决式陈述",
+      "verbal_tics": [
+        "记录在案",
+        "是否承认"
+      ],
+      "vocabulary_level": "common",
+      "sentence_length": "very_short",
+      "emotional_expression": "neutral",
+      "forbidden_phrases": [],
+      "relation_deltas": {},
+      "stress_variants": {}
+    }
+  },
+  "director_constraints": {
+    "preserve_segment_boundaries": true,
+    "postprocess_mode": "audit_only",
+    "allow_consistency_rewrite": false,
+    "disable_disruptor_reflow": true,
+    "bridge_source_mode": "outline_first",
+    "strict_detail_ledger": true,
+    "max_new_details_per_segment": 2,
+    "max_new_named_nouns_per_segment": 1,
+    "previous_segment_tail_chars": 180,
+    "recent_summary_count": 2
+  },
+  "chapter_shape_bias": {
+    "1": {
+      "preferred_roles": [
+        "hook",
+        "conflict_turn",
+        "ending_hook"
+      ]
+    },
+    "3": {
+      "preferred_roles": [
+        "hook",
+        "procedure",
+        "observation",
+        "dialogue_pressure",
+        "conflict_turn",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "4": {
+      "preferred_roles": [
+        "hook",
+        "observation",
+        "procedure",
+        "dialogue_pressure",
+        "conflict_turn",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "5": {
+      "preferred_roles": [
+        "hook",
+        "observation",
+        "dialogue_pressure",
+        "observation",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "6": {
+      "preferred_roles": [
+        "hook",
+        "procedure",
+        "mechanism_drop",
+        "dialogue_pressure",
+        "conflict_turn",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "7": {
+      "preferred_roles": [
+        "hook",
+        "dialogue_pressure",
+        "mechanism_drop",
+        "dialogue_pressure",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "9": {
+      "preferred_roles": [
+        "hook",
+        "observation",
+        "mechanism_drop",
+        "dialogue_pressure",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "10": {
+      "preferred_roles": [
+        "hook",
+        "observation",
+        "dialogue_pressure",
+        "mechanism_drop",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "11": {
+      "preferred_roles": [
+        "hook",
+        "procedure",
+        "conflict_turn",
+        "dialogue_pressure",
+        "mechanism_drop",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "14": {
+      "preferred_roles": [
+        "hook",
+        "observation",
+        "mechanism_drop",
+        "conflict_turn",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "16": {
+      "preferred_roles": [
+        "hook",
+        "observation",
+        "conflict_turn",
+        "dialogue_pressure",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "17": {
+      "preferred_roles": [
+        "hook",
+        "procedure",
+        "dialogue_pressure",
+        "observation",
+        "conflict_turn",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "18": {
+      "preferred_roles": [
+        "hook",
+        "dialogue_pressure",
+        "observation",
+        "conflict_turn",
+        "aftertaste",
+        "ending_hook"
+      ]
+    },
+    "19": {
+      "preferred_roles": [
+        "hook",
+        "observation",
+        "procedure",
+        "conflict_turn",
+        "dialogue_pressure",
+        "aftertaste",
+        "ending_hook"
+      ]
+    }
+  },
+  "reveal_ladder": [
+    {
+      "chapter_number": 1,
+      "chapter_title": "最后一局",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构",
+        "文明基因",
+        "历史决定论"
+      ],
+      "chapter_mission": "席德在公司年会的宴会厅演示《文明之轮》，手发麻、视野开始收边——死亡正在发生，但他还在讲 AI 的走位逻辑",
+      "deep_contradiction": "有人比席德更早知道，他会在这一刻被系统接走。",
+      "unsaid_truth": "有人提前知道席德会在这一刻掉线。",
+      "depth_carrier": "死亡压力"
+    },
+    {
+      "chapter_number": 2,
+      "chapter_title": "光脉",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构",
+        "文明基因",
+        "历史决定论"
+      ],
+      "chapter_mission": "席德醒来，看到无数光线交织的异界——第一眼以为是游戏 bug 画面",
+      "deep_contradiction": "那条暗纹不是自然噪点，它指向一段人人都知道却没人当场说破的历史伤口。",
+      "unsaid_truth": "那道暗纹背后的年份，席德心里已经认出来了。",
+      "depth_carrier": "旧伤识别"
+    },
+    {
+      "chapter_number": 3,
+      "chapter_title": "面试",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构",
+        "文明基因",
+        "历史决定论"
+      ],
+      "chapter_mission": "席德被带到'录用司'，经历一次冷测压式的灵魂评估",
+      "deep_contradiction": "系统录用他，不等于系统愿意让他碰那道真正的伤口。",
+      "unsaid_truth": "被录用不代表被信任。",
+      "depth_carrier": "流程压力"
+    },
+    {
+      "chapter_number": 4,
+      "chapter_title": "新人报到",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构",
+        "文明基因",
+        "历史决定论"
+      ],
+      "chapter_mission": "席德进入中华文明局三楼，见到直属上级林",
+      "deep_contradiction": "在这里活下来的人，往往不是知道得最多的人，而是最懂边界的人。",
+      "unsaid_truth": "林没有在教他，而是在先保住他别犯大错。",
+      "depth_carrier": "权限阻隔"
+    },
+    {
+      "chapter_number": 5,
+      "chapter_title": "七脉",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构",
+        "文明基因",
+        "历史决定论"
+      ],
+      "chapter_mission": "林带席德参观神界全貌——七条文明光脉在虚空中流转",
+      "deep_contradiction": "大陆不等于文明谱系，真正危险的是读者和席德都太容易把眼前强国看成原生脉的延续。",
+      "unsaid_truth": "中华的伤放到全球文明对照里，会显得更刺眼。",
+      "depth_carrier": "全球对照"
+    },
+    {
+      "chapter_number": 6,
+      "chapter_title": "规则书",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "席德正式读《因果干预操作规范》第七修订版，347 页，20 页附录",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 7,
+      "chapter_title": "欧洲局",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查历史参照数据",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 8,
+      "chapter_title": "老友",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "美洲原生局的操作员叶落（中文名自取）找席德喝茶——神界的茶，不知道是什么材质，但有温度",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 9,
+      "chapter_title": "第一课",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "林带席德观察远古人类——不是黄河流域，是更早的，三万年前的智人迁徙",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 10,
+      "chapter_title": "系统设计师",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "席德花了一整个神界工作日做一件事：把前九章积累的所有认知整理成一张结构图",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 11,
+      "chapter_title": "农业革命",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "第一次干预",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 12,
+      "chapter_title": "因果反冲",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "同一次干预在席德没想到的方向产生了伤害",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 13,
+      "chapter_title": "灰廊",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "林带席德走进灰廊，看到被消弭的前任操作员们的残影",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 14,
+      "chapter_title": "黄河",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "林带席德观察中华文明的地理骨架——平原、黄河、季风",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 15,
+      "chapter_title": "选择题",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "席德面对第一个真正的选择：是推动沿海渔猎还是内陆农耕？上级不给答案",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 16,
+      "chapter_title": "草原的风",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "草原作为中华的长期压力源第一次被清晰建立",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 17,
+      "chapter_title": "监察司",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "监察司例行巡查",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 18,
+      "chapter_title": "夜谈",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "席德与美洲局朋友关于文明、痛苦和人的夜谈",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 19,
+      "chapter_title": "额度",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "席德拿到第一笔正式额度分配单，核算之前已经消耗的——触探两次、干预一次、观察开销",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    },
+    {
+      "chapter_number": 20,
+      "chapter_title": "光脉暗涌",
+      "allowed_reveals": [],
+      "forbidden_reveals": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "路径依赖",
+        "共同虚构"
+      ],
+      "chapter_mission": "中华光脉异动——那条脉的亮度突然跳升，光谱里出现前所未见的新频率",
+      "deep_contradiction": "",
+      "unsaid_truth": "",
+      "depth_carrier": ""
+    }
+  ],
+  "source_layers": {
+    "world_bible": [
+      "world_setting.json",
+      "series_architecture.json",
+      "chapters_1_40_outline.json"
+    ],
+    "runtime_source": [
+      "briefs/ch_XXX.brief.json",
+      "briefs/ch_XXX.runtime.json",
+      "summaries/ch_XXX.json"
+    ],
+    "archive_notes": [
+      "docs/new_civilization_novel_handoff.md"
+    ]
+  },
+  "segment_style_cards": {
+    "cool_narration": {
+      "style_slot": "cool_narration",
+      "tone": "cool",
+      "goals": [
+        "冷静叙述当前场面",
+        "奇观后尽快回到制度、工位、动作或风险"
+      ],
+      "hard_limits": {
+        "max_metaphor_markers": 3,
+        "max_emdash_pairs": 2,
+        "max_reflection_points": 1
+      },
+      "preferred_moves": [
+        "动作承托",
+        "物件落地",
+        "短反思"
+      ],
+      "forbidden_moves": [
+        "长篇解释",
+        "报告腔总括"
+      ]
+    },
+    "plain_dialogue": {
+      "style_slot": "plain_dialogue",
+      "tone": "plain_spoken",
+      "goals": [
+        "对白有活人感和角色差分",
+        "用关系和压力推进信息，不把对白写成讲义"
+      ],
+      "hard_limits": {
+        "max_explanation_lines": 1,
+        "max_emdash_pairs": 1
+      },
+      "preferred_moves": [
+        "短句",
+        "打断",
+        "留白"
+      ],
+      "forbidden_moves": [
+        "标准答案式对白",
+        "连续意义解释"
+      ]
+    },
+    "hard_procedure": {
+      "style_slot": "hard_procedure",
+      "tone": "procedural",
+      "goals": [
+        "把流程、权限、岗位和制度写硬",
+        "抽象设定必须落在表格、门禁、档案、日志等承托物上"
+      ],
+      "hard_limits": {
+        "max_metaphor_markers": 1,
+        "max_reflection_points": 0
+      },
+      "preferred_moves": [
+        "流程阻碍",
+        "物件细节",
+        "工位感"
+      ],
+      "forbidden_moves": [
+        "宏大抒情",
+        "长句铺陈"
+      ]
+    },
+    "pressure_turn": {
+      "style_slot": "pressure_turn",
+      "tone": "compressed",
+      "goals": [
+        "句长收紧",
+        "让冲突在动作和对白里转弯"
+      ],
+      "hard_limits": {
+        "max_explanation_lines": 0,
+        "max_emdash_pairs": 1
+      },
+      "preferred_moves": [
+        "短动作",
+        "短对白",
+        "硬转折"
+      ],
+      "forbidden_moves": [
+        "总结句",
+        "价值判断先行"
+      ]
+    },
+    "aftertaste": {
+      "style_slot": "aftertaste",
+      "tone": "restrained",
+      "goals": [
+        "只留下短余味",
+        "让下一章接口清楚，但不预讲主题答案"
+      ],
+      "hard_limits": {
+        "max_reflection_points": 1,
+        "max_chars_per_reflection": 60
+      },
+      "preferred_moves": [
+        "余味",
+        "动作收口",
+        "钩子"
+      ],
+      "forbidden_moves": [
+        "长解释",
+        "哲理总结"
+      ]
+    }
+  },
+  "stage_contracts": {
+    "default": {
+      "protagonist_form": "observer",
+      "allowed_spaces": [],
+      "forbidden_spaces": [],
+      "allowed_interactions": [],
+      "forbidden_actions": [],
+      "allowed_institutions": [
+        "文明局",
+        "欧洲局",
+        "美洲原生局",
+        "监察司",
+        "录用司"
+      ],
+      "forbidden_institutions": [],
+      "forbidden_terms": [],
+      "reveal_blacklist": [
+        "1793",
+        "鸦片战争",
+        "明初海禁",
+        "历史决定论"
+      ]
+    },
+    "chapter_overrides": {
+      "1": {
+        "protagonist_form": "dying_human",
+        "hard_stop_at_outline_hook": true,
+        "hard_stop_cues": [
+          "???????????????????",
+          "?????????????",
+          "???????"
+        ],
+        "allowed_spaces": [
+          "年会会场",
+          "舞台",
+          "投影幕布"
+        ],
+        "allowed_institutions": [],
+        "forbidden_spaces": [
+          "工位",
+          "中华文明局",
+          "办公室"
+        ],
+        "allowed_interactions": [
+          "发言",
+          "观察异常VP",
+          "死亡前最后感知"
+        ],
+        "forbidden_actions": [
+          "正式入职",
+          "实体探索神界",
+          "长篇解释神界规则",
+          "意识上传",
+          "系统弹窗",
+          "身份确认",
+          "工位分配",
+          "返回人间"
+        ],
+        "forbidden_institutions": [
+          "录用司",
+          "文明局",
+          "中华局",
+          "监察司",
+          "工位"
+        ],
+        "forbidden_terms": [
+          "网格",
+          "预检",
+          "观测者",
+          "录用流程",
+          "行政侧",
+          "客户端",
+          "系统弹窗",
+          "状态栏",
+          "身份确认",
+          "账号",
+          "绑定账号",
+          "确认对接",
+          "旋转了九十度",
+          "环的形状"
+        ]
+      },
+      "2": {
+        "protagonist_form": "consciousness_observer",
+        "allowed_spaces": [
+          "光脉观测场",
+          "异界观测层"
+        ],
+        "forbidden_spaces": [
+          "工位",
+          "办公室",
+          "培训室"
+        ],
+        "allowed_interactions": [
+          "观察",
+          "被引导",
+          "识别暗纹"
+        ],
+        "forbidden_actions": [
+          "实体行走",
+          "工位入职",
+          "实体接触",
+          "返回人间"
+        ],
+        "forbidden_institutions": [
+          "培训部",
+          "新人工位"
+        ]
+      },
+      "3": {
+        "protagonist_form": "observer",
+        "hard_stop_at_outline_hook": true,
+        "hard_stop_cues": [
+          "去三楼报到吧",
+          "你的上级在等你",
+          "那道暗纹和那个年份还压在心口"
+        ],
+        "allowed_spaces": [
+          "录用司",
+          "评估区"
+        ],
+        "forbidden_spaces": [
+          "工位",
+          "档案柜",
+          "工作台",
+          "办公室"
+        ],
+        "allowed_interactions": [
+          "灵魂评估",
+          "分配结果",
+          "记住警告"
+        ],
+        "forbidden_actions": [
+          "正式报到",
+          "领取工位",
+          "开始任务",
+          "查看档案",
+          "阅读绿色档案"
+        ],
+        "allowed_institutions": [
+          "录用司",
+          "中华文明局",
+          "监察司"
+        ],
+        "forbidden_institutions": [],
+        "forbidden_terms": [
+          "工位号",
+          "等待任务分配",
+          "绿色档案",
+          "黄河改道",
+          "权限不足",
+          "光幕墙",
+          "档案柜",
+          "右手边走廊",
+          "左转",
+          "一楼",
+          "上不去",
+          "只能到一楼",
+          "你的上级在一楼"
+        ]
+      }
+    }
+  }
+}

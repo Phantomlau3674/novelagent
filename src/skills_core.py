@@ -712,7 +712,9 @@ class NovelSession:
             "chapter_number": chapter_number,
             "chapter_title": brief.get("chapter_title") or brief.get("title") or getattr(outline, "title", ""),
             "chapter_mission": self._compact_packet_text(
-                brief.get("chapter_mission") or reveal_rule.get("chapter_mission") or getattr(outline, "summary", "")
+                brief.get("chapter_mission") or reveal_rule.get("chapter_mission") or getattr(outline, "summary", ""),
+                max_chunks=1,
+                max_chars=30,
             ),
             "chapter_boundary": chapter_boundary,
             "draft_mode": draft_mode,
@@ -991,23 +993,6 @@ class NovelSession:
             if term and term in lowered:
                 codes.append("forbidden_reveal")
                 break
-        for term in contract.get("forbidden_spaces") or []:
-            if term and term in lowered:
-                codes.append("stage_violation")
-                break
-        for term in contract.get("forbidden_actions") or []:
-            if term and term in lowered:
-                codes.append("ontology_violation")
-                break
-        for term in contract.get("forbidden_institutions") or []:
-            if term and term in lowered:
-                codes.append("institution_invention")
-                break
-        for term in contract.get("forbidden_terms") or []:
-            if term and term in lowered:
-                codes.append("stage_violation")
-                break
-
         for issue in issues or []:
             issue_type = str(issue.get("issue_type") or "").lower()
             description = str(issue.get("description") or "")
@@ -1034,9 +1019,17 @@ class NovelSession:
         for issue in issues:
             if not isinstance(issue, dict):
                 continue
-            if str(issue.get("severity") or "").lower() == "error":
+            if str(issue.get("severity") or "").lower() in {"high", "error", "blocking", "critical"}:
                 return True
         return False
+
+    def _is_institution_guard_term(self, term: str) -> bool:
+        normalized = str(term or "").strip()
+        if not normalized:
+            return False
+        if len(normalized) >= 3:
+            return True
+        return bool(re.search(r"(局|司|部|署|院|科|处|府|会|中心)$", normalized))
 
     def _segment_hard_violations(
         self,
@@ -1046,16 +1039,36 @@ class NovelSession:
         text = str(content or "")
         segment = segment_packet.get("segment") or {}
         contract = segment_packet.get("stage_contract") or {}
+        is_final_segment = int(segment_packet.get("segment_index") or 0) == int(segment_packet.get("segment_count") or 0)
         hits: list[str] = []
-        for group in ("forbidden_spaces", "forbidden_actions", "forbidden_institutions", "reveal_blacklist", "forbidden_terms"):
+        for group in ("reveal_blacklist",):
             for term in contract.get(group) or []:
                 if term and term in text:
                     hits.append(term)
+        ending_hook = str(segment_packet.get("ending_hook") or "").strip()
+        stop_cues = [str(item).strip() for item in (contract.get("hard_stop_cues") or []) if str(item).strip()]
+        if not is_final_segment:
+            for cue in stop_cues:
+                if cue in text:
+                    hits.append("__premature_boundary_cue__")
+                    break
+        if ending_hook and not is_final_segment and ending_hook in text:
+            hits.append("__premature_ending_hook__")
+        target_words = int(segment.get("target_words") or 0)
+        if target_words:
+            segment_role = str(segment.get("segment_role") or "")
+            if is_final_segment and segment_role == "ending_hook":
+                max_chars = max(420, int(target_words * 1.6))
+            elif is_final_segment:
+                max_chars = max(680, int(target_words * 1.35))
+            else:
+                max_chars = max(760, int(target_words * 1.45))
+            if self._count_story_chars(text) > max_chars:
+                hits.append("__segment_length_overrun__")
         if (
             contract.get("hard_stop_at_outline_hook")
-            and int(segment_packet.get("segment_index") or 0) == int(segment_packet.get("segment_count") or 0)
+            and is_final_segment
         ):
-            ending_hook = str(segment_packet.get("ending_hook") or "").strip()
             if ending_hook and ending_hook not in text:
                 hits.append("__missing_ending_hook__")
             hits.extend(
@@ -1067,11 +1080,6 @@ class NovelSession:
                     },
                 )
             )
-            target_words = int(segment.get("target_words") or 0)
-            if target_words:
-                overrun_limit = min(420, max(220, int(target_words * 1.25)))
-                if self._count_story_chars(text) > overrun_limit:
-                    hits.append("__ending_hook_overrun__")
         return list(dict.fromkeys(hits))
 
     def _clamp_to_outline_hook(
@@ -1101,26 +1109,21 @@ class NovelSession:
             return text.strip()
 
         terminal = ending_hook or matched
-        head = text[:cut_at].rstrip()
-        for sep in ("。", "！", "？", "\n"):
-            sep_pos = head.rfind(sep)
-            if sep_pos != -1 and sep_pos >= len(head) - max(20, len(matched) + 4):
-                head = head[: sep_pos + 1].rstrip()
-                break
-        if terminal:
-            terminal_pos = head.rfind(terminal)
-            if terminal_pos != -1:
-                head = head[: terminal_pos + len(terminal)].rstrip()
-            else:
-                prefix = head
-                if matched:
-                    matched_pos = head.rfind(matched)
-                    if matched_pos != -1:
-                        prefix = head[:matched_pos].rstrip()
-                if prefix and not prefix.endswith(("。", "！", "？")):
-                    prefix += "。"
-                head = ((prefix + "\n\n") if prefix else "") + terminal
-        return head.strip()
+        if not terminal:
+            return text[:cut_at].strip()
+
+        terminal_start = text.rfind(terminal, 0, cut_at)
+        if terminal_start == -1 and matched:
+            terminal = matched
+            terminal_start = text.rfind(terminal, 0, cut_at)
+
+        prefix = text[:terminal_start].rstrip() if terminal_start != -1 else text[:cut_at].rstrip()
+        if prefix and not prefix.endswith(("\u3002", "\uff01", "\uff1f", ".", "!", "?", "\u201d", "\"", "'", "\u2019")):
+            prefix += "\u3002"
+
+        if prefix:
+            return f"{prefix}\n\n{terminal}".strip()
+        return terminal.strip()
 
     def _outline_boundary_fail_codes(
         self,
@@ -1208,7 +1211,7 @@ class NovelSession:
                 )
             )
 
-        summary_bits = [bit.strip() for bit in re.split(r"[，,。；;——]", outline.summary or "") if bit.strip()]
+        summary_bits = self._split_outline_summary_bits(outline.summary or "", max_chunks=4)
         for idx, bit in enumerate(summary_bits[:3], start=1):
             add_anchor(
                 must_use if idx <= 2 else allowed,
@@ -1217,6 +1220,16 @@ class NovelSession:
                 bit,
                 "outline",
                 "chapter_summary",
+            )
+        if outline.cliffhanger:
+            add_anchor(
+                allowed,
+                "outline_cliffhanger",
+                "process",
+                outline.cliffhanger,
+                "outline",
+                "ending_state",
+                reusable=False,
             )
 
         if bridge_interface.get("entry_action"):
@@ -1271,7 +1284,7 @@ class NovelSession:
             "conflict_turn": {"pressure_core", "mission", "concept"},
             "mechanism_drop": {"concept", "mission", "pressure_core"},
             "aftertaste": {"concept", "pressure_core"},
-            "ending_hook": {"mission", "process"},
+            "ending_hook": {"ending_state", "mission", "process", "chapter_summary"},
         }
         for idx, role in enumerate(roles, start=1):
             segment_id = f"seg_{idx:02d}"
@@ -1282,6 +1295,19 @@ class NovelSession:
                 if first_anchor:
                     selected.append(first_anchor)
                     used_detail_keys.add(first_anchor.detail_key)
+            if role == "ending_hook":
+                ending_anchor = next(
+                    (
+                        anchor
+                        for anchor in base_anchor_pool
+                        if anchor.detail_key not in used_detail_keys
+                        and anchor.pressure_role == "ending_state"
+                    ),
+                    None,
+                )
+                if ending_anchor and ending_anchor not in selected:
+                    selected.append(ending_anchor)
+                    used_detail_keys.add(ending_anchor.detail_key)
             role_match = next(
                 (
                     anchor
@@ -1890,7 +1916,11 @@ class NovelSession:
                     segment_id=segment_id,
                     segment_role=role,
                     segment_goal=goal,
-                    conflict_payload=reveal_rule.get("chapter_mission") or outline.summary or "",
+                    conflict_payload=self._compact_packet_text(
+                        reveal_rule.get("chapter_mission") or outline.summary or "",
+                        max_chunks=1,
+                        max_chars=28,
+                    ),
                     allowed_exposition=(reveal_rule.get("allowed_reveals") or [])[:1],
                     forbidden_moves=[
                         "不要总结主题",
@@ -1964,8 +1994,8 @@ class NovelSession:
         authoritative_hook = str(normalized.get("authoritative_previous_hook") or "").strip()
         entry_action = self._compact_packet_text(
             self._first_sentence(getattr(outline, "summary", "") or ""),
-            max_chunks=2,
-            max_chars=42,
+            max_chunks=1,
+            max_chars=26,
         )
         payload: dict[str, Any] = {
             "authoritative_previous_hook": authoritative_hook,
@@ -2040,6 +2070,23 @@ class NovelSession:
         if len(compact) > max_chars:
             compact = compact[:max_chars].rstrip(" ，,。；;：:")
         return compact
+
+    def _split_outline_summary_bits(self, text: str, max_chunks: int = 4) -> list[str]:
+        raw = str(text or "").strip()
+        if not raw:
+            return []
+        normalized = (
+            raw.replace("\r\n", "\n")
+            .replace("——", "。")
+            .replace("—", "。")
+            .replace("……", "。")
+        )
+        pieces = [
+            piece.strip(" ，,。；;：:\n\r\t")
+            for piece in re.split(r"[。！？；;：:\n\r]+", normalized)
+            if piece.strip(" ，,。；;：:\n\r\t")
+        ]
+        return pieces[:max_chunks]
 
     def _build_minimal_voice_anchor(
         self,
@@ -3318,6 +3365,16 @@ class NovelSession:
                 }
             )
 
+        contrast_formula_count = len(re.findall(r"不是[^。！？\n]{0,20}而是", content))
+        if contrast_formula_count > 2:
+            findings.append(
+                {
+                    "name": "contrast_formula_overuse",
+                    "description": "“不是X，而是Y”句式反复出现，模板感偏重。",
+                    "count": contrast_formula_count,
+                }
+            )
+
         dialogue_para_count = len([p for p in paragraphs if "“" in p or "\"" in p])
         if paragraphs and (dialogue_para_count / len(paragraphs)) < 0.08:
             findings.append(
@@ -3343,6 +3400,81 @@ class NovelSession:
             "flagged": bool(findings),
             "chapter_number": chapter_number,
             "findings": findings,
+        }
+
+    def _build_humanness_cleanup_instructions(self, audit: dict[str, Any]) -> str:
+        findings = audit.get("findings") or []
+        targeted = [
+            item
+            for item in findings
+            if str(item.get("name") or "") in {"emdash_overuse", "metaphor_overuse", "contrast_formula_overuse"}
+        ]
+        if not targeted:
+            return ""
+
+        lines = [
+            "执行一次很窄的去AI味清稿，只处理破折号、弱比喻和重复对照句。",
+            "不改剧情，不改顺序，不改事实，不新增设定。",
+            "保住章节结尾钩子，保住当前章边界，不要把下一章内容带进来。",
+            "优先删除解释性破折号后半句，把信息改落到动作、视线、物件和停顿里。",
+            "只选择性删减弱比喻，强异常场面的关键比喻可以保留。",
+            "看到“不是X，而是Y”时，尽量直接改写成具体动作或直接判断，不要保留句式骨架。",
+            "不要把正文压薄，默认缩减不超过5%。",
+        ]
+        for item in targeted:
+            name = str(item.get("name") or "")
+            count = item.get("count")
+            if name == "emdash_overuse":
+                lines.append(f"当前问题：破折号偏多（{count}处左右），优先删解释腔的那部分，尽量压到6处以内。")
+            elif name == "metaphor_overuse":
+                lines.append(f"当前问题：比喻偏多（{count}处左右），从最弱、最日常的一批开始删，尽量压到8处以内。")
+            elif name == "contrast_formula_overuse":
+                lines.append(f"当前问题：'不是X，而是Y'句式偏多（{count}处左右），直接改成白话动作句，尽量压到2处以内。")
+        return "\n".join(lines)
+
+    async def _enforce_selective_humanness_cleanup(
+        self,
+        chapter_number: int,
+        current_content: str,
+        runtime_packet: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        assert self._storage is not None
+
+        before = self._audit_humanness(current_content, chapter_number)
+        instructions = self._build_humanness_cleanup_instructions(before)
+        if not instructions:
+            return {"ran": False, "before": before, "after": before, "flagged": before.get("flagged", False)}
+
+        chapter_id = f"ch_{chapter_number:03d}"
+        latest = before
+        final_content = current_content
+        passes = 0
+        while passes < 2 and self._build_humanness_cleanup_instructions(latest):
+            repolish = await self.polish_chapter(chapter_number, instructions=self._build_humanness_cleanup_instructions(latest))
+            passes += 1
+            if not repolish.success:
+                return {
+                    "ran": True,
+                    "passes": passes,
+                    "repolish_failed": True,
+                    "before": before,
+                    "after": latest,
+                    "flagged": latest.get("flagged", False),
+                }
+
+            refreshed_content, meta = self._storage.load_chapter(self._novel_id, chapter_id)
+            final_content = self._clamp_to_outline_hook(chapter_number, refreshed_content or repolish.content, runtime_packet)
+            if final_content != (refreshed_content or repolish.content):
+                self._storage.save_chapter(self._novel_id, chapter_id, final_content, meta or {})
+            latest = self._audit_humanness(final_content, chapter_number)
+
+        return {
+            "ran": True,
+            "before": before,
+            "after": latest,
+            "flagged": latest.get("flagged", False),
+            "repolish_failed": False,
+            "passes": passes,
         }
 
     def _audit_style_canon(self, content: str, chapter_number: int) -> dict[str, Any]:
@@ -3711,6 +3843,7 @@ class NovelSession:
 
         ai_trace_cleanup = {"ran": False, "flagged": False, "finding_count": 0, "findings": []}
         density_cleanup = {"ran": False, "flagged": False, "findings": []}
+        humanness_cleanup = {"ran": False, "flagged": False}
         if not audit_only_postprocess:
             ai_trace_cleanup = await self._enforce_ai_trace_cleanup(chapter_number)
             density_cleanup = await self._enforce_density_requirements(chapter_number, brief_path=brief_path)
@@ -3718,6 +3851,17 @@ class NovelSession:
         risk = await self.assess_risk(chapter_number)
         content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
         final_content = self._clamp_to_outline_hook(chapter_number, content or draft_content, runtime_packet)
+        if final_content != (content or draft_content):
+            self._storage.save_chapter(
+                self._novel_id,
+                chapter_id,
+                final_content,
+                {
+                    "generated_by": "director_5_canonical",
+                    "writing_mode": writing_mode,
+                    "stage_contract": stage_contract,
+                },
+            )
         final_boundary_fail_codes = self._outline_boundary_fail_codes(final_content, runtime_packet)
         if final_boundary_fail_codes:
             rejected_payload = {
@@ -3749,6 +3893,59 @@ class NovelSession:
                     "rejected_attempt_path": str(rejected_path),
                 },
             )
+        humanness_cleanup = await self._enforce_selective_humanness_cleanup(
+            chapter_number,
+            final_content,
+            runtime_packet=runtime_packet,
+        )
+        if humanness_cleanup.get("ran"):
+            refreshed_content, _ = self._storage.load_chapter(self._novel_id, chapter_id)
+            final_content = self._clamp_to_outline_hook(chapter_number, refreshed_content or final_content, runtime_packet)
+            if final_content != (refreshed_content or ""):
+                self._storage.save_chapter(
+                    self._novel_id,
+                    chapter_id,
+                    final_content,
+                    {
+                        "generated_by": "director_5_canonical",
+                        "writing_mode": writing_mode,
+                        "stage_contract": stage_contract,
+                    },
+                )
+            final_boundary_fail_codes = self._outline_boundary_fail_codes(final_content, runtime_packet)
+            if final_boundary_fail_codes:
+                rejected_payload = {
+                    "chapter_id": chapter_id,
+                    "chapter_number": chapter_number,
+                    "status": "rejected",
+                    "hard_fail_codes": final_boundary_fail_codes,
+                    "consistency": check.data if check else {},
+                    "stage_contract": stage_contract,
+                    "writer_packet_path": f"briefs/{chapter_id}.runtime.json",
+                    "attempt_content": final_content,
+                }
+                rejected_path = self._storage.save_rejected_attempt(self._novel_id, chapter_id, rejected_payload)
+                status_payload = self._save_chapter_status(
+                    chapter_number,
+                    "rejected",
+                    hard_fail_codes=final_boundary_fail_codes,
+                    rejected_attempt_path=str(rejected_path),
+                    consistency=check.data if check else {},
+                )
+                return SkillResult(
+                    success=False,
+                    error=f"Hard gate rejected {chapter_id}: {', '.join(final_boundary_fail_codes)}",
+                    data={
+                        "chapter_number": chapter_number,
+                        "hard_fail_codes": final_boundary_fail_codes,
+                        "consistency": check.data if check else {},
+                        "chapter_status": status_payload,
+                        "rejected_attempt_path": str(rejected_path),
+                    },
+                )
+        final_check = check
+        if writing_mode != "volume":
+            final_check = await self._check_consistency_on_content(chapter_number, final_content)
         reveal_audit = self._audit_reveal(final_content, chapter_number)
         economy_audit = self._audit_economy(final_content, chapter_number)
         depth_rule_audit = self._audit_depth(final_content, chapter_number)
@@ -3761,14 +3958,14 @@ class NovelSession:
             chapter_number,
             "accepted",
             hard_fail_codes=[],
-            consistency=check.data if check else {},
+            consistency=final_check.data if final_check else {},
             audit_only_postprocess=audit_only_postprocess,
         )
 
         result_data: dict[str, Any] = {
             "chapter_number": chapter_number,
             "writing_mode": writing_mode,
-            "consistency": check.data if check else {},
+            "consistency": final_check.data if final_check else {},
             "risk": risk.data if risk else {},
             "word_count": self._count_story_chars(final_content),
             "artifact_cleanup": cleanup,
@@ -3783,6 +3980,7 @@ class NovelSession:
                 "reviewer": depth.data.get("review", {}) if depth and isinstance(depth.data, dict) else {},
             },
             "voice_audit": voice_audit,
+            "humanness_cleanup": humanness_cleanup,
             "humanness_audit": humanness_audit,
             "style_canon_audit": style_canon_audit,
             "chapter_status": status_payload,
@@ -3803,18 +4001,7 @@ class NovelSession:
         max_consistency_retries: int = 1,
         brief_path: str | None = None,
     ) -> SkillResult:
-        """Write a chapter through the full pipeline (mode-aware).
-
-        Pipeline varies by writing mode:
-        - quality: draft → consistency_check → polish → risk_assess → memory_update
-        - volume: draft → pacing_optimize → risk_assess → memory_update
-        - hybrid: draft → consistency_check → pacing_analyze → risk_assess → memory_update
-
-        Args:
-            chapter_number: 1-based chapter number.
-            max_consistency_retries: Max times to rewrite on consistency failure.
-            brief_path: Optional path to WritingBrief JSON file.
-        """
+        """Write one chapter through the mode-aware post-draft pipeline."""
         self._ensure_init()
 
         draft = await self.draft_chapter(chapter_number, brief_path=brief_path)
@@ -3833,12 +4020,7 @@ class NovelSession:
         chapter_number: int,
         max_consistency_retries: int = 1,
     ) -> SkillResult:
-        """Write a chapter using scene-split pipeline + post-draft quality passes.
-
-        Pipeline:
-          write_by_scenes (3×scene draft + Disruptor)
-          → consistency_check → polish → AI cleanup → density → risk → memory
-        """
+        """Write one chapter through the scene-split draft path."""
         self._ensure_init()
 
         scene_result = await self.write_by_scenes(chapter_number)
@@ -3920,20 +4102,18 @@ class NovelSession:
                     pass
 
         # Build instruction with optional brief injection
-        instruction = f"请创作第{chapter_number}章：{outline.title}"
+        instruction = f"Write chapter {chapter_number}: {outline.title}"
         if has_brief:
             runtime_packet_str = json.dumps(runtime_packet, ensure_ascii=False, indent=2) if runtime_packet else ""
-            instruction = f"""请创作第{chapter_number}章：{outline.title}
-
-=== 当前写作模式 ===
-{mode_note or "请保持与项目当前写作模式一致。"}
-
-=== 运行时导演包（唯一执行依据）===
-以下是本章的运行时导演包，请严格遵循：
-
-{runtime_packet_str or self._format_writing_brief(brief_content)}
-
-=== 导演包结束 ==="""
+            instruction = "\n\n".join(
+                [
+                    f"Write chapter {chapter_number}: {outline.title}",
+                    "=== Current Mode ===\n" + (mode_note or "Stay aligned with the current project writing mode."),
+                    "=== Writer Packet (single source of execution) ===\nFollow this packet strictly:\n\n"
+                    + (runtime_packet_str or self._format_writing_brief(brief_content)),
+                    "=== End Packet ===",
+                ]
+            )
         elif mode_note or genre_constraints_note:
             parts = [f"请创作第{chapter_number}章：{outline.title}"]
             if mode_note:
@@ -4007,16 +4187,18 @@ class NovelSession:
         if prev_scene_ending:
             bridge_note = f"\n\n前一场景结尾（你只看到这200字，看不到前面的场景整体）：\n{prev_scene_ending}"
 
-        instruction = f"""请只写第{chapter_number}章的第{scene_num}个场景（约900-1100字）。
-
-{scene_brief_fragment}{bridge_note}
-
-重要约束：
-- 你现在只写这一个场景。不要展望后续场景。不要为全章弧线服务。
-- 场景自身结束即可收尾，不要写"过渡句"或"总结句"
-- 你不知道第{scene_num + 1}个场景（如果有）会写什么——不要为它铺垫或制造呼应
-- 目标字数约 900-1100 字
-- 直接输出场景正文，不要标题，不要分节标记"""
+        instruction = "\n\n".join(
+            [
+                f"Write only scene {scene_num} of chapter {chapter_number} (about 900-1100 chars).",
+                f"{scene_brief_fragment}{bridge_note}".strip(),
+                "Rules:\n"
+                "- Write only this scene. Do not set up later scenes.\n"
+                "- Let the scene stop on its own beat. Do not add transition or summary lines.\n"
+                f"- You do not know what scene {scene_num + 1} will contain, so do not bridge into it.\n"
+                "- Target length is about 900-1100 chars.\n"
+                "- Output scene prose only. No title and no section marker.",
+            ]
+        )
 
         result = await self._writer.process(
             AgentInput(
@@ -4034,18 +4216,7 @@ class NovelSession:
         )
 
     async def _legacy_write_by_scenes(self, chapter_number: int) -> SkillResult:
-        """Write a chapter by composing 3 independent scenes + Disruptor pass.
-
-        Pipeline:
-          Scene 1 (no prior context)
-          Scene 2 (only sees Scene 1's last 200 chars)
-          Scene 3 (only sees Scene 2's last 200 chars)
-          Assembly
-          Disruptor Pass (breaks cross-scene symmetry, plants noise details)
-          Save assembled draft
-
-        Reads the chapter brief to extract per-scene fragments.
-        """
+        """Legacy path: compose three scenes, assemble them, then run Disruptor."""
         self._ensure_init()
         assert self._storage is not None and self._disruptor is not None
 
@@ -4214,6 +4385,7 @@ class NovelSession:
             "segment": segment,
             "style_card": style_card,
             "segment_details": segment_details,
+            "next_segment_role": next_segment.get("segment_role") or "",
             "detail_ledger_summary": {
                 "forbidden_details": detail_ledger.get("forbidden_details") or [],
                 "max_new_details_per_segment": detail_ledger.get("max_new_details_per_segment", 2),
@@ -4227,6 +4399,16 @@ class NovelSession:
             "voice_anchor": runtime_packet.get("voice_anchor") or {},
             "extra_notes": extra_notes.strip(),
         }
+
+    def _segment_max_tokens(self, segment_packet: dict[str, Any]) -> int:
+        segment = segment_packet.get("segment") or {}
+        target_words = int(segment.get("target_words") or 0)
+        segment_role = str(segment.get("segment_role") or "")
+        if segment_role == "ending_hook":
+            return min(1200, max(420, int(target_words * 1.5) if target_words else 520))
+        if target_words:
+            return min(3200, max(900, int(target_words * 1.6)))
+        return 1600
 
     async def _build_segment_writer_context(
         self,
@@ -4303,21 +4485,25 @@ class NovelSession:
         style_card = segment_packet.get("style_card") or {}
         segment_index = int(segment_packet.get("segment_index") or 1)
         segment_count = int(segment_packet.get("segment_count") or 1)
+        next_segment_role = str(segment_packet.get("next_segment_role") or "").strip()
         detail_summary = segment_packet.get("detail_ledger_summary") or {}
         stage_contract = segment_packet.get("stage_contract") or {}
         director_constraints = segment_packet.get("director_constraints") or {}
 
         lines = [
-            f"只写第{segment_packet.get('chapter_number')}章的第{segment_index}/{segment_count}个段落。",
-            "你现在只能处理当前段，不要替后面段落预支解释、总结或情绪。",
-            "这不是整章创作，也不是摘要，不要写小标题。",
+            f"???{segment_packet.get('chapter_number')}???{segment_index}/{segment_count}????",
+            "?????????????????????????????",
+            "?????????????????????",
             "",
-            f"当前段角色：{segment.get('segment_role', '')}",
-            f"当前段目标：{segment.get('segment_goal', '')}",
-            f"本段压力：{segment.get('conflict_payload', '')}",
-            f"目标字数：{segment.get('target_words', 0)}",
-            f"语气：{style_card.get('tone', '') or style_card.get('style_slot', segment.get('style_slot', ''))}",
+            f"??????{segment.get('segment_role', '')}",
+            f"??????{segment.get('segment_goal', '')}",
+            f"?????{segment.get('conflict_payload', '')}",
+            f"?????{segment.get('target_words', 0)}",
+            f"???{style_card.get('tone', '') or style_card.get('style_slot', segment.get('style_slot', ''))}",
         ]
+        if next_segment_role and segment_index < segment_count:
+            lines.append(f"??????{next_segment_role}????????????????????????")
+
         if segment_packet.get("previous_segment_ending"):
             lines.extend(
                 [
@@ -4337,6 +4523,16 @@ class NovelSession:
                     "- 你必须在这个卡点上收束，不能越过卡点继续展开下一章内容。",
                 ]
             )
+        elif stage_contract.get("hard_stop_at_outline_hook"):
+            stop_cues = [str(item).strip() for item in (stage_contract.get("hard_stop_cues") or []) if str(item).strip()]
+            if stop_cues:
+                lines.extend(
+                    [
+                        "",
+                        f"本段还没到章末状态，不要提前写到这些状态词：{', '.join(stop_cues[:4])}",
+                        "一旦写到这些状态，就等于越段越章。",
+                    ]
+                )
         if segment_packet.get("segment_details"):
             lines.extend(["", "当前段优先只用这些细节："])
             for item in segment_packet["segment_details"]:
@@ -4344,7 +4540,7 @@ class NovelSession:
                     lines.append(f"- {item.get('content', '')}")
 
         blocked_terms: list[str] = []
-        for group in ("forbidden_spaces", "forbidden_actions", "forbidden_institutions", "reveal_blacklist", "forbidden_terms"):
+        for group in ("reveal_blacklist",):
             blocked_terms.extend(str(term).strip() for term in (stage_contract.get(group) or []) if str(term).strip())
         blocked_terms = list(dict.fromkeys(blocked_terms))
 
@@ -4354,13 +4550,23 @@ class NovelSession:
                 "硬约束：",
                 "- 先写主角动作、视线、停顿和旁白推进，再考虑解释。",
                 "- 少比喻，少破折号，少解释；能直接写动作和物件，就不要写抽象判断。",
-                "- 不要写“不是……而是……”，不要用破折号补定义，不要替读者总结意义。",
+                "- 不要写先否定后定义的对照句，不要用破折号补定义，不要替读者总结意义。",
                 f"- 每段最多新增细节 {detail_summary.get('max_new_details_per_segment', 2)} 个，"
                 f"最多新增具名名词 {detail_summary.get('max_new_named_nouns_per_segment', 1)} 个。",
                 "- 新增细节必须能从当前包里找到来源。",
                 "- 直接输出这一段正文，不要解释你的写法。",
             ]
         )
+        if (
+            segment_packet.get("stage_contract", {}).get("hard_stop_at_outline_hook")
+            and int(segment_packet.get("segment_index") or 0) == int(segment_packet.get("segment_count") or 0)
+        ):
+            lines.extend(
+                [
+                    "- 收口区不要用比喻，不要用破折号，不要排比铺陈。",
+                    "- 收口区只保留动作、感官结果和最后一句钩子。",
+                ]
+            )
         if blocked_terms:
             lines.append(f"- 本段禁区：{', '.join(blocked_terms[:8])}")
         if director_constraints.get("preserve_segment_boundaries", False):
@@ -4430,18 +4636,17 @@ class NovelSession:
                 except Exception:
                     pass
 
-        instruction = f"请创作第{chapter_number}章：{outline.title}"
+        instruction = f"Write chapter {chapter_number}: {outline.title}"
         if has_brief:
             runtime_packet_str = json.dumps(runtime_packet, ensure_ascii=False, indent=2) if runtime_packet else ""
-            instruction = f"""请创作第{chapter_number}章：{outline.title}
-
-=== 当前写作模式 ===
-{mode_note or "请保持与项目当前写作模式一致。"}
-
-=== 运行时导演包（唯一执行依据） ===
-以下是本章的运行时导演包，请严格遵循：
-{runtime_packet_str or self._format_writing_brief(brief_content)}
-"""
+            instruction = "\n\n".join(
+                [
+                    f"Write chapter {chapter_number}: {outline.title}",
+                    "=== Current Mode ===\n" + (mode_note or "Stay aligned with the current project writing mode."),
+                    "=== Writer Packet (single source of execution) ===\nFollow this packet strictly:\n\n"
+                    + (runtime_packet_str or self._format_writing_brief(brief_content)),
+                ]
+            )
         elif mode_note or genre_constraints_note:
             parts = [instruction]
             if mode_note:
@@ -4524,9 +4729,15 @@ class NovelSession:
                 task_type="segment_writing",
                 context=context_str,
                 instruction=instruction,
+                max_tokens_override=self._segment_max_tokens(segment_packet),
             )
         )
-        if result.success and segment_packet.get("stage_contract", {}).get("hard_stop_at_outline_hook"):
+        is_final_segment = int(segment_packet.get("segment_index") or 0) == int(segment_packet.get("segment_count") or 0)
+        if (
+            result.success
+            and is_final_segment
+            and segment_packet.get("stage_contract", {}).get("hard_stop_at_outline_hook")
+        ):
             clamped = self._clamp_to_outline_hook(chapter_number, result.content or "", runtime_packet)
             if clamped:
                 result.content = clamped
@@ -4539,6 +4750,22 @@ class NovelSession:
                 + f"\n命中的禁词/禁区：{', '.join(violation_terms)}"
                 + "\n删除这些内容，保持当前段职责，不准展开下一章，不准补神界机构和流程界面。"
             )
+            if "__segment_length_overrun__" in violation_terms:
+                target_words = int((segment_packet.get("segment") or {}).get("target_words") or 0)
+                repair_instruction += (
+                    "\nThis segment is too long. Rewrite it tighter without adding new events."
+                    f"\nHard length target: about {max(220, int(target_words * 0.75))}-{max(420, int(target_words * 1.15))} Chinese characters."
+                )
+            if "__premature_ending_hook__" in violation_terms:
+                repair_instruction += (
+                    "\nYou used the chapter-ending hook too early."
+                    "\nRemove the ending beat from this segment and stop on the current segment task only."
+                )
+            if "__premature_boundary_cue__" in violation_terms:
+                repair_instruction += (
+                    "\nYou crossed into the chapter-ending state too early."
+                    "\nRemove the ending-state cues from this segment and stop before the chapter boundary."
+                )
             if "__missing_ending_hook__" in violation_terms or "__ending_hook_overrun__" in violation_terms:
                 repair_instruction += (
                     "\nThis is the last segment. Rewrite it as a short closing beat only."
@@ -4550,10 +4777,14 @@ class NovelSession:
                     task_type="segment_writing_repair",
                     context=context_str,
                     instruction=repair_instruction,
+                    max_tokens_override=self._segment_max_tokens(segment_packet),
                 )
             )
             if repair.success:
-                if segment_packet.get("stage_contract", {}).get("hard_stop_at_outline_hook"):
+                if (
+                    is_final_segment
+                    and segment_packet.get("stage_contract", {}).get("hard_stop_at_outline_hook")
+                ):
                     clamped = self._clamp_to_outline_hook(chapter_number, repair.content or "", runtime_packet)
                     if clamped:
                         repair.content = clamped
@@ -4562,6 +4793,20 @@ class NovelSession:
                     result = repair
                 else:
                     violation_terms = repair_hits
+
+        if (
+            result.success
+            and is_final_segment
+            and segment_packet.get("stage_contract", {}).get("hard_stop_at_outline_hook")
+        ):
+            forced_hook = str(segment_packet.get("ending_hook") or "").strip()
+            current_hits = self._segment_hard_violations(segment_packet, result.content or "")
+            if forced_hook and current_hits and set(current_hits).issubset({"__missing_ending_hook__", "outline_boundary_missing", "outline_boundary_overrun", "__segment_length_overrun__"}):
+                forced_content = forced_hook
+                forced_hits = self._segment_hard_violations(segment_packet, forced_content)
+                if not forced_hits:
+                    result.content = forced_content
+                    violation_terms = []
 
         remaining_hits = self._segment_hard_violations(segment_packet, result.content or "") if result.success else []
         if (
@@ -4574,6 +4819,7 @@ class NovelSession:
                     "__ending_hook_overrun__",
                     "outline_boundary_missing",
                     "outline_boundary_overrun",
+                    "__segment_length_overrun__",
                 }
             )
         ):

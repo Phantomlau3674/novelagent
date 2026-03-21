@@ -112,6 +112,18 @@ agents:
       model: "deepseek-chat"
       max_tokens: 4096
 
+  economy_editor:
+      model: "deepseek-chat"
+      max_tokens: 4096
+
+  depth_reviewer:
+      model: "deepseek-chat"
+      max_tokens: 4096
+
+  voice_keeper:
+      model: "deepseek-chat"
+      max_tokens: 4096
+
   style_polisher:
       model: "deepseek-chat"
       max_tokens: 4096
