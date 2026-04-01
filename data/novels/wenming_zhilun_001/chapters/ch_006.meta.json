@@ -1,0 +1,26 @@
+{
+  "generated_by": "director_5_canonical",
+  "writing_mode": "quality",
+  "stage_contract": {
+    "protagonist_form": "observer",
+    "allowed_spaces": [],
+    "forbidden_spaces": [],
+    "allowed_interactions": [],
+    "forbidden_actions": [],
+    "allowed_institutions": [
+      "文明局",
+      "欧洲局",
+      "美洲原生局",
+      "监察司",
+      "录用司"
+    ],
+    "forbidden_institutions": [],
+    "forbidden_terms": [],
+    "reveal_blacklist": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "历史决定论"
+    ]
+  }
+}

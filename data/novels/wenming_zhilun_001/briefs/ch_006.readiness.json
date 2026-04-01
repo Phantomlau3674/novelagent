@@ -1,0 +1,20 @@
+{
+  "chapter_number": 6,
+  "ready": true,
+  "checks": {
+    "outline_present": true,
+    "brief_present": true,
+    "brief_not_stale": true,
+    "reveal_rule_present": true,
+    "chapter_shape_present": true,
+    "voice_bible_present": true,
+    "style_canon_present": true,
+    "previous_chapter_accepted": true,
+    "previous_summary_trusted": true
+  },
+  "blocking_reasons": [],
+  "stale_brief_reasons": [],
+  "recommended_actions": [],
+  "previous_chapter_status": "accepted",
+  "previous_summary_trusted": true
+}

@@ -1,0 +1,153 @@
+{
+  "novel_id": "ziyou_zhicheng_001",
+  "genre": "vr_open_world_game",
+  "genre_name": "VR开放世界网游",
+  "style_reference": "失落叶网游系列风格",
+
+  "tone_settings": {
+    "overall_tone": "热血爽文 + 现实温馨双线",
+    "game_tone": "竞技爽感、信息碾压、任务攻略快感",
+    "real_tone": "程序员日常、邻家温馨、情感锚点"
+  },
+
+  "core_mechanics": {
+    "task_guide_vision": {
+      "name": "任务攻略透视",
+      "description": "主角能看到任务最优路径、隐藏分支、NPC人格属性、好感度数值",
+      "usage_rules": [
+        "透视面板偶尔闪烁失效（Bug不稳定）",
+        "信息量过大需要手动筛选",
+        "不能直接看到其他玩家属性",
+        "低调使用避免被官方发现"
+      ],
+      "display_format": "透视面板显示：任务评级/最优路径/隐藏条件/概率分布/好感度数值"
+    },
+
+    "npc_goodness_system": {
+      "description": "NPC好感度影响任务结果和剧情走向",
+      "range": "0-100",
+      "thresholds": {
+        "0-30": "陌生/警惕",
+        "31-60": "中立/初步信任",
+        "61-80": "友好/愿意合作",
+        "81-100": "深度信任/特殊关系"
+      },
+      "special_npc_awakening": {
+        "艾薇": {
+          "base_goodness": 30,
+          "awakening_meter": "人格觉醒度（显示在透视面板）",
+          "range": "0-100%",
+          "thresholds": {
+            "0-10%": "普通NPC人格",
+            "11-30%": "开始有独立思考",
+            "31-50%": "人格觉醒明显",
+            "51-100%": "接近真正人格"
+          }
+        }
+      }
+    },
+
+    "profession_system": {
+      "levels": ["D", "C", "B", "A", "S", "SS"],
+      "林夜_main": "特工",
+      "skill_tree_usage": "技能需要任务解锁，透视显示最优解锁路径"
+    },
+
+    "task_rating": {
+      "levels": ["D", "C", "B", "A", "S"],
+      "rating_rules": "任务评级影响奖励质量，透视显示如何达到最高评级"
+    }
+  },
+
+  "character_voice_constraints": {
+    "林夜": {
+      "style": "冷静理性，话少但精准",
+      "dialogue_pattern": "短句、决策型、不解释但行动证明",
+      "avoid": ["过度情感表达", "内心独白过多", "炫耀性发言"],
+      "game_vs_real": {
+        "game": "特工风格，精准高效，低调碾压",
+        "real": "程序员日常感，温柔一面给小暖"
+      }
+    },
+    "苏清漪": {
+      "style": "高冷技术派，实力碾压",
+      "dialogue_pattern": "话少、每句精准、不解释但好奇时会问",
+      "avoid": ["过度冷漠", "无理由敌意", "纯工具人感"],
+      "arc_notes": "从对手→合作者→战友→感情萌芽，好感度上升要有细节变化"
+    },
+    "陈小暖": {
+      "style": "活泼可爱，小迷糊但认真",
+      "dialogue_pattern": "话多、问题多、可爱抱怨、依赖信任",
+      "avoid": ["纯笨", "无成长", "过度依赖无贡献"],
+      "arc_notes": "现实陪伴者，游戏有成长，温暖治愈线"
+    },
+    "艾薇": {
+      "style": "神秘冷艳，人格觉醒中",
+      "dialogue_pattern": "话少但有深意，冷艳性感，有超越NPC的暗示",
+      "avoid": ["普通NPC感", "无悬念", "纯工具人"],
+      "arc_notes": "NPC→好感度培养→人格觉醒→跨次元羁绊，觉醒度要有细节"
+    }
+  },
+
+  "shuangdian_templates": {
+    "hidden_task_discovery": {
+      "description": "透视显示隐藏任务，别人看不到",
+      "intensity": 7,
+      "structure": "透视发现→选择触发→任务完成→稀有奖励"
+    },
+    "efficiency_crush": {
+      "description": "透视显示最优路径，效率碾压其他玩家",
+      "intensity": 6,
+      "structure": "对比其他玩家→林夜最优解→快速完成→领先优势"
+    },
+    "npc_goodness_breakthrough": {
+      "description": "好感度培养成功，解锁特殊权限",
+      "intensity": 8,
+      "structure": "透视显示性格偏好→正确对话→好感度提升→解锁情报"
+    },
+    "guild_war_victory": {
+      "description": "公会战中透视预判敌方，完美反击",
+      "intensity": 9,
+      "structure": "公会战开始→透视敌方战术→林夜决策→碾压胜利"
+    },
+    "main_truth_reveal": {
+      "description": "发现游戏背后的秘密",
+      "intensity": 10,
+      "structure": "透视异常→追问艾薇→真相线索→成为知情者"
+    },
+    "female_lead_progress": {
+      "description": "女主好感度提升或关系突破",
+      "intensity": 8,
+      "structure": "合作→好感度上升→特殊互动→感情线推进"
+    }
+  },
+
+  "scene_hard_constraints": [
+    "透视面板使用要有Bug不稳定的表现（偶尔闪烁）",
+    "NPC对话要体现好感度系统的影响",
+    "艾薇的人格觉醒度要有细节暗示",
+    "现实线和游戏线要平衡交替",
+    "每章至少一个爽点节点"
+  ],
+
+  "ai_trace_avoid": [
+    "不写'林夜感到X'——用行为或透视信息代替",
+    "不写'他意识到'——直接写决策过程",
+    "不写'他心中暗想'——写观察和行动",
+    "对话要短，失落叶风格：一针见血",
+    "爽点节奏紧凑，不要平淡过渡"
+  ],
+
+  "word_count_targets": {
+    "普通任务章节": 3000-3500,
+    "女主互动章节": 3000-3200,
+    "公会战章节": 3500-4000,
+    "主线剧情章节": 3500-4000
+  },
+
+  "chapter_structure": {
+    "opening": "钩子开场（任务/冲突/悬念）",
+    "middle": "爽点推进（透视使用→攻略成功）",
+    "cliffhanger": "悬念结尾（新任务/女主互动/真相线索）"
+  }
+}

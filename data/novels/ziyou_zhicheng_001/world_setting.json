@@ -1,0 +1,182 @@
+{
+  "novel_id": "ziyou_zhicheng_001",
+  "title": "网游之自由之城",
+  "genre": "vr_open_world_game",
+  "target_word_count": "百万长篇",
+  "era": "2050年，虚拟现实技术成熟时代",
+  "game_world": {
+    "name": "GTA200「自由之城」",
+    "release_date": "2050年6月15日",
+    "developer": "Rockstar Games × 腾讯合资",
+    "platform": "全球首款全感官VR头盔「深潜者」",
+    "scale": "120平方公里虚拟都市，真实物理引擎，全NPC智能交互",
+    "player_count": "全球8000万玩家同步登录",
+    "currency_system": "游戏金币→现实货币双向兑换（官方监管）",
+    "core_features": [
+      "完全自由的都市探索",
+      "主线剧情任务 + 无限随机支线",
+      "玩家职业系统（特工/商人/黑客/赛车手/格斗家等）",
+      "公会系统：可以建立势力、控制区域",
+      "房产/车辆/武器全交易系统",
+      "NPC智能人格系统：每个NPC都有独立人格和记忆"
+    ]
+  },
+  "protagonist": {
+    "name": "林夜",
+    "real_identity": "24岁，一线城市程序员，普通收入，单身，游戏爱好者",
+    "game_name": "夜行者",
+    "personality": "冷静理性，善于分析，话少但关键时刻果断，对攻略有执念",
+    "starting_position": "抢先预购「深潜者」头盔，成为第一批登录玩家",
+    "advantages": [
+      "任务攻略透视：登录时意外触发Bug，获得额外UI面板",
+      "能看到所有任务的：最优路径、隐藏分支、NPC真实想法、概率分布",
+      "能看到隐藏任务触发条件（别人无法发现的特殊事件）",
+      "能看到NPC的「好感度系统」和「人格属性」"
+    ],
+    "system_limitations": [
+      "透视面板偶尔会闪烁失效（Bug不稳定）",
+      "信息量过大需要手动筛选，会消耗精神力",
+      "不能直接看到其他玩家的属性（仅对NPC和任务有效）",
+      "可能被官方发现并修复Bug，需要低调使用"
+    ],
+    "growth_path": [
+      "Phase 1（ch1-20）：发现Bug，利用攻略透视快速积累初期资源",
+      "Phase 2（ch21-50）：建立自己的势力据点，结识游戏女神女主",
+      "Phase 3（ch51-100）：卷入主线剧情，发现游戏背后隐藏真相",
+      "Phase 4（ch101-150）：公会争霸，成为自由之城顶级玩家",
+      "Phase 5（ch151-200+）：现实与游戏交织的终极挑战"
+    ]
+  },
+  "game_mechanics": {
+    "profession_system": {
+      "core_professions": ["特工", "商人", "黑客", "赛车手", "格斗家", "狙击手", "医生", "律师"],
+      "profession_level": "D→C→B→A→S→SS",
+      "skill_tree": "每个职业有独立技能树，需要任务解锁",
+      "林夜职业": "特工（初期选择），后期可能发展多职业融合"
+    },
+    "task_system": {
+      "main_task": "主线剧情任务，串联整个游戏世界观",
+      "side_task": "随机生成的支线任务，无限数量",
+      "hidden_task": "特殊触发条件的隐藏任务，奖励极高",
+      "daily_task": "每日刷新的日常任务，稳定收益",
+      "task_rating": "S/ A/ B/ C/ D级，难度不同奖励不同"
+    },
+    "npc_system": {
+      "intelligence_level": "AI驱动，每个NPC有独立人格",
+      "interaction": "可对话、可交易、可招募、可攻略",
+      "memory": "NPC会记住玩家行为，影响后续互动",
+      "好感度": "隐藏数值，主角能看到，影响任务和剧情走向",
+      "npc_types": ["普通市民", "任务NPC", "商人NPC", "势力NPC", "特殊NPC"]
+    },
+    "combat_system": {
+      "weapons": "枪械/近战武器/特殊装备",
+      "vehicles": "汽车/摩托/直升机/船只",
+      "skills": "职业技能 + 通用技能",
+      "combat_mode": "PVE（任务战斗） + PVP（玩家竞技） + 公会战"
+    },
+    "economy_system": {
+      "currency": "自由币（FC），可兑换现实货币",
+      "earning_methods": ["完成任务", "经营产业", "交易物品", "公会税收"],
+      "spending": ["装备", "房产", "车辆", "技能书", "NPC招募"]
+    }
+  },
+  "female_characters": {
+    "type_1_game_goddess": {
+      "name": "苏清漪",
+      "game_name": "清漪",
+      "identity": "游戏内顶级玩家，S级特工，公测期间战绩第一",
+      "personality": "高冷、技术派、话少、实力碾压",
+      "appearance": "英气美貌，战斗风格优雅致命",
+      "relationship_with_林夜": "初期是竞争对手，后发现林夜的攻略能力独特，产生好奇",
+      "arc": "从对手→合作者→并肩作战的战友→感情萌芽"
+    },
+    "type_2_real_neighbor": {
+      "name": "陈小暖",
+      "identity": "现实中的邻居，22岁，刚毕业的设计师",
+      "personality": "活泼可爱，有点小迷糊，但对林夜有青梅竹马般的信任",
+      "game_name": "小暖喵",
+      "profession": "医生（辅助型），游戏实力中等",
+      "relationship_with_林夜": "现实邻居，游戏里依赖林夜带她",
+      "arc": "现实中的陪伴者，游戏里的后盾，感情线温暖治愈"
+    },
+    "type_3_npc_personality": {
+      "name": "艾薇",
+      "identity": "游戏NPC，自由之城情报贩子，任务NPC",
+      "personality": "神秘、聪明、游戏人格逐渐觉醒，对林夜产生超越NPC设定的情感",
+      "appearance": "冷艳性感，酒吧老板娘形象",
+      "special_feature": "主角能看到她的好感度和人格属性，发现她不是普通NPC",
+      "arc": "从任务NPC→好感度培养→人格觉醒→跨越虚拟的羁绊",
+      "mystery": "她的AI人格背后可能有特殊设定，暗示游戏背后隐藏的真相"
+    }
+  },
+  "main_story_hooks": [
+    {
+      "phase": "初期",
+      "hook": "林夜登录时意外触发Bug，获得攻略透视面板",
+      "description": "第一次使用透视看到隐藏任务，比其他玩家快一步获得S级装备",
+      "爽点": "信息不对称碾压，先发优势"
+    },
+    {
+      "phase": "中期",
+      "hook": "发现艾薇NPC的特殊人格觉醒",
+      "description": "透视面板显示艾薇的人格属性异常——她可能是游戏设计的「特殊实验体」",
+      "爽点": "跨次元感情线 + 游戏背后真相的悬念"
+    },
+    {
+      "phase": "公会战",
+      "hook": "林夜建立「夜行者」公会，与顶级公会「清漪阁」竞争",
+      "description": "苏清漪的公会 vs 林夜的公会，从敌对到合作",
+      "爽点": "公会争霸 + 女主关系发展"
+    },
+    {
+      "phase": "主线剧情",
+      "hook": "自由之城背后隐藏的「玩家数据计划」",
+      "description": "游戏公司收集玩家行为数据用于AI训练，林夜通过透视发现这个秘密",
+      "爽点": "真相揭露 + 主角对抗系统"
+    },
+    {
+      "phase": "现实交织",
+      "hook": "游戏中的成就开始影响现实生活",
+      "description": "林夜在游戏中的财富和影响力，让他现实生活也发生改变",
+      "爽点": "游戏到现实的双赢"
+    }
+  ],
+  "shuangdian_nodes": [
+    {
+      "type": "隐藏任务首发现",
+      "description": "透视显示某个NPC有隐藏好感度任务，完成后获得稀有装备",
+      "intensity": 7
+    },
+    {
+      "type": "概率碾压",
+      "description": "能看到任务成功概率，选择最优路径，效率碾压其他玩家",
+      "intensity": 6
+    },
+    {
+      "type": "NPC攻略",
+      "description": "艾薇好感度培养成功，解锁她的情报网络，获得独家信息",
+      "intensity": 8
+    },
+    {
+      "type": "公会战争",
+      "description": "公会战中使用透视预判敌方战术，完美反击",
+      "intensity": 9
+    },
+    {
+      "type": "主线真相",
+      "description": "发现游戏背后的秘密，成为少数知情者",
+      "intensity": 10
+    },
+    {
+      "type": "女主攻略",
+      "description": "苏清漪从对手变成战友，陈小暖现实陪伴，艾薇跨越虚拟",
+      "intensity": 8
+    }
+  ],
+  "worldbuilding_notes": {
+    "game_vs_reality": "游戏世界和现实世界分开，但游戏成就可以兑换现实财富",
+    "player_interaction": "8000万玩家，全球同步，中文区/英文区/日文区等分区服务器",
+    "game_depth": "主线剧情有200+章节长度，足够支撑百万字小说",
+    "npc_awakening": "艾薇的人格觉醒是关键悬念，暗示AI可能获得真正的人格"
+  }
+}

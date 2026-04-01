@@ -1,0 +1,32 @@
+{
+  "chapter_id": "ch_008",
+  "chapter_number": 8,
+  "status": "accepted",
+  "updated_at": "2026-03-26T13:18:54",
+  "trusted_summary": true,
+  "hard_fail_codes": [],
+  "consistency": {
+    "passed": true,
+    "issues": [
+      {
+        "issue_type": "",
+        "severity": "warning",
+        "description": "正文字数约3200字，略高于最低阈值，但场景厚度仍有提升空间。对话密集，但神界环境、物件细节、人物微表情和动作承托层可进一步丰富，以增强沉浸感。",
+        "suggestion": "可在对话间隙增加对神界公共区域（如走廊、休息区）的环境描写，或对‘茶’的材质、光脉灯的具体形态、工位隔间的细节进行更细致的刻画，以平衡对话与叙述的比例。"
+      },
+      {
+        "issue_type": "",
+        "severity": "warning",
+        "description": "检测到少量结构性AI模式，但未达到error阈值。例如：\n1. **parallel_inventory**: “不是消失，是断。” (两项并列)。\n2. **explanatory_emdash**: “前置条件。系统术语，指某个事件触发前必须满足的隐藏状态。” (破折号后跟定义)。\n3. **hedged_sensation**: “有温度，有某种说不清的涩感。” (软化感官描述)。",
+        "suggestion": "可考虑将部分并列结构或解释性从句融入更自然的叙述流中，避免模式化表达。"
+      },
+      {
+        "issue_type": "",
+        "severity": "warning",
+        "description": "爽点密度尚可，但章节中段（约1000-2000字）存在较长的纯对话段落，信息推进主要依靠对话揭示，缺乏动作或环境变化承托。结尾悬念（欧洲局在研究‘暗纹’和‘前置条件’）设置成功，卡点有效。",
+        "suggestion": "可在长对话中穿插席德观察叶落微表情、神界环境细微变化（如光脉灯闪烁、远处机械音）等动作，以打破纯对话的节奏，并增强神界氛围。"
+      }
+    ]
+  },
+  "audit_only_postprocess": true
+}

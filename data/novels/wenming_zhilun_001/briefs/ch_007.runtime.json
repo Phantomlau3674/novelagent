@@ -1,0 +1,385 @@
+{
+  "chapter_number": 7,
+  "chapter_title": "欧洲局",
+  "chapter_mission": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查",
+  "chapter_boundary": "阿尔方斯临走前说了一句：你那条脉的暗纹，我们也在研究",
+  "draft_mode": "single_pass",
+  "primary_conflict": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查历史参照数据",
+  "deep_contradiction": "真正关键的信息还没有被明说",
+  "unsaid_truth": "真正关键的信息还没有被明说",
+  "depth_carrier": "冲突承压",
+  "allowed_reveals": [],
+  "forbidden_reveals": [
+    "1793",
+    "鸦片战争",
+    "明初海禁",
+    "路径依赖",
+    "共同虚构",
+    "文明基因",
+    "历史决定论"
+  ],
+  "voice_anchor": {
+    "pov_voice": {
+      "name": "席德",
+      "speech_pattern": "短句，逻辑强，常用系统设计和概率语言理解问题",
+      "sentence_length": "medium",
+      "emotional_expression": "suppressed"
+    },
+    "scene_voice_reminders": {
+      "席德": ""
+    },
+    "active_counterparty_voice": {
+      "name": "阿尔方斯（欧洲局）",
+      "speech_pattern": "",
+      "sentence_length": "",
+      "emotional_expression": ""
+    }
+  },
+  "required_details": [
+    {
+      "detail_key": "summary_1",
+      "detail_type": "process",
+      "content": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查历史参照数据",
+      "source": "outline",
+      "pressure_role": "chapter_summary",
+      "reusable": true
+    },
+    {
+      "detail_key": "summary_2",
+      "detail_type": "concept",
+      "content": "欧洲局的操作员阿尔方斯已经在那里",
+      "source": "outline",
+      "pressure_role": "chapter_summary",
+      "reusable": true
+    },
+    {
+      "detail_key": "summary_3",
+      "detail_type": "concept",
+      "content": "他在看东西方对比曲线，顺手把中华那条拉出来给席德看，态度不恶意，但带着一种自然的俯视感",
+      "source": "outline",
+      "pressure_role": "chapter_summary",
+      "reusable": true
+    },
+    {
+      "detail_key": "outline_cliffhanger",
+      "detail_type": "process",
+      "content": "阿尔方斯临走前说了一句，你那条脉的暗纹，我们也在研究",
+      "source": "outline",
+      "pressure_role": "ending_state",
+      "reusable": false
+    }
+  ],
+  "ending_hook": "阿尔方斯临走前说了一句：你那条脉的暗纹，我们也在研究",
+  "bridge_contract": {
+    "authoritative_previous_hook": "林：规则学完了？学完了就去看数据。别光看书，书不会告诉你真相。",
+    "must_answer": [
+      "林：规则学完了？学完了就去看数据。别光看书，书不会告诉你真相。"
+    ],
+    "entry_action": "席德第一次离开中华文明局的楼层，去神界公共区域的资料"
+  },
+  "segment_plan": [
+    {
+      "segment_id": "seg_01",
+      "segment_role": "hook",
+      "segment_goal": "承接上章状态，迅速建立本章第一压力面。",
+      "conflict_payload": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定",
+        "不要写成模板开场"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1530,
+      "entry_state": "林：规则学完了？学完了就去看数据。别光看书，书不会告诉你真相。",
+      "exit_state": "hook_done_1",
+      "bridge_questions": [
+        "林：规则学完了？学完了就去看数据。别光看书，书不会告诉你真相。"
+      ],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_1"
+      ]
+    },
+    {
+      "segment_id": "seg_02",
+      "segment_role": "dialogue_pressure",
+      "segment_goal": "通过对白推进关系压力和信息不对称。",
+      "conflict_payload": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "plain_dialogue",
+      "target_words": 1530,
+      "entry_state": "hook_done_1",
+      "exit_state": "dialogue_pressure_done_2",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "entry_action"
+      ]
+    },
+    {
+      "segment_id": "seg_03",
+      "segment_role": "ending_hook",
+      "segment_goal": "明确交出下一章接口。",
+      "conflict_payload": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "aftertaste",
+      "target_words": 340,
+      "entry_state": "dialogue_pressure_done_2",
+      "exit_state": "ending_hook_done_3",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "outline_cliffhanger"
+      ]
+    }
+  ],
+  "segment_style_cards": {
+    "cool_narration": {
+      "style_slot": "cool_narration",
+      "tone": "cool",
+      "goals": [
+        "冷静叙述当前场面",
+        "奇观后尽快回到制度、工位、动作或风险"
+      ],
+      "hard_limits": {
+        "max_metaphor_markers": 3,
+        "max_emdash_pairs": 2,
+        "max_reflection_points": 1
+      },
+      "preferred_moves": [
+        "动作承托",
+        "物件落地",
+        "短反思"
+      ],
+      "forbidden_moves": [
+        "长篇解释",
+        "报告腔总括"
+      ]
+    },
+    "plain_dialogue": {
+      "style_slot": "plain_dialogue",
+      "tone": "plain_spoken",
+      "goals": [
+        "对白有活人感和角色差分",
+        "用关系和压力推进信息，不把对白写成讲义"
+      ],
+      "hard_limits": {
+        "max_explanation_lines": 1,
+        "max_emdash_pairs": 1
+      },
+      "preferred_moves": [
+        "短句",
+        "打断",
+        "留白"
+      ],
+      "forbidden_moves": [
+        "标准答案式对白",
+        "连续意义解释"
+      ]
+    },
+    "hard_procedure": {
+      "style_slot": "hard_procedure",
+      "tone": "procedural",
+      "goals": [
+        "把流程、权限、岗位和制度写硬",
+        "抽象设定必须落在表格、门禁、档案、日志等承托物上"
+      ],
+      "hard_limits": {
+        "max_metaphor_markers": 1,
+        "max_reflection_points": 0
+      },
+      "preferred_moves": [
+        "流程阻碍",
+        "物件细节",
+        "工位感"
+      ],
+      "forbidden_moves": [
+        "宏大抒情",
+        "长句铺陈"
+      ]
+    },
+    "pressure_turn": {
+      "style_slot": "pressure_turn",
+      "tone": "compressed",
+      "goals": [
+        "句长收紧",
+        "让冲突在动作和对白里转弯"
+      ],
+      "hard_limits": {
+        "max_explanation_lines": 0,
+        "max_emdash_pairs": 1
+      },
+      "preferred_moves": [
+        "短动作",
+        "短对白",
+        "硬转折"
+      ],
+      "forbidden_moves": [
+        "总结句",
+        "价值判断先行"
+      ]
+    },
+    "aftertaste": {
+      "style_slot": "aftertaste",
+      "tone": "restrained",
+      "goals": [
+        "只留下短余味",
+        "让下一章接口清楚，但不预讲主题答案"
+      ],
+      "hard_limits": {
+        "max_reflection_points": 1,
+        "max_chars_per_reflection": 60
+      },
+      "preferred_moves": [
+        "余味",
+        "动作收口",
+        "钩子"
+      ],
+      "forbidden_moves": [
+        "长解释",
+        "哲理总结"
+      ]
+    }
+  },
+  "shape_signature": "dialogue_pressure:hook-dialogue_pressure-ending_hook:54d0ca49",
+  "detail_ledger": {
+    "must_use_details": [
+      {
+        "detail_key": "summary_1",
+        "detail_type": "process",
+        "content": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查历史参照数据",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "summary_2",
+        "detail_type": "concept",
+        "content": "欧洲局的操作员阿尔方斯已经在那里",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "entry_action",
+        "detail_type": "process",
+        "content": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查历史参照数据",
+        "source": "bridge",
+        "pressure_role": "opening_pressure",
+        "reusable": true
+      }
+    ],
+    "allowed_details": [
+      {
+        "detail_key": "summary_3",
+        "detail_type": "concept",
+        "content": "他在看东西方对比曲线，顺手把中华那条拉出来给席德看，态度不恶意，但带着一种自然的俯视感",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "outline_cliffhanger",
+        "detail_type": "process",
+        "content": "阿尔方斯临走前说了一句：你那条脉的暗纹，我们也在研究。席德没回头，但手停了。",
+        "source": "outline",
+        "pressure_role": "ending_state",
+        "reusable": false
+      }
+    ],
+    "forbidden_details": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "路径依赖",
+      "共同虚构"
+    ],
+    "segment_details": {
+      "seg_01": [
+        {
+          "detail_key": "summary_1",
+          "detail_type": "process",
+          "content": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查历史参照数据",
+          "source": "outline",
+          "pressure_role": "chapter_summary",
+          "reusable": true
+        }
+      ],
+      "seg_02": [
+        {
+          "detail_key": "entry_action",
+          "detail_type": "process",
+          "content": "席德第一次离开中华文明局的楼层，去神界公共区域的资料共享室查历史参照数据",
+          "source": "bridge",
+          "pressure_role": "opening_pressure",
+          "reusable": true
+        }
+      ],
+      "seg_03": [
+        {
+          "detail_key": "outline_cliffhanger",
+          "detail_type": "process",
+          "content": "阿尔方斯临走前说了一句：你那条脉的暗纹，我们也在研究。席德没回头，但手停了。",
+          "source": "outline",
+          "pressure_role": "ending_state",
+          "reusable": false
+        }
+      ]
+    },
+    "max_new_details_per_segment": 2,
+    "max_new_named_nouns_per_segment": 1
+  },
+  "stage_contract": {
+    "protagonist_form": "observer",
+    "allowed_spaces": [],
+    "forbidden_spaces": [],
+    "allowed_interactions": [],
+    "forbidden_actions": [],
+    "allowed_institutions": [
+      "文明局",
+      "欧洲局",
+      "美洲原生局",
+      "监察司",
+      "录用司"
+    ],
+    "forbidden_institutions": [],
+    "forbidden_terms": [],
+    "reveal_blacklist": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "历史决定论"
+    ]
+  },
+  "director_constraints": {
+    "preserve_segment_boundaries": true,
+    "postprocess_mode": "audit_only",
+    "allow_consistency_rewrite": false,
+    "disable_disruptor_reflow": true,
+    "bridge_source_mode": "outline_first",
+    "strict_detail_ledger": true,
+    "max_new_details_per_segment": 2,
+    "max_new_named_nouns_per_segment": 1,
+    "previous_segment_tail_chars": 180,
+    "recent_summary_count": 2
+  },
+  "brief_stale": false
+}

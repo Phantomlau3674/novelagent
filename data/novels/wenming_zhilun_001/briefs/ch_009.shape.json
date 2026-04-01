@@ -1,0 +1,241 @@
+{
+  "chapter_number": 9,
+  "chapter_title": "第一课",
+  "chapter_type": "observation",
+  "shape_signature": "observation:hook-observation-mechanism_drop-ending_hook:2f7fcf54",
+  "true_conflict": "林带席德观察远古人类——不是黄河流域，是更早的，三万年前的智人迁徙",
+  "reveal_cap": 1,
+  "opening_interface": {
+    "previous_state": "叶落说：你负责的那条脉，我有时候很羡慕。它还在。席德看着茶杯，没有接。",
+    "entry_action": "林带席德观察远古人类——不是黄河流域，是更早的，三万年前的智人迁徙",
+    "must_answer_in_first_segment": [
+      "叶落说：你负责的那条脉，我有时候很羡慕。它还在。席德看着茶杯，没有接。"
+    ]
+  },
+  "ending_interface": {
+    "must_deliver_next_hook": true,
+    "target_hook": "观察结束，林说：明天开始，你可以试着做第一次干预"
+  },
+  "segment_plan": [
+    {
+      "segment_id": "seg_01",
+      "segment_role": "hook",
+      "segment_goal": "承接上章状态，迅速建立本章第一压力面。",
+      "conflict_payload": "林带席德观察远古人类，不是黄河流域，是更早的，三万年前的",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定",
+        "不要写成模板开场"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1020,
+      "entry_state": "叶落说：你负责的那条脉，我有时候很羡慕。它还在。席德看着茶杯，没有接。",
+      "exit_state": "hook_done_1",
+      "bridge_questions": [
+        "叶落说：你负责的那条脉，我有时候很羡慕。它还在。席德看着茶杯，没有接。"
+      ],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_1"
+      ]
+    },
+    {
+      "segment_id": "seg_02",
+      "segment_role": "observation",
+      "segment_goal": "让人物在观察中获取信息，但不要把观察写成说明书。",
+      "conflict_payload": "林带席德观察远古人类，不是黄河流域，是更早的，三万年前的",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "cool_narration",
+      "target_words": 1020,
+      "entry_state": "hook_done_1",
+      "exit_state": "observation_done_2",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "summary_3"
+      ]
+    },
+    {
+      "segment_id": "seg_03",
+      "segment_role": "mechanism_drop",
+      "segment_goal": "只投放本章必须知道的机制，不提前讲远期结论。",
+      "conflict_payload": "林带席德观察远古人类，不是黄河流域，是更早的，三万年前的",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "hard_procedure",
+      "target_words": 1020,
+      "entry_state": "observation_done_2",
+      "exit_state": "mechanism_drop_done_3",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 1,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "chapter_mission"
+      ]
+    },
+    {
+      "segment_id": "seg_04",
+      "segment_role": "ending_hook",
+      "segment_goal": "明确交出下一章接口。",
+      "conflict_payload": "林带席德观察远古人类，不是黄河流域，是更早的，三万年前的",
+      "allowed_exposition": [],
+      "forbidden_moves": [
+        "不要总结主题",
+        "不要提前解释远期设定"
+      ],
+      "style_slot": "aftertaste",
+      "target_words": 340,
+      "entry_state": "mechanism_drop_done_3",
+      "exit_state": "ending_hook_done_4",
+      "bridge_questions": [],
+      "exposition_budget": {
+        "max_explanation_lines": 0,
+        "must_attach_to_action": true
+      },
+      "detail_focus": [
+        "outline_cliffhanger"
+      ]
+    }
+  ],
+  "transition_rules": [
+    {
+      "from_segment_id": "seg_01",
+      "to_segment_id": "seg_02",
+      "carry_state": "hook_done_1",
+      "must_answer": [],
+      "tone_shift": "cool_narration->cool_narration"
+    },
+    {
+      "from_segment_id": "seg_02",
+      "to_segment_id": "seg_03",
+      "carry_state": "observation_done_2",
+      "must_answer": [],
+      "tone_shift": "cool_narration->hard_procedure"
+    },
+    {
+      "from_segment_id": "seg_03",
+      "to_segment_id": "seg_04",
+      "carry_state": "mechanism_drop_done_3",
+      "must_answer": [],
+      "tone_shift": "hard_procedure->aftertaste"
+    }
+  ],
+  "anti_template_notes": [
+    "已对最近3章做节奏避重。"
+  ],
+  "detail_ledger": {
+    "chapter_number": 9,
+    "chapter_title": "第一课",
+    "must_use_details": [
+      {
+        "detail_key": "summary_1",
+        "detail_type": "process",
+        "content": "林带席德观察远古人类",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "summary_2",
+        "detail_type": "concept",
+        "content": "不是黄河流域，是更早的，三万年前的智人迁徙",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "entry_action",
+        "detail_type": "process",
+        "content": "林带席德观察远古人类——不是黄河流域，是更早的，三万年前的智人迁徙",
+        "source": "bridge",
+        "pressure_role": "opening_pressure",
+        "reusable": true
+      }
+    ],
+    "allowed_details": [
+      {
+        "detail_key": "summary_3",
+        "detail_type": "concept",
+        "content": "火的使用、语言的诞生、群居的逻辑",
+        "source": "outline",
+        "pressure_role": "chapter_summary",
+        "reusable": true
+      },
+      {
+        "detail_key": "outline_cliffhanger",
+        "detail_type": "process",
+        "content": "观察结束，林说：明天开始，你可以试着做第一次干预。额度很小，别乱花。",
+        "source": "outline",
+        "pressure_role": "ending_state",
+        "reusable": false
+      }
+    ],
+    "forbidden_details": [
+      "1793",
+      "鸦片战争",
+      "明初海禁",
+      "路径依赖",
+      "共同虚构"
+    ],
+    "segment_details": {
+      "seg_01": [
+        {
+          "detail_key": "summary_1",
+          "detail_type": "process",
+          "content": "林带席德观察远古人类",
+          "source": "outline",
+          "pressure_role": "chapter_summary",
+          "reusable": true
+        }
+      ],
+      "seg_02": [
+        {
+          "detail_key": "summary_3",
+          "detail_type": "concept",
+          "content": "火的使用、语言的诞生、群居的逻辑",
+          "source": "outline",
+          "pressure_role": "chapter_summary",
+          "reusable": true
+        }
+      ],
+      "seg_03": [
+        {
+          "detail_key": "chapter_mission",
+          "detail_type": "process",
+          "content": "林带席德观察远古人类——不是黄河流域，是更早的，三万年前的智人迁徙",
+          "source": "reveal_rule",
+          "pressure_role": "mission",
+          "reusable": true
+        }
+      ],
+      "seg_04": [
+        {
+          "detail_key": "outline_cliffhanger",
+          "detail_type": "process",
+          "content": "观察结束，林说：明天开始，你可以试着做第一次干预。额度很小，别乱花。",
+          "source": "outline",
+          "pressure_role": "ending_state",
+          "reusable": false
+        }
+      ]
+    },
+    "max_new_details_per_segment": 2,
+    "max_new_named_nouns_per_segment": 1
+  }
+}
